@@ -14,6 +14,8 @@ build step, no server, no bundler, no npm dependencies at runtime.
 - Version lives in the HTML comment header and is rendered into reflux.html's
   page title from APP_VER. The two must stay in step; reflux_checks.cjs asserts
   they match. index.html carries no version.
+- The vendored engine's copyright notices and licence texts stay beside it in
+  reflux.html and in licences/, unaltered. reflux_checks.cjs asserts both.
 - Each tool's CSS is scoped to its own `#panel-<key>` selector, never `:root`.
   The panels were separate tools originally and share custom property names.
 - Any script other than the calculator script is wrapped in an IIFE and binds
@@ -39,6 +41,26 @@ build step, no server, no bundler, no npm dependencies at runtime.
   one: taking headers from one and data from the other files every number under
   the wrong sample name, silently. Renaming a sample is deliberately exempt —
   it relabels a column, it does not move one.
+
+## Versions and changes
+
+- x.y.z. Patch (z): a fix or retuning, nothing new to learn. Minor (y):
+  something new Gary can do, a finished phase or module, or a visible redesign;
+  patch back to 0. Major (x): only when something old stops working. Reflux
+  used single numbers up to v3, so x.y.z starts at v3.0.1.
+- One version per release. A release is any change to the app that reaches main.
+  Docs-only and test-only work: no bump, listed in the next version's entry.
+- Version places, changed in one commit: the first line of the reflux.html
+  header comment, APP_VER in the calculator script, the top entry of
+  CHANGELOG.md, and the version mutations in reflux_mutate.sh ("header version
+  drifts", "newest changelog entry"). The commit subject ends (vX.Y.Z).
+- CHANGELOG.md entry in the same commit, at the top:
+  `## vX.Y.Z, dd/mm/yy HHMM hrs` (Singapore time the release commit is made),
+  then one or more `- ` lines of what changed, in plain words. Change a released
+  entry only to correct a fact.
+- One branch per release, merged by Gary through a PR, deleted after merge.
+  .github/workflows/tag-releases.yml then tags it on main. The workflow only
+  adds tags; never make it move or delete one.
 
 ## Process
 

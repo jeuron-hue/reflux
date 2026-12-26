@@ -155,6 +155,20 @@ enables the engine's SVG export bridge. Both are MIT-licensed, and both are
 pasted in verbatim rather than fetched or built. Together with the engine's
 theme stylesheet they account for roughly 2.8 MB of the file.
 
+Each bundle carries one library of its own, so four licences apply:
+
+| Library | Licence | Text |
+|---|---|---|
+| Kekule.js 1.0.4 | MIT | `licences/Kekule.js-1.0.4.txt` |
+| Hammer.js 2.0.8, inside Kekule.js | MIT | `licences/Hammer.js-2.0.8.txt` |
+| Raphael 2.3.0 | MIT | `licences/Raphael-2.3.0.txt` |
+| Eve 0.5.0, inside Raphael | Apache 2.0 | `licences/Eve-0.5.0.txt` |
+
+The texts are the projects' own files at those versions, unaltered. The
+minified builds drop their copyright notices, so the notices and the same
+texts also sit in `reflux.html`, in the comment directly above the engine.
+`reflux_checks.cjs` fails if any notice or text is missing from either place.
+
 This tool arrived with a build script that fetched both libraries from npm and
 inlined them. That step has been resolved away, not adopted. What it used to
 guarantee is now asserted instead: the version pins and a SHA-256 for each
@@ -164,7 +178,8 @@ the build script applied (no `</script` inside an inlined script, no `</style`
 inside an inlined stylesheet) are assertions in the same place.
 
 To move to a newer engine version, fetch the replacement, paste it in, and
-update the version and fingerprint in the header. There is no build to run.
+update the version and fingerprint in the header, and the licence texts in both
+places. There is no build to run.
 
 ### From CDN
 
@@ -186,7 +201,7 @@ structure engine already is, which is a separate job.
 
 ## Structure
 
-Two files. `index.html` is the splash page: one stylesheet, one script in an
+Two pages. `index.html` is the splash page: one stylesheet, one script in an
 IIFE, no inline handlers, and no dependency on `reflux.html` beyond the links.
 It shares the toolbox palette, typefaces and theme key deliberately, so a theme
 chosen on either page is the one the other opens with.
@@ -232,7 +247,11 @@ Theme is a single `data-theme` attribute on the root element, persisted in
 `localStorage` under `reflux-theme`. Light is the default. One toggle drives
 every panel.
 
-Version lives in the HTML comment header only, never on the page.
+The version is in the HTML comment header and, from `APP_VER`, in the title at
+the top of the page. `CHANGELOG.md` holds the change history. When a change to
+it reaches `main`, `.github/workflows/tag-releases.yml` adds a `vX.Y.Z` tag for
+each release listed there that has none. It only adds tags, never moves or
+deletes one. The older v1, v2 and v3 are not tagged.
 
 ---
 
@@ -273,10 +292,10 @@ results and every export path go quiet until Calculate is pressed again. It
 asserts the invariant the old defect broke, that every exported row is the
 width of its header row, and that a rename still leaves the results standing.
 
-`reflux_mutate.sh` injects sixty-two deliberate defects and confirms each one
-turns a suite red. Eight of them target the splash page, the deep links and
-checkout hygiene, mutating `index.html` and `.gitattributes` rather than
-`reflux.html`, so the cross-file assertions are proven rather than assumed. A
+`reflux_mutate.sh` injects eighty-seven deliberate defects and confirms each one
+turns a suite red. Some of them mutate the files around `reflux.html` instead
+(`index.html`, `.gitattributes`, `licences/`, `CHANGELOG.md` and the tag
+workflow), so the cross-file assertions are proven rather than assumed. A
 mutation that is not caught is a gap in the tests, not a pass. A mutation whose
 target string no longer exists is also a gap, because it has silently stopped
 testing anything, so it is reported as `STALE` and fails the run. Note that

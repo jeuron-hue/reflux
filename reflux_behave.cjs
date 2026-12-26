@@ -157,7 +157,10 @@ chk(conv('g/L','mg/L',1,1.33)==='1000 mg/L','density does not touch the volume-b
 // one millisecond. The collision is not benign: the update helpers find the
 // first match and so edit the wrong row, and the remove helpers filter by id
 // and delete both. Every add below runs in a single tick, which is exactly the
-// case the old scheme could not survive.
+// case the old scheme could not survive. The clock and Math.random are frozen
+// for the length of it: left running, ids built on them miss each other by luck
+// about one run in twelve, and the defect passes.
+ev('window.__now=Date.now;window.__rnd=Math.random;Date.now=()=>1e12;Math.random=()=>0.25;');
 const idsOf=(arr)=>ev(arr+'.map(x=>x.id)');
 ev('eqVars.length=0;');window.addEqVariable();window.addEqVariable();window.addEqVariable();
 const vids=idsOf('eqVars');
@@ -186,6 +189,7 @@ window.addOutput(sids[0]);window.addOutput(sids[0]);
 const oids=ev('ymbSteps[0].outputs.map(o=>o.id)');
 chk(new Set(oids).size===3,'three outputs on one block get distinct ids (got '+oids+')');
 chk(oids.every(o=>!sids.includes(o)),'output ids do not collide with block ids');
+ev('Date.now=window.__now;Math.random=window.__rnd;');
 
 // ---- structure editor -------------------------------------------------
 // Its panel initialises on the load event, so everything below runs after a

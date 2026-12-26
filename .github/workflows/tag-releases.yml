@@ -1,0 +1,51 @@
+# Adds the vX.Y.Z tag for every release listed in CHANGELOG.md that has none.
+# It only ever adds: a tag that exists is skipped, and the push names each new
+# tag without force, so GitHub itself refuses to move one.
+name: Tag releases
+
+on:
+  push:
+    branches: [main]
+    paths: [CHANGELOG.md]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tag-releases
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0      # every commit and every existing tag
+      - name: Tag releases that have no tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          # First commit whose reflux.html carries version $1. The first-parent
+          # pass finds the merge that put it live on main. A version merged
+          # together with a later one never sat on main by itself, so the
+          # second pass finds its own commit instead.
+          carrier() {
+            local pass h
+            for pass in --first-parent --topo-order; do
+              for h in $(git log --reverse "$pass" --format=%H HEAD -- reflux.html); do
+                if git grep -q -F "APP_VER=\"$1\"" "$h" -- reflux.html; then echo "$h"; return; fi
+              done
+            done
+          }
+          # The old v1, v2 and v3 headings are not x.y.z and are left alone.
+          missing=0
+          for v in $(sed -nE 's/^## (v[0-9]+\.[0-9]+\.[0-9]+), .*/\1/p' CHANGELOG.md | tac); do
+            if git rev-parse -q --verify "refs/tags/$v" >/dev/null; then echo "$v already tagged"; continue; fi
+            h=$(carrier "$v")
+            if [ -z "$h" ]; then echo "::error::no commit on main carries $v"; missing=1; continue; fi
+            git tag "$v" "$h"
+            git push origin "refs/tags/$v"
+            echo "tagged $v at $h"
+          done
+          exit "$missing"
