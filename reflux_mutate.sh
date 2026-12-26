@@ -55,6 +55,23 @@ open('mut.html','w',encoding='utf-8',newline='').write(s.replace('\n','\r\n'))"
   if node reflux_checks.cjs mut.html >/dev/null 2>&1; then echo "NOT CAUGHT  $1  <-- checker gap"; fail=$((fail+1));
   else echo "caught      $1"; pass=$((pass+1)); fi
 }
+runfile(){ # name, file, old, new -- mutates a companion file, checks against the real SRC
+  # An empty old string takes the whole file away instead.
+  [ -f "$2" ] || { echo "STALE       $1  <-- $2 missing"; stale=$((stale+1)); return; }
+  cp "$2" .file.bak
+  if [ -z "$3" ]; then rm "$2"; else
+    F="$2" OLD="$3" NEW="$4" python3 -c "
+import os
+f,old,new=(os.environ[k] for k in ('F','OLD','NEW'))
+s=open(f,encoding='utf-8',newline='').read()
+assert old in s, 'MUTATION TARGET NOT FOUND'
+open(f,'w',encoding='utf-8',newline='').write(s.replace(old,new,1))"
+    if [ $? -ne 0 ]; then mv .file.bak "$2"; echo "STALE       $1  <-- target missing, mutation tests nothing"; stale=$((stale+1)); return; fi
+  fi
+  if node reflux_checks.cjs "$SRC" >/dev/null 2>&1; then echo "NOT CAUGHT  $1  <-- checker gap"; fail=$((fail+1));
+  else echo "caught      $1"; pass=$((pass+1)); fi
+  mv .file.bak "$2"
+}
 # --- static checker mutations ---
 run "employer string reintroduced" "Gary Chan" "Gary Chan, KSC" reflux_checks.cjs
 run "profiler CSS unscoped" "#panel-ipcal .sample-card {" ".sample-card {" reflux_checks.cjs
@@ -71,11 +88,33 @@ run "structure-editor CSS unscoped" "#panel-chem .chem-bar {" ".chem-bar {" refl
 run "structure-editor var collides with shell" "--chem-chip: var(--bg-input);" "--bg: var(--bg-input);" reflux_checks.cjs
 run "employer string back on the structure-editor tab" "switchTab('chem')\">Structure Editor</button>" "switchTab('chem')\">KSC Structure Editor</button>" reflux_checks.cjs
 run "structure-editor IIFE signature broken" "<script id=\"chem-app\">\n(function(){" "<script id=\"chem-app\">\n(async function(){" reflux_checks.cjs
-run "header version drifts from the rendered version" "APP_VER=\"v3\"" "APP_VER=\"v2\"" reflux_checks.cjs
+run "header version drifts from the rendered version" "APP_VER=\"v3.0.1\"" "APP_VER=\"v3.0.0\"" reflux_checks.cjs
 run "branded global reinstated" "window.refluxChem = {" "window.kscChemSketch = {" reflux_checks.cjs
 run "vendored engine payload altered" "<style id=\"chem-theme-css\">" "<style id=\"chem-theme-css\">/*x*/" reflux_checks.cjs
 run "dead colour-swatch rule reintroduced" "span.K-StyleSheet-Detector{" ".K-Res-Icon-Color-NotSet{color:red}span.K-StyleSheet-Detector{" reflux_checks.cjs
 run "engine sheet scope exemption widened" "#panel-chem .K-Chem-Composer{" ".K-Chem-Composer{" reflux_checks.cjs
+echo "--- engine licences ---"
+# Once per library and per place: the file in licences/, and the notice and the
+# text beside the engine in the page.
+for f in Raphael-2.3.0 Eve-0.5.0 Kekule.js-1.0.4 Hammer.js-2.0.8; do
+  runfile "$f licence file missing" "licences/$f.txt" "" ""
+done
+run "Raphael licence missing beside the engine" "Copyright (c) 2008-2010 Dmitry Baranovskiy" "" reflux_checks.cjs
+run "Raphael copyright notice missing beside the engine" "Copyright (c) 2008-2016 Sencha Labs (http://sencha.com)" "" reflux_checks.cjs
+run "Eve licence missing beside the engine" "Copyright 2013 Adobe Systems Incorporated" "" reflux_checks.cjs
+run "Eve copyright notice missing beside the engine" "Copyright (c) 2013 Adobe Systems Incorporated. All rights reserved." "" reflux_checks.cjs
+run "Kekule.js copyright notice missing beside the engine" "Copyright (c) 2017 Chen Jiang" "" reflux_checks.cjs
+run "Hammer.js licence missing beside the engine" "Copyright (C) 2011-2014 by Jorik Tangelder (Eight Media)" "" reflux_checks.cjs
+run "Hammer.js copyright notice missing beside the engine" "Copyright (c) 2016 Jorik Tangelder" "" reflux_checks.cjs
+runfile "licence wording altered in licences/" "licences/Kekule.js-1.0.4.txt" "free of charge" "for a fee"
+echo "--- versions and tags ---"
+runfile "CHANGELOG.md missing" CHANGELOG.md "" ""
+runfile "newest changelog entry is not the current version" CHANGELOG.md "## v3.0.1," "## v3.0.2,"
+runfile "changelog heading loses its time" CHANGELOG.md " hrs" ""
+runfile "tag workflow missing" .github/workflows/tag-releases.yml "" ""
+runfile "tag workflow told to move tags" .github/workflows/tag-releases.yml "git tag \"" "git tag -f \""
+runfile "tag workflow told to force its push" .github/workflows/tag-releases.yml "git push origin" "git push --force origin"
+runsplash "splash page grows a version of its own" "Reflux - Splash page" "Reflux v3 - Splash page"
 echo "--- behavioural ---"
 run "wide-layout toggle dropped" "document.body.classList.toggle(\"wide\",id===\"ipcal\"||id===\"chem\");" "" reflux_behave.cjs
 run "panel not registered active" "document.getElementById(\"panel-\"+id).classList.add(\"active\");" "" reflux_behave.cjs
@@ -118,6 +157,9 @@ runsplash "splash loses its tablet breakpoint" "@media(max-width:900px){.content
 echo "--- rendered layout (browser) ---"
 run "content forced wider than a phone viewport" ".content{padding:24px;max-width:960px;" ".content{padding:24px;min-width:1200px;max-width:960px;" reflux_view.cjs
 runsplash "splash footer link loses its touch sizing" ".footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;}" ".footer a{padding:0 4px;}" reflux_view.cjs
+# The bar must really scroll: the wait in this suite ends on a settled tab in
+# view, so a tab left off-screen has to run it out and fail.
+run "tab bar scrolls to its start, not to the active tab" "ab.scrollIntoView({block:\"nearest\",inline:\"center\"})" "ab.scrollIntoView({block:\"nearest\",inline:\"center\"});ab.parentNode.scrollTo(0,0)" reflux_view.cjs
 # Dropping the call leaves every definition in place, so the static checker sees
 # nothing wrong: only a rendered zoom shows it never ran.
 run "editor zoom fit never invoked" "      fitZoomWhenSettled();" "" reflux_view.cjs

@@ -88,10 +88,85 @@ if(VEND.every(Boolean)){
   chk(!/<\/style/i.test(VEND[2].body),'no </style inside the vendored style block');
 }
 
+// 4b. engine licences. MIT and Apache 2.0 both require the notice and the licence
+//     text to travel with the code, and the minified payloads carry neither. Each
+//     text is kept twice: as the project's own file in licences/, pinned here by
+//     fingerprint, and verbatim in the comment directly above the engine scripts.
+const LICENCES=[
+  ['Raphael 2.3.0','Raphael-2.3.0.txt','4cafcc8112392ea76caa7e4362c7aa557bcc613b9730a897828b2c858e857f1f',
+   'Copyright (c) 2008-2016 Dmitry Baranovskiy (http://raphaeljs.com)\nCopyright (c) 2008-2016 Sencha Labs (http://sencha.com)'],
+  ['Eve 0.5.0','Eve-0.5.0.txt','277b9ae7fa1d2acd7f708b859f9f771cf71e785091b6f82caa473cac241853c4',
+   'Copyright (c) 2013 Adobe Systems Incorporated. All rights reserved.'],
+  ['Kekule.js 1.0.4','Kekule.js-1.0.4.txt','5a1a5fb0974bcaaa89caa272f7044eaa4143212f7103deafa8d8b6dce9d066af',
+   'Copyright (c) 2017 Chen Jiang'],
+  ['Hammer.js 2.0.8','Hammer.js-2.0.8.txt','4d93df6544df47a49b25add3aff67ff9ff47e4756d85dd0c3e1beba8520ab9f2',
+   'Copyright (c) 2016 Jorik Tangelder'],
+];
+const ROOT=path.dirname(path.resolve(FILE));
+const beside=(doc.match(/<!--((?:(?!-->)[\s\S])*)-->\n<script id="chem-lib-raphael">/)||[])[1]||'';
+chk(beside!=='','licence comment sits directly above the engine scripts');
+for(const [name,file,pinned,notice] of LICENCES){
+  const p=path.join(ROOT,'licences',file);
+  const text=fs.existsSync(p)?fs.readFileSync(p,'utf8'):null;
+  chk(text!==null&&sha(text)===pinned,name+' licence file present in licences/ and unaltered');
+  // cut out this library's own section, so one MIT text cannot stand in for another
+  const at=beside.indexOf('\n'+name+','), next=beside.indexOf('\n'+'='.repeat(72)+'\n',at+name.length+75);
+  const part=at<0?'':beside.slice(at,next<0?undefined:next);
+  chk(part.includes(notice),name+' copyright notice beside the engine');
+  chk(text!==null&&part.includes(text.trimEnd()),name+' licence text beside the engine, word for word');
+}
+
 // 5. header version and the version the page renders agree
-const hv=(head.match(/Reflux (v\d+) - Process Chemistry Toolbox/)||[])[1];
-const pv=(app.match(/APP_VER="(v\d+)"/)||[])[1];
+const hv=(head.match(/Reflux (v\d+\.\d+\.\d+) - Process Chemistry Toolbox/)||[])[1];
+const pv=(app.match(/APP_VER="(v\d+\.\d+\.\d+)"/)||[])[1];
 chk(!!hv&&hv===pv,'header version matches the rendered APP_VER ('+hv+' vs '+pv+')');
+
+// 5b. CHANGELOG.md (versioning rule, 30/10/26).
+// Every heading is "## <version>, dd/mm/yy HHMM hrs" with an optional ", <label>"; the
+// version is vX.Y.Z, a legacy vN, or Brief. Newest first: the top entry is the current
+// APP_VER, x.y.z versions strictly fall, times never rise going down, and every entry
+// has at least one "- " change line.
+function changelogProblems(text, appVersion) {
+  const probs = [];
+  const heads = [];
+  const lines = text.split('\n');
+  lines.forEach((l, i) => { if (l.startsWith('## ')) heads.push(i); });
+  if (!heads.length) return ['no entries'];
+  const cmp = (a, b) => { for (let k = 0; k < 3; k++) if (a[k] !== b[k]) return a[k] - b[k]; return 0; };
+  let prevVer = null, prevStamp = null;
+  heads.forEach((h, n) => {
+    const m = lines[h].match(/^## (v\d+\.\d+\.\d+|v\d+|Brief), (\d\d)\/(\d\d)\/(\d\d) (\d\d)(\d\d) hrs(, .+)?$/);
+    if (!m) { probs.push(`heading not "## vX.Y.Z, dd/mm/yy HHMM hrs": ${lines[h]}`); return; }
+    const [, label, dd, mo, yy, hh, mi] = m;
+    if (+dd < 1 || +dd > 31 || +mo < 1 || +mo > 12 || +hh > 23 || +mi > 59) probs.push(`bad date or time: ${lines[h]}`);
+    if (n === 0 && label !== 'v' + appVersion) probs.push(`newest entry ${label} is not the current version v${appVersion}`);
+    const stamp = yy + mo + dd + hh + mi;
+    if (prevStamp && stamp > prevStamp) probs.push(`${label} is later than the entry above it`);
+    prevStamp = stamp;
+    const xyz = label.match(/^v(\d+)\.(\d+)\.(\d+)$/);
+    if (xyz) {
+      const v = xyz.slice(1).map(Number);
+      if (prevVer && cmp(v, prevVer) >= 0) probs.push(`${label} is not below the version above it`);
+      prevVer = v;
+    }
+    const body = lines.slice(h + 1, heads[n + 1] ?? lines.length);
+    if (!body.some((l) => l.startsWith('- '))) probs.push(`${label} has no "- " change line`);
+  });
+  return probs;
+}
+const LOG=path.join(ROOT,'CHANGELOG.md');
+const log=fs.existsSync(LOG)?fs.readFileSync(LOG,'utf8'):'';
+const logBad=log?changelogProblems(log,(pv||'').slice(1)):['file missing'];
+chk(logBad.length===0,'CHANGELOG.md well formed and headed by the current version ('+(logBad.join('; ')||pv)+')');
+chk(!/kaneka|KSC|ChemSketch/i.test(log),'no employer or prior product string in CHANGELOG.md');
+
+// the workflow that tags releases may add tags and nothing else
+const WF=path.join(ROOT,'.github','workflows','tag-releases.yml');
+const wf=fs.existsSync(WF)?fs.readFileSync(WF,'utf8').replace(/(^|\s)#.*$/gm,'$1'):'';   // comments explain the rule
+chk(/push:\s+branches: \[main\]\s+paths: \[CHANGELOG\.md\]/.test(wf),'tag workflow runs when CHANGELOG.md changes on main');
+const wfGit=wf.split('\n').filter(l=>/git (tag|push)\b/.test(l)).map(l=>l.trim());
+chk(JSON.stringify(wfGit)===JSON.stringify(['git tag "$v" "$h"','git push origin "refs/tags/$v"']),
+    'tag workflow only ever adds tags: no force, move or delete (got '+JSON.stringify(wfGit)+')');
 
 // 6. tabs wired consistently
 const bar=(app.match(/<div class="tab-bar">([\s\S]*?)<\/div>/)||[])[1]||'';
@@ -117,6 +192,7 @@ if(fs.existsSync(SPLASH)){
   const bad=links.filter(x=>!arr.includes(x));
   chk(bad.length===0,'every splash deep link targets a real tab (bad: '+bad+')');
   chk(JSON.stringify(links)===JSON.stringify(arr),'splash card order matches tab order');
+  chk(!/Reflux v\d/.test(idxRaw),'splash page carries no version of its own');
   chk(!/kaneka|KSC|ChemSketch/i.test(idxRaw),'no employer or prior product string on the splash page');
   chk(!/[\u200b-\u200f\u202a-\u202e\ufeff]/.test(idxRaw),'no invisible/bidi characters on the splash page');
   chk((idx.match(/reflux-theme/g)||[]).length===2,'splash shares the single theme key, read and write');

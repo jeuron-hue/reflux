@@ -110,6 +110,21 @@ async function evaluate(cdp, target, expression) {
   return r.result.value;
 }
 
+// Reads a box until it is in view and has held still for three readings, then
+// returns it. The deadline is only how long a genuinely broken page takes to
+// fail; a working page leaves as soon as the movement stops.
+async function settledInView(read, deadlineMs = 10000) {
+  let last = null, stable = 0, box = null;
+  for (const end = Date.now() + deadlineMs; Date.now() < end && stable < 3;) {
+    box = await read();
+    const left = box && box.visible ? box.left : null;
+    stable = left !== null && left === last ? stable + 1 : 0;
+    last = left;
+    await sleep(50);
+  }
+  return box;
+}
+
 // The editor boots lazily on first activation and fits its zoom a frame later, so
 // this waits for the tab to report itself ready rather than guessing at a delay.
 async function measureChem(cdp, target, goto) {
@@ -197,21 +212,16 @@ async function measureChem(cdp, target, goto) {
 
     // Deep-linking to a late tab has to bring it into the scrolling bar, or the
     // page opens with no visible active state at all.
-    // The bar scrolls smoothly, so the tab glides in over a few frames. Poll for
-    // up to a second rather than reading the first frame, which raced the
-    // animation and failed about one run in three.
+    // The bar scrolls smoothly, so the tab glides in over some 300ms, later on a
+    // busy machine. A reading taken on a clock races that, so wait for the glide
+    // itself to end.
     await goto(url(path.basename(FILE)) + '#ipcal');
-    let deep = null;
-    for (let i = 0; i < 20; i++) {
-      deep = await evaluate(cdp, sessionId, `(() => {
-        const a=document.querySelector('.tab-btn.active'); if(!a) return null;
-        const r=a.getBoundingClientRect();
-        return {text:a.textContent.trim(), left:Math.round(r.left), right:Math.round(r.right),
-                visible: r.left >= -1 && r.right <= document.documentElement.clientWidth + 1};
-      })()`);
-      if (deep && deep.visible) break;
-      await new Promise(r => setTimeout(r, 50));
-    }
+    const deep = await settledInView(() => evaluate(cdp, sessionId, `(() => {
+      const a=document.querySelector('.tab-btn.active'); if(!a) return null;
+      const r=a.getBoundingClientRect();
+      return {text:a.textContent.trim(), left:Math.round(r.left), right:Math.round(r.right),
+              visible: r.left >= -1 && r.right <= document.documentElement.clientWidth + 1};
+    })()`));
     chk(deep && deep.text === 'Impurity Profile', 'deep link activates the right tab');
     chk(deep && deep.visible, 'active tab is scrolled into view on a deep link (left ' +
       (deep ? deep.left : '?') + 'px)');
