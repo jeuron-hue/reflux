@@ -48,14 +48,15 @@ build step, no server, no bundler, no npm dependencies at runtime.
   it relabels a column, it does not move one.
 - In the calculator panels one function works out a result and both the screen
   and the Excel export read it (`chargeResults`, `solutionResult`, `ymbSummary`,
-  `convertUnits`, `evalOne`). Do not calculate again inside an export.
+  `convertUnits`, `evalOne`, `agiReport`). Do not calculate again inside an export.
 - Never put a stand-in for a missing or invalid input. A blank product weight, a
   0 % purity or a missing density is said on screen, not replaced by a default.
 - Fields built at run time end with `linkLabels()`, which ties each label to its
   field.
-- The agitation Np and Nq tables have no known source beyond "Adapted from
-  CheCalc methodology". Do not change a value without one. The Np row at Re
-  200 for D/T 0.50 is a little below the same row at the other ratios, unverified.
+- The agitation power numbers (`AGI_IMP`) are measured values from the thesis
+  named in the comment above them. Do not add an impeller, change a value or put
+  in a default flow number (Nq) without measured data to name. The tables they
+  replaced in v3.0.3 matched CheCalc's, had no source, and were up to 54 % out.
 
 ## Versions and changes
 
