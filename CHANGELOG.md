@@ -5,6 +5,48 @@ changes". Releases up to v3 used a single number; their text is moved here from
 the header comment of reflux.html, and their times are those of the commits
 that set each version.
 
+## v3.0.2, 29/12/26 0706 hrs
+
+Fixes from a review of the code and the calculations. Results that change are
+marked "Number changes".
+
+- Equation Builder. Number changes: log(x) is base 10, as the page says; it gave
+  the natural log. ln(x) works. M and m are two variables. An undefined name or a
+  result that is not a plain number is an error, and results clear when an input
+  changes.
+- Charge Amount. Number changes: the volume to charge now carries the reagent
+  purity, like the weight. Amounts below 1 keep four figures (1.25 g shows as
+  0.00125 kg, not 0.0013). A purity of 0 or less is refused; 0 used to count as
+  100 %.
+- Solution Prep. Number changes: a wt% dilution now takes the densities of the
+  stock and the target. 50 to 10 % NaOH, 1000 mL, needs 145 mL of stock, not 200.
+  Molarity refuses a decimal comma and stays consistent when Calculate is pressed
+  twice. "Solvent Density" is now "Solution Density", which is what it always was.
+- Yield. Number changes: a block with no product weight is left out of the
+  cumulative figure; the mother liquor used to be counted in its place. Without
+  MWs the figure is called a weight recovery. Changing a block to Yield keeps its
+  other outputs. Names typed into the page can no longer run as code.
+- Unit Converter: refuses temperatures below absolute zero and pressures below
+  vacuum.
+- Agitation Scale-up. Number changes: equal power per volume now gives equal power
+  per volume in thicker liquids too. A warning shows below Reynolds number 100,
+  where the tables end.
+- Impurity Profile: reads decimal commas and thousands commas; both were cut off
+  at the comma. Says when rows were left out, when a file holds a second signal,
+  and when a blank is loaded but not used. The table clears when a reference peak,
+  spec limit, blank or display setting changes. Applying a blank no longer resets
+  the tolerance and the negative handling. The blank colour marks only the sample
+  it belongs to. The bug report carries the current version.
+- Exports: Charge Amount, Solution Prep, Unit Converter and Yield now hold the
+  answers, and the Impurity Profile Excel file holds numbers as numbers. Sample
+  names cannot run as formulas in a CSV. An export says so when its library did
+  not load.
+- The three libraries loaded from the internet are pinned to the exact files they
+  were tested with; the browser refuses an altered copy.
+- Every calculator field has a label that screen readers can use.
+- Tests: the stand-in for the math library now behaves like the real one for log
+  and ln. The scan for words that must not appear covers every file.
+
 ## v3.0.1, 26/12/26 1736 hrs
 
 - Licences: the copyright notices and full licence texts of the Structure

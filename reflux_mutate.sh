@@ -5,7 +5,13 @@
 # testing anything, so it counts as a failure rather than being skipped.
 SRC="${1:-reflux.html}"
 pass=0; fail=0; stale=0
+# The whole run takes about three minutes. To split it, copy the repository once
+# per part and give each copy SHARDS=4 and its own SHARD=0 to 3: the companion-file
+# mutations edit files in place, so two parts must never share a folder.
+turn=0
+mine(){ turn=$((turn+1)); [ $((turn % ${SHARDS:-1})) -eq "${SHARD:-0}" ]; }
 run(){ # name, old, new, suite
+  mine || return 0
   cp "$SRC" mut.html
   python3 -c "
 import sys,io
@@ -18,6 +24,7 @@ open('mut.html','w',encoding='utf-8',newline='').write(s.replace(old,new,1))"
   else echo "caught      $1"; pass=$((pass+1)); fi
 }
 runsplash(){ # name, old, new, [suite] -- mutates index.html, checks against the real SRC
+  mine || return 0
   suite="${4:-reflux_checks.cjs}"
   [ -f index.html ] || { echo "STALE       $1  <-- index.html missing"; stale=$((stale+1)); return; }
   cp index.html .idx.bak
@@ -33,6 +40,7 @@ open('index.html','w',encoding='utf-8',newline='').write(s.replace(old,new,1))"
   mv .idx.bak index.html
 }
 runattrs(){ # name, old, new -- mutates .gitattributes, checks against the real SRC
+  mine || return 0
   [ -f .gitattributes ] || { echo "STALE       $1  <-- .gitattributes missing"; stale=$((stale+1)); return; }
   cp .gitattributes .attrs.bak
   python3 -c "
@@ -47,6 +55,7 @@ open('.gitattributes','w',encoding='utf-8',newline='').write(s.replace(old,new,1
   mv .attrs.bak .gitattributes
 }
 runcrlf(){ # name -- rewrites SRC with CRLF endings, which must be rejected
+  mine || return 0
   python3 -c "
 s=open('$SRC',encoding='utf-8',newline='').read()
 assert '\r\n' not in s, 'SOURCE ALREADY CRLF: $1'
@@ -56,6 +65,7 @@ open('mut.html','w',encoding='utf-8',newline='').write(s.replace('\n','\r\n'))"
   else echo "caught      $1"; pass=$((pass+1)); fi
 }
 runfile(){ # name, file, old, new -- mutates a companion file, checks against the real SRC
+  mine || return 0
   # An empty old string takes the whole file away instead.
   [ -f "$2" ] || { echo "STALE       $1  <-- $2 missing"; stale=$((stale+1)); return; }
   cp "$2" .file.bak
@@ -73,7 +83,11 @@ open(f,'w',encoding='utf-8',newline='').write(s.replace(old,new,1))"
   mv .file.bak "$2"
 }
 # --- static checker mutations ---
-run "employer string reintroduced" "Gary Chan" "Gary Chan, KSC" reflux_checks.cjs
+# The planted word is made up, and written in two halves so that this file does not
+# trip the scan itself. See reflux_words.cjs.
+BANNED="former-employer""-canary"
+run "former-employer word reintroduced" "Gary Chan" "Gary Chan, $BANNED" reflux_checks.cjs
+runfile "former-employer word in another file" README.md "# Reflux" "# Reflux $BANNED"
 run "profiler CSS unscoped" "#panel-ipcal .sample-card {" ".sample-card {" reflux_checks.cjs
 run "colliding var leaks to root" "#panel-ipcal {\n      --bg:" ":root {\n      --bg:" reflux_checks.cjs
 run "tab added to bar but not TABS" "switchTab('ipcal')\">Impurity Profile</button>" "switchTab('ipcal')\">Impurity Profile</button><button class=\"tab-btn\" onclick=\"switchTab('bogus')\">X</button>" reflux_checks.cjs
@@ -82,14 +96,14 @@ run "IIFE opened around profiler removed" "(function () {
   'use strict';" "'use strict';" reflux_checks.cjs
 run "syntax error injected" "function switchTab(id){" "function switchTab(id){{" reflux_checks.cjs
 run "duplicate element id" "id=\"runBtn\"" "id=\"fileInput\"" reflux_checks.cjs
-run "old contact address restored" "CONTACT=\"jeuron@gmail.com\"" "CONTACT=\"gary.chan@kaneka.sg\"" reflux_checks.cjs
+run "contact address changed" "CONTACT=\"jeuron@gmail.com\"" "CONTACT=\"someone@example.com\"" reflux_checks.cjs
 echo "--- structure editor: static ---"
 run "structure-editor CSS unscoped" "#panel-chem .chem-bar {" ".chem-bar {" reflux_checks.cjs
 run "structure-editor var collides with shell" "--chem-chip: var(--bg-input);" "--bg: var(--bg-input);" reflux_checks.cjs
-run "employer string back on the structure-editor tab" "switchTab('chem')\">Structure Editor</button>" "switchTab('chem')\">KSC Structure Editor</button>" reflux_checks.cjs
+run "former-employer word in the rendered page" "switchTab('chem')\">Structure Editor</button>" "switchTab('chem')\">$BANNED Structure Editor</button>" reflux_behave.cjs
 run "structure-editor IIFE signature broken" "<script id=\"chem-app\">\n(function(){" "<script id=\"chem-app\">\n(async function(){" reflux_checks.cjs
-run "header version drifts from the rendered version" "APP_VER=\"v3.0.1\"" "APP_VER=\"v3.0.0\"" reflux_checks.cjs
-run "branded global reinstated" "window.refluxChem = {" "window.kscChemSketch = {" reflux_checks.cjs
+run "header version drifts from the rendered version" "APP_VER=\"v3.0.2\"" "APP_VER=\"v3.0.1\"" reflux_checks.cjs
+run "structure-editor global renamed" "window.refluxChem = {" "window.otherChem = {" reflux_checks.cjs
 run "vendored engine payload altered" "<style id=\"chem-theme-css\">" "<style id=\"chem-theme-css\">/*x*/" reflux_checks.cjs
 run "dead colour-swatch rule reintroduced" "span.K-StyleSheet-Detector{" ".K-Res-Icon-Color-NotSet{color:red}span.K-StyleSheet-Detector{" reflux_checks.cjs
 run "engine sheet scope exemption widened" "#panel-chem .K-Chem-Composer{" ".K-Chem-Composer{" reflux_checks.cjs
@@ -109,7 +123,7 @@ run "Hammer.js copyright notice missing beside the engine" "Copyright (c) 2016 J
 runfile "licence wording altered in licences/" "licences/Kekule.js-1.0.4.txt" "free of charge" "for a fee"
 echo "--- versions and tags ---"
 runfile "CHANGELOG.md missing" CHANGELOG.md "" ""
-runfile "newest changelog entry is not the current version" CHANGELOG.md "## v3.0.1," "## v3.0.2,"
+runfile "newest changelog entry is not the current version" CHANGELOG.md "## v3.0.2," "## v3.0.3,"
 runfile "changelog heading loses its time" CHANGELOG.md " hrs" ""
 runfile "tag workflow missing" .github/workflows/tag-releases.yml "" ""
 runfile "tag workflow told to move tags" .github/workflows/tag-releases.yml "git tag \"" "git tag -f \""
@@ -120,7 +134,7 @@ run "wide-layout toggle dropped" "document.body.classList.toggle(\"wide\",id===\
 run "panel not registered active" "document.getElementById(\"panel-\"+id).classList.add(\"active\");" "" reflux_behave.cjs
 run "theme default flipped to dark" "data-theme=\"light\">" "data-theme=\"dark\">" reflux_behave.cjs
 run "structure-editor tab dropped from the bar" "<button class=\"tab-btn\" onclick=\"switchTab('chem')\">Structure Editor</button>" "" reflux_behave.cjs
-run "missing-engine guard removed" "if (typeof Kekule === 'undefined' ||" "if (false \&\& typeof Kekule === 'undefined' ||" reflux_behave.cjs
+run "missing-engine guard removed" "if (typeof Kekule === 'undefined' ||" "if (false && typeof Kekule === 'undefined' ||" reflux_behave.cjs
 run "static UI no longer built at load" "    buildElementPicker();\n    buildTemplateButtons();" "    buildElementPicker();" reflux_behave.cjs
 run "activation no longer boots the editor" "if (panel.classList.contains('active')){ obs.disconnect(); bootEditor(); }" "if (false){ obs.disconnect(); bootEditor(); }" reflux_behave.cjs
 echo "--- deep links and splash page ---"
@@ -184,7 +198,7 @@ run "calculation stops capturing its sample list" "    lastSampleList = sampleLi
 # anything narrower puts a name back inside sqrt, min, abs and exp.
 echo "--- equation builder substitution ---"
 run "substitution stops matching whole identifiers" "/[A-Za-z_][A-Za-z_0-9]*/g" "/[A-Za-z_]/g" reflux_behave.cjs
-run "variable lookup becomes case-sensitive" "byLower[id.toLowerCase()]" "byLower[id]" reflux_behave.cjs
+run "variable lookup becomes case-sensitive" "byLower[id.toLowerCase()]||[]" "byLower[id]||[]" reflux_behave.cjs
 run "bare x stops meaning multiply" "'*'),scope:safeScope}" "'+'),scope:safeScope}" reflux_behave.cjs
 echo "--- user text escaped, not interpolated ---"
 run "escape helper stops escaping angle brackets and quotes" ".replace(/[&<>\"']/g,c=>(" ".replace(/[&]/g,c=>(" reflux_behave.cjs
@@ -200,6 +214,64 @@ run "row ids revert to the timestamp-plus-random scheme" "function nextId(){retu
 echo "--- wt% carries the solution density ---"
 run "wt% to g/L drops the density" "case'wt%':g=val*10*dens;break;}" "case'wt%':g=val*10;break;}" reflux_behave.cjs
 run "g/L to wt% drops the density" "case'wt%':result=g/(10*dens);break;}" "case'wt%':result=g/10;break;}" reflux_behave.cjs
+echo "--- v3.0.2: calculations ---"
+run "small numbers lose their figures again" "if(dp>1&&Math.abs(n)<1)return" "if(false)return" reflux_behave.cjs
+run "volume to charge ignores purity" "volML!==null?(volML/(reagentPurity/100)):null" "volML" reflux_behave.cjs
+run "zero reagent purity accepted" "if(!(pur>0))return{...row,err:PURITY_MSG};" "" reflux_behave.cjs
+run "zero basis purity accepted" "if(!(bp>0))return{err:'Basis: '+PURITY_MSG,warn:true};" "" reflux_behave.cjs
+run "negative ratio accepted" "if(ratio<=0)return{...row,err:'Ratio must be above 0.'};" "" reflux_behave.cjs
+run "zero solute purity accepted" "if(!(pur>0))return{err:PURITY_MSG,warn:true};" "" reflux_behave.cjs
+run "wt% dilution ignores the densities" "wt?calcDilutionPure(sc,tc,tv,d1,d2):calcDilutionPure(sc,tc,tv)" "calcDilutionPure(sc,tc,tv)" reflux_behave.cjs
+run "molarity answer written back rounded" "String(parseFloat(res.result.toPrecision(12)))" "fmt(res.result)" reflux_behave.cjs
+run "decimal comma cut off in the molarity fields" "raw===''?null:Number(raw)" "raw===''?null:parseFloat(raw)" reflux_behave.cjs
+run "mother liquor counted as the yield" "const productNet=product?product.net:null" "const productNet=product&&product.net!==null?product.net:filled.length?filled[0].net:null" reflux_behave.cjs
+run "weight recovery called a yield" "b.kind='weight recovery';" "b.kind='yield';" reflux_behave.cjs
+run "one MW alone gives a yield" "else if(bm!=='massbal'&&(inMW>0||outMW>0))b.why='molar yield needs both MWs';" "" reflux_behave.cjs
+run "yield mode throws the other outputs away" "s.blockMode=mode;renderYmb();}}" "s.blockMode=mode;if(mode==='yield')s.outputs=[newOutput(true)];renderYmb();}}" reflux_behave.cjs
+run "temperature below absolute zero accepted" "if(c<-273.15-1e-9)return{err:'That is below absolute zero.',warn:true};" "" reflux_behave.cjs
+run "pressure below vacuum accepted" "if(!r||r.hpa<0){" "if(!r){" reflux_behave.cjs
+run "equal power per volume assumes a constant Np" "if(critID===3&&agiID!==5){" "if(false){" reflux_behave.cjs
+run "low Reynolds number not flagged" "Math.min(Re1,Re2)<AGI_RE_BREAKS[0]" "false" reflux_behave.cjs
+run "log goes back to the natural log" "b===undefined?Math.log10(x)" "b===undefined?Math.log(x)" reflux_behave.cjs
+run "ln goes missing" ",ln:x=>Math.log(x)};" "};" reflux_behave.cjs
+run "capitals in variable names ignored" "const real=near.includes(id)?id:near[0];" "const real=near[near.length-1];" reflux_behave.cjs
+run "an ambiguous name is guessed" "if(near.length>1&&!near.includes(id))throw" "if(false)throw" reflux_behave.cjs
+run "a unit is accepted as a number" "if(typeof r!=='number'||!Number.isFinite(r))throw" "if(false)throw" reflux_behave.cjs
+run "bad variable names not explained" "eqVars.filter(v=>v.name&&!EQ_NAME.test(v.name))" "[]" reflux_behave.cjs
+run "equation result outlives its variable" "if(v)v[key]=val;eqStale();}" "if(v)v[key]=val;}" reflux_behave.cjs
+echo "--- v3.0.2: exports, labels, escaping ---"
+run "charge export loses its answers" "cell(x.grossG,mDF),cell(vol,vDF)" "'',''" reflux_behave.cjs
+run "solution export loses its answers" "data.push(['Net mass (g)',res.netMassG],['Gross mass (g)',res.grossG])" "data.push([])" reflux_behave.cjs
+run "unit export loses its answer" "['To',r.result,r.to]" "['To','',r.to]" reflux_behave.cjs
+run "yield export loses the cumulative figure" "if(S.cumulative!==null)data.push(" "if(false)data.push(" reflux_behave.cjs
+run "agitation export runs with no result" "if(need.some(x=>!(x>0)))" "if(false)" reflux_behave.cjs
+run "missing Excel library not reported" "if(typeof XLSX!=='undefined')return true;" "return true;" reflux_behave.cjs
+run "missing math library not explained" "if(typeof math==='undefined')throw" "if(false)throw" reflux_behave.cjs
+run "yield input name unescaped" "inLabel=esc(b.s.inName||'Input')" "inLabel=(b.s.inName||'Input')" reflux_behave.cjs
+run "yield output name unescaped" "resLine(esc(o.name)+' net'," "resLine(o.name+' net'," reflux_behave.cjs
+run "yield summary name unescaped" "?resLine(esc(b.label)+" "?resLine(b.label+" reflux_behave.cjs
+run "field labels not tied to their fields" "l.htmlFor=c.id;" "" reflux_behave.cjs
+run "results no longer announced" "id=\"ch-results\" class=\"result-box\" aria-live=\"polite\"" "id=\"ch-results\" class=\"result-box\"" reflux_checks.cjs
+run "library loaded without its fingerprint" " integrity=\"sha512-AXreDm/maQt99+BKeuV5VUY8x0xBAZPX6OYenHRlRwG/C35PKcZ7GQXITTR8Zf3cLHeTfwVDLEMBBPf7laKtAA==\"" "" reflux_checks.cjs
+run "library address changed without its fingerprint" "mathjs/12.4.1/" "mathjs/12.4.2/" reflux_checks.cjs
+echo "--- v3.0.2: impurity profile ---"
+run "decimal commas cut off in peak tables" "return /^[-+]?(\\\\d+\\\\.?\\\\d*|\\\\.\\\\d+)(e[-+]?\\\\d+)?\$/i.test(s) ? Number(s) : NaN;" "return parseFloat(cell);" reflux_e2e.cjs
+run "decimal comma never recognised" "rtCells.some(function (c) { return /" "rtCells.some(function (c) { return false && /" reflux_e2e.cjs
+run "unreadable rows dropped in silence" "    if (unread) warnings.push(unreadWarning(unread));" "" reflux_e2e.cjs
+run "split CSV rows read one column off" "if (r.slice(width).some(function (c) { return c !== ''; })) { unread++; return; }" "" reflux_e2e.cjs
+run "second signal not reported" "if (tables > 1) warnings.push(" "if (false) warnings.push(" reflux_e2e.cjs
+run "second signal mixed into the first" "|| headerCols(lines[i])) break;" ") break;" reflux_e2e.cjs
+run "settings no longer clear the table" "document.getElementById(id).addEventListener('change', invalidateResults);" "" reflux_e2e.cjs
+run "applying a blank leaves the table up" "sf.blankId = b.id; });
+            invalidateResults();" "sf.blankId = b.id; });" reflux_e2e.cjs
+run "tolerance resets when the section is rebuilt" "tolInp.value = subPrefs.rtTolerance;" "tolInp.value = '0.010';" reflux_e2e.cjs
+run "negative handling resets when the section is rebuilt" "negSel.value = subPrefs.negHandling;" "" reflux_e2e.cjs
+run "unused blank not reported" "if (blankCount) notes.push(" "if (false) notes.push(" reflux_e2e.cjs
+run "sample without a blank not reported" "if (bare.length) notes.push(" "if (false) notes.push(" reflux_e2e.cjs
+run "blank colour spreads to the whole row" "if (clrs[c] === 'red' || clrs[c] === 'blue') td" "if (clrs.indexOf('blue') >= 0) td" reflux_e2e.cjs
+run "Excel export writes numbers as text" "cell.value = num;" "" reflux_e2e.cjs
+run "sample name exported as a formula" "s = \"'\" + s;" "" reflux_e2e.cjs
+run "bug report carries an old version" " 'Reflux version: ' + APP_VER +" " 'Reflux version: v1' +" reflux_e2e.cjs
 echo
 echo "caught $pass, missed $fail, stale $stale"
 rm -f mut.html

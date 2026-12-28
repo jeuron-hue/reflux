@@ -9,7 +9,10 @@ build step, no server, no bundler, no npm dependencies at runtime.
 - No build step. The file is hand-maintained and directly deployable. Anything
   merged in from a tool that had a build step must have that step resolved
   away, not adopted.
-- No prior-employer strings anywhere, including git history and code comments.
+- Reflux is for general use. No former-employer or former-tool words in any
+  current file, tests, code comments, commits and PRs included. The git history
+  from before v3.0.2 stays as it is and is not rewritten. reflux_words.cjs scans
+  every file against fingerprints of the words; never write the words themselves.
   Contact address is jeuron@gmail.com. Copyright line is "© Gary Chan".
 - Version lives in the HTML comment header and is rendered into reflux.html's
   page title from APP_VER. The two must stay in step; reflux_checks.cjs asserts
@@ -36,11 +39,23 @@ build step, no server, no bundler, no npm dependencies at runtime.
   within a panel.
 - Impurity Profile results describe one file set in one order. Anything that
   changes which files are loaded, or their order, invalidates them and must go
-  through `renderAll()`, which is the single choke point that clears them.
+  through `renderAll()`, which clears them. Settings that shape the table
+  (reference peak, spec limit, blanks, display) clear them too: a listener on
+  `#step2` to `#step4` covers every control placed inside those sections.
   Exports read the sample list captured at calculation time, never the live
   one: taking headers from one and data from the other files every number under
   the wrong sample name, silently. Renaming a sample is deliberately exempt —
   it relabels a column, it does not move one.
+- In the calculator panels one function works out a result and both the screen
+  and the Excel export read it (`chargeResults`, `solutionResult`, `ymbSummary`,
+  `convertUnits`, `evalOne`). Do not calculate again inside an export.
+- Never put a stand-in for a missing or invalid input. A blank product weight, a
+  0 % purity or a missing density is said on screen, not replaced by a default.
+- Fields built at run time end with `linkLabels()`, which ties each label to its
+  field.
+- The agitation Np and Nq tables have no known source beyond "Adapted from
+  CheCalc methodology". Do not change a value without one. The Np row at Re
+  200 for D/T 0.50 is a little below the same row at the other ratios, unverified.
 
 ## Versions and changes
 

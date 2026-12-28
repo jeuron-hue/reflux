@@ -18,12 +18,12 @@ opened from disk it works the same way, as long as it sits next to
 
 | Tab | What it does |
 |---|---|
-| Charge Amount | Charge quantities from a ratio basis. wt/wt, mol/mol, vol/wt, wt/vol, vol/vol. |
-| Solution Prep | Prepare from solid, dilute from stock, or solve a molarity relation with any three of four terms. |
+| Charge Amount | Charge quantities from a ratio basis. wt/wt, mol/mol, vol/wt, wt/vol, vol/vol. Weight and volume to charge both carry the reagent purity. |
+| Solution Prep | Prepare from solid, dilute from stock (wt% dilutions take both densities), or solve a molarity relation with any three of four terms. |
 | Yield & Mass Balance | Molar yield, mass balance across splits, or both. Per-block mode selection. |
 | Unit Converter | Common chemistry and engineering units. Pressure converter live-syncs kgf/cm2 gauge, mmHg absolute and hPa absolute. Concentration takes a solution density, used for wt%. |
 | Agitation Scale-up | Geometric scale-up of agitated vessels. Adapted from CheCalc methodology. |
-| Equation Builder | User-defined variables and equations. Results chain forward, so each equation's result is available to later ones. Variable names may be any length, single letters included. |
+| Equation Builder | User-defined variables and equations. Results chain forward, so each equation's result is available to later ones. Variable names may be any length, single letters included, and capitals count. |
 | Impurity Profile | Chromatography peak table parser and impurity profile calculator. Detail below. |
 | Structure Editor | Offline 2D chemical structure editor. Draw, then copy the structure into Word or PowerPoint as an image. Detail below. |
 
@@ -37,7 +37,12 @@ Reads exported peak tables and produces a grouped, cross-sample impurity table.
 - **Peak table selection:** where a method emits several peak table sections
   (Detector A, PDA-Ch1, PDA-Ch2), the populated one is chosen by its
   `# of Peaks` count rather than by section name, because an empty section can
-  precede the populated channel.
+  precede the populated channel. An Agilent file with several signals uses the
+  first one. In both cases the page says that other tables were left out.
+- **Number formats:** decimal points or decimal commas, with or without
+  thousands separators. A comma in the retention time column settles which one a
+  file uses, since no run lasts 1,000 minutes. A row that cannot be read clearly
+  is left out, and the page says how many.
 - **Reference peak:** chosen per sample from a dropdown listing every peak by
   number, retention time and area. Defaults to the largest-area peak.
 - **RRT grouping:** peaks are grouped by RRT rounded to a selectable number of
@@ -45,12 +50,15 @@ Reads exported peak tables and produces a grouped, cross-sample impurity table.
 - **Blank subtraction:** off, Mode 1 (RT matching, with a tolerance), or Mode 2
   (RRT matching, which needs the blank's own reference RT). Negative or zero
   corrected areas are either eliminated or shown in red beneath the positives.
+  A blank that is loaded but not used, or a sample with no blank assigned, gives
+  a warning above the table.
 - **Spec flagging:** an optional Area% limit per sample highlights peaks that
   exceed it, on screen and in the XLSX export.
 - **Output:** CSV, TSV, XLSX, or the whole table to clipboard as TSV for direct
   paste into a sheet.
-- **Results are tied to their file set:** adding, removing, reordering or
-  re-roling a file clears the results, and the export buttons write nothing
+- **Results are tied to their files and settings:** adding, removing, reordering
+  or re-roling a file, or changing a reference peak, spec limit, blank or display
+  setting, clears the results, and the export buttons write nothing
   until Calculate is pressed again. An export always describes the file set
   that was loaded when Calculate was pressed, so a column heading cannot end up
   above another sample's numbers.
@@ -131,17 +139,33 @@ paste.
   (mmHg, hPa) as absolute. The three fields stay in sync as any one is edited.
 - wt% is a mass basis, g/L a volume basis, so converting between them needs the
   solution density. The concentration converter takes one, defaulting to
-  1.0 g/mL, the same number Solution Prep asks for. It matters: 1 wt% is
+  1.0 g/mL; Solution Prep asks for the same number. It matters: 1 wt% is
   13.3 g/L in dichloromethane and 8.7 g/L in toluene, not 10 g/L. ppm and ppb
   are treated as volume-basis synonyms of mg/L and ug/L and are unaffected.
 - Equation Builder substitutes variable names in one pass over whole
   identifiers, so a name can never match inside a longer identifier or inside a
   function name. Single-letter names are safe: q does not collide with sqrt,
-  nor n with min. Name lookup is case-insensitive, so MW finds mw. A bare x
+  nor n with min. M and m are two variables. A name typed in the wrong case is
+  still found, so MW finds mw, unless it could mean two variables: that is an
+  error. log is base 10, ln is natural, and log(x, b) takes a base. A bare x
   between operands means multiply, unless x is itself a defined variable, in
   which case it is the variable.
 - Agitation scale-up is geometric. It assumes similar vessel geometry between
   scales and will mislead if that does not hold.
+- Equal power per volume solves for the speed that gives it, with the power number
+  each scale really has. In turbulent flow that is the usual 2/3 exponent; in
+  thicker liquids the power number falls on scale-up and the exponent with it. A
+  user-defined power number is taken as constant.
+- The Np and Nq tables cover Reynolds numbers from 100 to 10,000 and hold their
+  end values outside that. Below 100 the real power number goes on rising, so the
+  page warns that the power shown is too low. The values themselves have not been
+  checked against a primary source.
+- A wt% dilution goes by mass: C1 V1 d1 = C2 V2 d2. It needs the density of the
+  stock and of the target solution. g/L and mol/L dilutions use C1 V1 = C2 V2 and
+  give the diluent as a volume difference, which ignores any contraction on mixing.
+- Yield is molar when both MWs are entered. With none it is shown as a weight
+  recovery, which is a yield only where the molecule does not change. A block with
+  no product weight is left out of the cumulative figure, and the summary says so.
 
 ---
 
@@ -191,11 +215,15 @@ Three libraries load from CDN at page open:
 | SheetJS 0.20.3 | Calculator Excel exports |
 | math.js 12.4.1 | Equation Builder expression evaluation |
 
-Everything else runs offline, the Structure Editor included. Losing CDN access
-disables the exports and the Equation Builder; all other calculation, and all
-of the Structure Editor, continues to work. If the tool needs to run on a
-network that blocks CDNs, these three libraries have to be inlined the way the
-structure engine already is, which is a separate job.
+Each is pinned to the exact file by a SHA-512 fingerprint in its script tag, so the
+browser refuses a copy that has been altered. To change a version, change the
+address and the fingerprint together, in the page and in `reflux_checks.cjs`.
+
+Everything else runs offline, the Structure Editor included. Losing CDN access disables the exports and the Equation Builder, and both say so
+when used; all other calculation, and all of the Structure Editor, continues to
+work. If the tool needs to run on a network that blocks CDNs, these three
+libraries have to be inlined the way the structure engine already is, which is a
+separate job.
 
 ---
 
@@ -292,15 +320,15 @@ results and every export path go quiet until Calculate is pressed again. It
 asserts the invariant the old defect broke, that every exported row is the
 width of its header row, and that a rename still leaves the results standing.
 
-`reflux_mutate.sh` injects eighty-seven deliberate defects and confirms each one
-turns a suite red. Some of them mutate the files around `reflux.html` instead
-(`index.html`, `.gitattributes`, `licences/`, `CHANGELOG.md` and the tag
-workflow), so the cross-file assertions are proven rather than assumed. A
-mutation that is not caught is a gap in the tests, not a pass. A mutation whose
-target string no longer exists is also a gap, because it has silently stopped
-testing anything, so it is reported as `STALE` and fails the run. Note that
-mutation results only mean anything against a green baseline; run the four
-suites first.
+`reflux_mutate.sh` injects a hundred and forty-two deliberate defects and
+confirms each one turns a suite red. Some of them mutate the files around
+`reflux.html` instead (`index.html`, `.gitattributes`, `licences/`,
+`CHANGELOG.md` and the tag workflow), so the cross-file assertions are proven
+rather than assumed. A mutation that is not caught is a gap in the tests, not a
+pass. A mutation whose target string no longer exists is also a gap, because it
+has silently stopped testing anything, so it is reported as `STALE` and fails
+the run. Note that mutation results only mean anything against a green baseline;
+run the four suites first.
 
 `reflux_behave.cjs` and `reflux_e2e.cjs` strip the two vendored engine blocks
 before loading the file, exactly as they already strip the CDN script tags. The
@@ -308,6 +336,13 @@ engine is 2.7 MB of third-party code they do not test, and its editor needs a
 real canvas that jsdom does not provide. Stripping it also exercises the
 Structure Editor's engine-absent path, which must degrade to a message rather
 than throw.
+
+`reflux_behave.cjs` stands in for math.js and SheetJS, and `reflux_e2e.cjs` for
+ExcelJS, so neither needs the network. The math.js stand-in keeps the two traits
+that matter here: its log is the natural log, and it has no ln.
+
+`reflux_words.cjs` is not a suite. It holds the scan for words that must not
+appear in the repository, and two of the suites use it.
 
 What this does not cover: structure rendering and PNG/SVG export cannot run
 under jsdom, so they are not asserted here. Those paths were verified in
@@ -329,8 +364,8 @@ not another jsdom assertion.
   verifies all four agree, including the card order.
 - Impurity Profile results describe one file set in one order. Anything that
   changes which files are loaded, or their order, must invalidate them through
-  `renderAll()`, and the exports must keep reading the sample list captured at
-  calculation time.
+  `renderAll()`, settings through the listener on Steps 2 to 4, and the exports
+  must keep reading the sample list captured at calculation time.
 - Run all four suites plus the mutation script before committing.
 
 ---

@@ -12,7 +12,7 @@ const FIX = [
   {n:'SMP-B', i:'B1', p:[[4.80,1200],[10.00,950000],[12.50,8000]]},
 ];
 
-let html=fs.readFileSync(process.argv[2]||'reflux.html','utf8').replace(/<script src="https:\/\/[^"]+"><\/script>/g,'');
+let html=fs.readFileSync(process.argv[2]||'reflux.html','utf8').replace(/<script src="https:\/\/[^"]+"[^>]*><\/script>/g,'');
 // strip the vendored structure-editor engine: 2.7MB of third-party code this
 // suite does not exercise, whose composer needs a canvas jsdom does not have.
 html=html.replace(/<script id="chem-lib-[a-z]+">[\s\S]*?<\/script>/g,'');
@@ -23,8 +23,19 @@ const errs=[];
 // Reassigning window.Blob does not disturb window.File, which keeps its own
 // reference to the internal class, so the file-input path still parses.
 const exportsSeen=[];
+// Just enough of ExcelJS to read back what each cell was given.
+const sheets=[];
+class FakeWorkbook{
+  constructor(){this.xlsx={writeBuffer:()=>Promise.resolve('xlsx')};}
+  addWorksheet(){
+    const rows=[],cols={},cell=(r,c)=>(r[c]=r[c]||{value:null});
+    const ws={rows,addRow:v=>rows.push(v.map(value=>({value}))),getColumn:i=>(cols[i]=cols[i]||{}),
+      getRow:n=>({getCell:c=>cell(rows[n-1],c-1),eachCell:(a,b)=>rows[n-1].forEach((x,i)=>(b||a)(x,i+1))})};
+    sheets.push(ws);return ws;
+  }
+}
 const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://localhost/',
-  beforeParse(w){w.ExcelJS={};w.XLSX={utils:{},writeFile(){}};w.math={evaluate:e=>0};
+  beforeParse(w){w.ExcelJS={Workbook:FakeWorkbook};w.XLSX={utils:{},writeFile(){}};w.math={evaluate:e=>0};
     w.Blob=class{constructor(parts){exportsSeen.push(parts.join(''));}};
     w.URL.createObjectURL=()=>'blob:stub'; w.URL.revokeObjectURL=()=>{};
     w.HTMLAnchorElement.prototype.click=function(){};// downloads are not navigations here
@@ -101,9 +112,98 @@ function stalenessPhase(){
     chk(!d.getElementById('resultsSection').hasAttribute('hidden'),
         'renaming a sample keeps the results: it relabels a column, it does not move one');
 
-    console.log('\n'+(fails.length?fails.length+' FAILURES':'ALL GREEN'));
-    process.exit(fails.length?1:0);
+    settingsPhase().catch(e=>chk(false,'settings phase ran to the end ('+e.message+')')).then(()=>{
+      console.log('\n'+(fails.length?fails.length+' FAILURES':'ALL GREEN'));
+      process.exit(fails.length?1:0);
+    });
   },300);
+}
+
+// ---- number formats, several signals, settings and warnings ----------------
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const change=(el,val)=>{if(val!==undefined)el.value=val;el.dispatchEvent(new window.Event('input',{bubbles:true}));el.dispatchEvent(new window.Event('change',{bubbles:true}));};
+const load=async(list)=>{
+  d.getElementById('clearAll').click();
+  const inp=d.getElementById('fileInput');
+  Object.defineProperty(inp,'files',{value:list.map(([n,t])=>new window.File([t],n,{type:'text/plain'})),configurable:true});
+  inp.dispatchEvent(new window.Event('change',{bubbles:true}));
+  await wait(120);
+};
+const peaksOf=card=>[...d.querySelectorAll('#filesContainer > .sample-card')[card].querySelectorAll('tbody tr')].map(r=>[...r.children].map(c=>c.textContent.replace(/,/g,'')).join('/')).join(' ');
+const parseMsg=()=>d.getElementById('parseError').hidden?'':d.getElementById('parseError').textContent;
+const shown=()=>!d.getElementById('resultsSection').hidden;
+const run=()=>{d.getElementById('runBtn').click();return shown();};
+const agilent=(...tables)=>['Data file:,x.D','Sample name:,GC-1','',...tables].join('\n');
+async function settingsPhase(){
+  // One peak table, four ways of writing the same numbers.
+  await load([['comma.txt',mk('DC','1',[['10,250','900000'],['12,500','1.234,5']])]]);
+  chk(peaksOf(0)==='1/10.250/900000 2/12.500/1235','decimal commas are read as decimals ("'+peaksOf(0)+'")');
+  await load([['thousands.txt',mk('TH','1',[['10.250','900,000'],['12.500','1,234']])]]);
+  chk(peaksOf(0)==='1/10.250/900000 2/12.500/1234','thousands commas are read as thousands ("'+peaksOf(0)+'")');
+  await load([['bad.txt',mk('BAD','1',[['10.250','900000'],['12.500','12,34'],['13.000','n.a.']])]]);
+  chk(peaksOf(0)==='1/10.250/900000'&&/2 rows .*left out/.test(parseMsg()),'a number that cannot be read is left out and said so ("'+parseMsg()+'")');
+  await load([['quoted.csv',agilent('RT [min],Area','"10,250","900000"','"12,500","1234,5"',',,Sum')]]);
+  chk(peaksOf(0)==='1/10.250/900000 2/12.500/1235','quoted decimal commas in a CSV are read ("'+peaksOf(0)+'")');
+  await load([['split.csv',agilent('RT [min],Area','10,250,900000','12,500,1234')]]);
+  chk(peaksOf(0)===''&&/2 rows .*left out/.test(parseMsg()),'a CSV row split at its decimal comma is refused, not read one column off');
+
+  // Two signals. The first is used, and the page says there was another.
+  await load([['two.csv',agilent('RT [min],Area','10.0,900000','12.0,500',',,Sum','RT [min],Area','20.0,777',',,Sum')]]);
+  chk(peaksOf(0)==='1/10.000/900000 2/12.000/500','the first signal is read');
+  chk(/2 peak tables \(signals\) found; only the first was used/.test(parseMsg()),'a second signal is reported ("'+parseMsg()+'")');
+  await load([['nosum.csv',agilent('RT [min],Area','10.0,900000','RT [min],Area','20.0,777')]]);
+  chk(peaksOf(0)==='1/10.000/900000','without a Sum row the second signal is not mixed into the first');
+
+  // Settings that shape the table clear it when they change.
+  const smp=(n,extra)=>[n+'.txt',mk(n,'1',[['5.00',60],['10.00',900000],['12.50',4000],...(extra||[])])];
+  await load([smp('S1'),smp('S2'),smp('BLK')]);
+  const roleOf=i=>d.querySelectorAll('#filesContainer .role-select')[i];
+  change(roleOf(2),'blank');
+  const refSel=()=>d.querySelector('#refContainer select'),specIn=()=>d.querySelector('#refContainer input');
+  for(const [what,go] of [['reference peak',()=>change(refSel(),'12.5')],['spec limit',()=>change(specIn(),'0.1')],
+      ['RRT rounding',()=>change(d.getElementById('groupDp'),'3')],['subtraction mode',()=>change(d.getElementById('subMode'),'mode1')]]){
+    chk(run(),'calculation ran before changing the '+what);
+    go();
+    chk(!shown(),'changing the '+what+' clears the old table');
+  }
+  change(refSel(),'10');change(d.getElementById('groupDp'),'2');change(specIn(),'');
+
+  // A blank that is loaded but not in use.
+  const warn=()=>d.getElementById('refWarn').hidden?'':d.getElementById('refWarn').textContent;
+  run();chk(/no blank is assigned to S1 \(1\); S2 \(1\)/.test(warn()),'samples without a blank are named ("'+warn()+'")');
+  change(d.getElementById('subMode'),'none');run();
+  chk(/a blank is loaded but blank subtraction is off/.test(warn()),'a blank that is loaded and not used is reported');
+  change(d.getElementById('subMode'),'mode1');
+  change(d.getElementById('rtTolerance'),'0.050');change(d.getElementById('negHandling'),'show');
+  chk(run(),'calculation ran before applying the blank');
+  [...d.querySelectorAll('#subSettingsContainer button')].find(b=>/^Apply/.test(b.textContent)).click();
+  chk(!shown(),'applying a blank clears the old table');
+  chk(d.getElementById('rtTolerance').value==='0.050'&&d.getElementById('negHandling').value==='show','applying a blank to all samples keeps the tolerance and the negative handling');
+  run();chk(!/no blank is assigned|not used/.test(warn()),'no such warning once every sample has its blank');
+
+  // Colours belong to the cell, so an unadjusted sample keeps its own.
+  const sel=[...d.querySelectorAll('#subSettingsContainer select')].filter(x=>/^blank-/.test(x.id));
+  change(sel[1],'');run();
+  const head=[...d.querySelectorAll('#resultTable thead tr')[0].children].map(c=>c.textContent);
+  const tds=[...d.querySelectorAll('#resultTable tbody tr')].flatMap(r=>[...r.children].map((c,i)=>[head[i],c.className]));
+  chk(tds.some(([h,c])=>h==='S1'&&/cell-/.test(c))&&!tds.some(([h,c])=>h==='S2'&&/cell-/.test(c)),'only the blank-adjusted sample is coloured');
+  const loose=[...d.querySelectorAll('#refContainer select, #refContainer input, #subSettingsContainer select, #subSettingsContainer input')].filter(e=>!e.id||!d.querySelector('label[for="'+e.id+'"]'));
+  chk(loose.length===0,'reference, spec and blank fields all have labels tied to them');
+
+  // Exports: numbers as numbers, and names that cannot run as formulas.
+  await load([['f.txt',mk('=1+1','-5',[['5.00',60],['10.00',900000]])]]);
+  run();sheets.length=0;d.getElementById('exportXlsx').click();
+  const rows=sheets[0].rows,col=rows[2].map(c=>c.value),ref=rows.find(r=>/Ref/.test(r[col.indexOf('RT')]&&r[col.indexOf('RT')].numFmt||''));
+  chk(rows.slice(3,-2).flat().every(c=>c.value===''||typeof c.value==='number'),'every data cell in the Excel export is a number');
+  chk(!!ref&&ref[col.indexOf('RT')].value===10&&ref[col.indexOf('Area')].value===900000&&ref[0].numFmt==='0.00','the reference peak keeps its mark as a number format');
+  exportsSeen.length=0;d.getElementById('exportCsv').click();
+  const top=exportsSeen[0].replace(/^\uFEFF/,'').split('\r\n').map(r=>r.split(','));
+  chk(top[0][1]==="'=1+1",'a sample name that starts like a formula is written as text');
+  chk(top[1][1]==='-5','a negative number is not touched');
+
+  const ver=fs.readFileSync(process.argv[2]||'reflux.html','utf8').match(/APP_VER="([^"]+)"/)[1];
+  chk(decodeURIComponent(d.getElementById('bugReport').href).includes('Reflux version: '+ver),'the bug report carries the current version');
+  chk(errs.length===0,'no uncaught errors in the settings phase ('+errs.slice(0,2)+')');
 }
 
 // drive the real file-input path
