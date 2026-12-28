@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!--
-  Reflux v3.0.1 - Process Chemistry Toolbox
+  Reflux v3.0.2 - Process Chemistry Toolbox
   (c) Gary Chan
 
   VENDORED ENGINE (Structure Editor tab)
@@ -21,9 +21,9 @@
   In CHANGELOG.md, newest first.
 -->
 <title>Reflux</title>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.1/math.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha512-AXreDm/maQt99+BKeuV5VUY8x0xBAZPX6OYenHRlRwG/C35PKcZ7GQXITTR8Zf3cLHeTfwVDLEMBBPf7laKtAA==" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.1/math.min.js" integrity="sha512-W5AfHbUHszM62m+dBEoG7SkMXrOW++rJVHqPQlilh2BiXtxjsEB2taHXCV8qW7WnTnX9xBMuyfmFLYCWkOgi2A==" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" integrity="sha512-dlPw+ytv/6JyepmelABrgeYgHI0O+frEwgfnPdXDTOIZz+eDgfW07QXG02/O8COfivBdGNINy+Vex+lYmJ5rxw==" crossorigin="anonymous"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;500;600&display=swap');
   /* Lab Book palette. Dark is a lifted slate, never black; each layer up is a
@@ -295,8 +295,9 @@
 #panel-ipcal tr.rrt-group-start td {
       border-top: 2px solid var(--group-border);
     }
-#panel-ipcal .error { color: var(--danger); font-size: 0.9rem; margin: 0.5rem 0; }
+#panel-ipcal .error { color: var(--danger); font-size: 0.9rem; margin: 0.5rem 0; white-space: pre-line; }
 #panel-ipcal .warn {
+      white-space: pre-line;
       color: var(--text);
       background: var(--bg);
       border: 1px solid var(--watch);
@@ -336,8 +337,8 @@
       border: 1px solid var(--accent);
       background: var(--bg-card-blank);
     }
-#panel-ipcal .row-blue td { color: var(--row-blue); }
-#panel-ipcal .row-red td { color: var(--row-red); }
+#panel-ipcal td.cell-blue { color: var(--row-blue); }
+#panel-ipcal td.cell-red { color: var(--row-red); }
 #panel-ipcal .sub-section {
       margin: 0.75rem 0;
       padding: 0.5rem 0;
@@ -535,7 +536,7 @@
     <div class="card">
       <div class="card-label">Basis Material</div>
       <div class="field-row">
-        <div class="field"><label>Name</label><input type="text" id="ch-basis-name" placeholder="e.g. APD" oninput="calcCharge()"></div>
+        <div class="field"><label>Name</label><input type="text" id="ch-basis-name" placeholder="e.g. Substrate" oninput="calcCharge()"></div>
         <div class="field"><label>Weight</label><input type="number" id="ch-basis-wt" step="any" oninput="calcCharge()"></div>
         <div class="field" style="max-width:80px;"><label>Mass unit</label><select id="ch-mass-unit" onchange="calcCharge()"><option value="g">g</option><option value="kg">kg</option></select></div>
         <div class="field"><label>Purity (%)</label><input type="number" id="ch-basis-pur" value="100" step="any" oninput="calcCharge()"></div>
@@ -547,7 +548,7 @@
       </div>
     </div>
     <div class="card"><div class="card-label">Reagents</div><div id="ch-reagents"></div><div class="btn-row"><button class="btn" onclick="addChReagent()">+ Add Reagent</button></div></div>
-    <div class="card"><div class="card-label">Results</div><div id="ch-results" class="result-box"><div style="color:var(--text-muted);font-size:12px;">Enter basis material and at least one reagent.</div></div></div>
+    <div class="card"><div class="card-label">Results</div><div id="ch-results" class="result-box" aria-live="polite"><div style="color:var(--text-muted);font-size:12px;">Enter basis material and at least one reagent.</div></div></div>
     <div class="btn-row"><button class="btn btn-accent" onclick="exportCharge()">Export to Excel</button></div>
   </div>
 
@@ -571,7 +572,7 @@
         <div class="field"><label>Solute MW (g/mol)</label><input type="number" id="sol-mw" step="any" oninput="calcSolution()"></div>
         <div class="field"><label>Solute Purity (%)</label><input type="number" id="sol-purity" value="100" step="any" oninput="calcSolution()"></div>
       </div>
-      <div class="field-row"><div class="field"><label>Solvent Density (g/mL) — for wt% only</label><input type="number" id="sol-density" value="1.0" step="any" oninput="calcSolution()"></div></div>
+      <div class="field-row"><div class="field"><label>Solution Density (g/mL) — for wt% only</label><input type="number" id="sol-density" value="1.0" step="any" oninput="calcSolution()"></div></div>
     </div>
     <div id="sol-dilution" class="card" style="display:none;">
       <div class="card-label">Dilution from Stock</div>
@@ -582,6 +583,10 @@
       <div class="field-row">
         <div class="field"><label>Concentration Unit</label><select id="sol-dil-unit" onchange="calcSolution()"><option value="g/L">g/L</option><option value="mol/L">mol/L</option><option value="wt%">wt%</option></select></div>
         <div class="field"><label>Target Volume (mL)</label><input type="number" id="sol-target-vol" step="any" oninput="calcSolution()"></div>
+      </div>
+      <div class="field-row" id="sol-dil-dens" style="display:none;">
+        <div class="field"><label>Stock Density (g/mL)</label><input type="number" id="sol-stock-dens" step="any" oninput="calcSolution()"></div>
+        <div class="field"><label>Target Density (g/mL)</label><input type="number" id="sol-target-dens" step="any" oninput="calcSolution()"></div>
       </div>
     </div>
     <div id="sol-molarity" class="card" style="display:none;">
@@ -597,7 +602,7 @@
       </div>
       <div class="btn-row"><button class="btn" onclick="molCalcSolve()">Calculate</button><button class="btn" onclick="molCalcReset()">Clear</button></div>
     </div>
-    <div class="card"><div class="card-label">Result</div><div id="sol-results" class="result-box"><div style="color:var(--text-muted);font-size:12px;">Enter values above.</div></div></div>
+    <div class="card"><div class="card-label">Result</div><div id="sol-results" class="result-box" aria-live="polite"><div style="color:var(--text-muted);font-size:12px;">Enter values above.</div></div></div>
     <div class="btn-row"><button class="btn btn-accent" onclick="exportSolution()">Export to Excel</button></div>
   </div>
 
@@ -614,7 +619,7 @@
       <button class="btn" onclick="addYmbStep()">+ Add Block</button>
       <button class="btn btn-accent" onclick="exportYmb()">Export to Excel</button>
     </div>
-    <div class="card" style="margin-top:16px;"><div class="card-label">Summary</div><div id="ymb-summary" class="result-box"><div style="color:var(--text-muted);font-size:12px;">Add at least one block.</div></div></div>
+    <div class="card" style="margin-top:16px;"><div class="card-label">Summary</div><div id="ymb-summary" class="result-box" aria-live="polite"><div style="color:var(--text-muted);font-size:12px;">Add at least one block.</div></div></div>
   </div>
 
   <!-- UNIT CONVERTER -->
@@ -640,7 +645,7 @@
         </div>
       </div>
     </div>
-    <div class="card"><div class="card-label">Result</div><div id="unit-results" class="result-box"><div style="color:var(--text-muted);font-size:12px;">Select units and enter a value.</div></div></div>
+    <div class="card"><div class="card-label">Result</div><div id="unit-results" class="result-box" aria-live="polite"><div style="color:var(--text-muted);font-size:12px;">Select units and enter a value.</div></div></div>
     <div class="btn-row"><button class="btn btn-accent" onclick="exportUnits()">Export to Excel</button></div>
   </div>
 
@@ -699,7 +704,7 @@
     <div class="panel-desc">Define variables and equations. Results chain forward: each equation's result becomes available in subsequent equations.</div>
     <div class="card"><div class="card-label">Variables</div><div id="eq-variables"></div><div class="btn-row"><button class="btn" onclick="addEqVariable()">+ Add Variable</button></div></div>
     <div class="card"><div class="card-label">Equations</div><div id="eq-equations"></div><div class="btn-row"><button class="btn" onclick="addEqEquation()">+ Add Equation</button><button class="btn" onclick="evalEquations()">Evaluate</button></div></div>
-    <div class="card"><div class="card-label">Results</div><div id="eq-results" class="result-box"><div style="color:var(--text-muted);font-size:12px;">Define variables and equations, then click Evaluate.</div></div></div>
+    <div class="card"><div class="card-label">Results</div><div id="eq-results" class="result-box" aria-live="polite"><div style="color:var(--text-muted);font-size:12px;">Define variables and equations, then click Evaluate.</div></div></div>
     <div class="card" style="margin-top:0;"><div class="card-label">Available Functions</div><div class="fn-ref">sqrt(x) &nbsp; abs(x) &nbsp; log(x) <small>[base 10]</small> &nbsp; ln(x) <small>[natural]</small> &nbsp; exp(x) &nbsp; round(x, n) &nbsp; min(a,b) &nbsp; max(a,b) &nbsp; pow(x,n) &nbsp; pi &nbsp; e</div></div>
     <div class="btn-row"><button class="btn btn-accent" onclick="exportEquation()">Export to Excel</button></div>
   </div>
@@ -851,7 +856,7 @@
 </div>
 
 <script>
-const APP_NAME="Reflux", APP_SUB="Process Chemistry Toolbox", APP_VER="v3.0.1";
+const APP_NAME="Reflux", APP_SUB="Process Chemistry Toolbox", APP_VER="v3.0.2";
 const CONTACT="jeuron@gmail.com";
 document.getElementById("app-title").innerHTML='Re<span>flux</span> \u2014 '+APP_SUB+' '+APP_VER;
 document.getElementById("app-sub").textContent="\u00a9 Gary Chan";
@@ -897,8 +902,20 @@ let rowSeq=0;
 function nextId(){return ++rowSeq;}
 function v(id){return parseFloat(document.getElementById(id).value);}
 function sv(id){return document.getElementById(id).value;}
-function fmt(n,dp=4){if(n===null||n===undefined||isNaN(n)||!isFinite(n))return"\u2014";if(Math.abs(n)>=1e6||(Math.abs(n)<0.001&&n!==0))return n.toExponential(dp);return parseFloat(n.toFixed(dp)).toString();}
+function fmt(n,dp=4){if(n===null||n===undefined||isNaN(n)||!isFinite(n))return"\u2014";if(Math.abs(n)>=1e6||(Math.abs(n)<0.001&&n!==0))return n.toExponential(dp);
+// Below 1, fixed decimals run out of figures: 0.00125 kg came out as 0.0013,
+// 4% high. dp significant figures there instead. Percentages (dp=1) keep decimals.
+if(dp>1&&Math.abs(n)<1)return parseFloat(n.toPrecision(dp)).toString();return parseFloat(n.toFixed(dp)).toString();}
 function ts(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes());}
+function msgHtml(m,warn){return'<div style="color:var(--'+(warn?'warning':'text-muted')+');font-size:12px;">'+m+'</div>';}
+const PURITY_MSG='Purity must be above 0 %.';
+// The Excel library comes from a CDN. Without this an export button on a network
+// that blocks it did nothing at all, and said nothing.
+function xlsxReady(){if(typeof XLSX!=='undefined')return true;alert('Excel export is not available: the SheetJS library did not load. Check the network connection, then reload the page.');return false;}
+// The labels in these panels sit beside their field, not around it, so nothing
+// tied the two together for a screen reader. Run on load and after every render.
+let fieldSeq=0;
+function linkLabels(){document.querySelectorAll('.field').forEach(f=>{const l=f.querySelector('label'),c=f.querySelector('input,select');if(!l||!c)return;if(!c.id)c.id='fld-'+(++fieldSeq);l.htmlFor=c.id;});}
 function downloadXlsx(wb,name){XLSX.writeFile(wb,name+"_"+ts()+".xlsx");}
 
 // ===== PURE CALCULATION FUNCTIONS (refactored) =====
@@ -914,7 +931,9 @@ function calcChargeAmountPure(basisNetG,basisMol,basisVolML,ratioType,ratio,reag
     case'vol/vol':if(basisVolML===null){err='Basis density required';break;}volML=basisVolML*ratio;if(reagentDensity>0)netG=volML*reagentDensity;break;
   }
   const grossG=netG!==null?(netG/(reagentPurity/100)):null;
-  return{netG,volML,mol,grossG,err};
+  // Volume takes the same purity correction as weight, or the two lines disagree.
+  const grossVolML=volML!==null?(volML/(reagentPurity/100)):null;
+  return{netG,volML,mol,grossG,grossVolML,err};
 }
 
 function calcSolutionSolidPure(conc,volML,mw,purity,unit,solventDensity){
@@ -926,11 +945,18 @@ function calcSolutionSolidPure(conc,volML,mw,purity,unit,solventDensity){
   return{netMassG,grossG,explanation,err:null};
 }
 
-function calcDilutionPure(stockConc,targetConc,targetVol){
+// g/L and mol/L are per volume, so C1V1 = C2V2 holds as it stands. wt% is per
+// mass, so each volume carries its own density: C1 V1 d1 = C2 V2 d2. Leaving the
+// densities out made 50% to 10% NaOH ask for 200 mL of stock instead of 145 mL.
+function calcDilutionPure(stockConc,targetConc,targetVol,stockDens,targetDens){
   if(targetConc>=stockConc)return{err:'Target must be less than stock.'};
-  const stockVol=targetConc*targetVol/stockConc;
-  const diluentVol=targetVol-stockVol;
-  return{stockVol,diluentVol,err:null};
+  if(stockDens===undefined){
+    const stockVol=targetConc*targetVol/stockConc;
+    return{stockVol,diluentVol:targetVol-stockVol,stockG:null,diluentG:null,err:null};
+  }
+  if(!(stockDens>0)||!(targetDens>0))return{err:'wt% needs the density of the stock and of the target solution.'};
+  const totalG=targetVol*targetDens,stockG=totalG*targetConc/stockConc;
+  return{stockVol:stockG/stockDens,diluentVol:null,stockG,diluentG:totalG-stockG,err:null};
 }
 
 function calcMolarityPure(mass,conc,vol,mw){
@@ -1001,10 +1027,23 @@ function calcAgiPure(T1,Z1,N1,agiID,dtID,critID,den,visc,sUp,userNq,userNp){
   const nLabels={1:'2',2:'1',3:'2/3',4:'1/2',5:'0'};
   const T2=T1*R,Z2=Z1*R;
   const D1=AGI_DT_VALS[dtID]*T1,D2=D1*R;
-  const N2=N1*Math.pow(1/R,n);
   const V1=Math.PI*T1*T1*Z1/4e9,V2=Math.PI*T2*T2*Z2/4e9;
   const Teq1=1000*Math.pow(4*V1/Math.PI,1/3),Teq2=1000*Math.pow(4*V2/Math.PI,1/3);
-  const Re1=(D1/1000)**2*(N1/60)*den/(visc*0.001),Re2=(D2/1000)**2*(N2/60)*den/(visc*0.001);
+  const reAt=(D,N)=>(D/1000)**2*(N/60)*den/(visc*0.001),Re1=reAt(D1,N1);
+  let N2=N1*Math.pow(1/R,n),nLabel=nLabels[critID]||'2/3';
+  // The 2/3 exponent holds P/V only while Np is the same at both scales, which is
+  // true in turbulent flow and nowhere else. Np falls as Re rises, so solve for
+  // the speed that gives equal P/V with each scale's own Np. Np*N^3 always rises
+  // with N over this table, so halving the interval closes on the one answer.
+  if(critID===3&&agiID!==5){
+    const np=(D,N)=>agiInterp(AGI_POW_NUM,dtID,agiID,reAt(D,N)),goal=np(D1,N1)*N1**3*D1**2;
+    if(Math.abs(np(D2,N2)*N2**3*D2**2/goal-1)>1e-9){
+      let lo=0,hi=N2*4;
+      for(let i=0;i<100;i++){const mid=(lo+hi)/2;if(np(D2,mid)*mid**3*D2**2<goal)lo=mid;else hi=mid;}
+      N2=(lo+hi)/2;nLabel=(Math.log(N1/N2)/Math.log(R)).toFixed(3);
+    }
+  }
+  const Re2=reAt(D2,N2);
   const ts1=Math.PI*(D1/1000)*N1/60,ts2=Math.PI*(D2/1000)*N2/60;
   let Nq1,Nq2,Np1,Np2;
   if(agiID!==5){Nq1=agiInterp(AGI_PUMP_NUM,dtID,agiID,Re1);Nq2=agiInterp(AGI_PUMP_NUM,dtID,agiID,Re2);Np1=agiInterp(AGI_POW_NUM,dtID,agiID,Re1);Np2=agiInterp(AGI_POW_NUM,dtID,agiID,Re2);}
@@ -1015,7 +1054,7 @@ function calcAgiPure(T1,Z1,N1,agiID,dtID,critID,den,visc,sUp,userNq,userNp){
   const Fr1=Math.pow(N1/60,2)*(D1/1000)/9.81,Fr2=Math.pow(N2/60,2)*(D2/1000)/9.81;
   const Vc1=4*Q1/(Math.PI*(Teq1/1000)**2),Vc2=4*Q2/(Math.PI*(Teq2/1000)**2);
   const SoA1=(Vc1/0.3048*60)/6,SoA2=(Vc2/0.3048*60)/6;
-  return{R,nLabel:nLabels[critID]||'2/3',
+  return{R,nLabel,lowRe:agiID!==5&&Math.min(Re1,Re2)<AGI_RE_BREAKS[0],
     small:{V:V1,T:T1,Z:Z1,D:D1,Teq:Teq1,N:N1,Re:Re1,tipSpeed:ts1,Nq:Nq1,Q:Q1,Np:Np1,P:P1,PV:PV1,Fr:Fr1,Vc:Vc1,SoA:SoA1},
     large:{V:V2,T:T2,Z:Z2,D:D2,Teq:Teq2,N:N2,Re:Re2,tipSpeed:ts2,Nq:Nq2,Q:Q2,Np:Np2,P:P2,PV:PV2,Fr:Fr2,Vc:Vc2,SoA:SoA2}};
 }
@@ -1028,31 +1067,47 @@ function removeChReagent(id){chReagents=chReagents.filter(r=>r.id!==id);renderCh
 function updCR(id,key,val){const r=chReagents.find(x=>x.id===id);if(r)r[key]=val;if(key==='ratioType')renderChReagents();calcCharge();}
 function renderChReagents(){
   document.getElementById('ch-reagents').innerHTML=chReagents.map((r,i)=>{
-    const needsMW=r.ratioType==='mol/mol',needsDens=['vol/wt','wt/vol','vol/vol'].includes(r.ratioType);
+    const needsMW=r.ratioType==='mol/mol',needsDens=['vol/wt','vol/vol'].includes(r.ratioType);
     let opt='';
     if(needsMW)opt+='<div class="field"><label>Reagent MW (g/mol)</label><input type="number" step="any" value="'+(r.mw||'')+'" oninput="updCR('+r.id+',\'mw\',this.value)"></div>';
     if(needsDens)opt+='<div class="field"><label>Reagent Density (g/mL)</label><input type="number" step="any" value="'+(r.density||'')+'" oninput="updCR('+r.id+',\'density\',this.value)"></div>';
     if(!needsDens)opt+='<div class="field"><label>Reagent Density (g/mL, optional)</label><input type="number" step="any" value="'+(r.density||'')+'" oninput="updCR('+r.id+',\'density\',this.value)"></div>';
     return'<div class="dynamic-row" style="flex-direction:column;align-items:stretch;"><div class="reagent-header"><span>Reagent '+(i+1)+'</span><button class="btn btn-danger" onclick="removeChReagent('+r.id+')">✕</button></div><div class="field-row" style="margin-bottom:4px;"><div class="field"><label>Name</label><input type="text" value="'+esc(r.name)+'" onchange="updCR('+r.id+',\'name\',this.value)"></div><div class="field"><label>Ratio Type</label><select onchange="updCR('+r.id+',\'ratioType\',this.value)"><option value="wt/wt"'+(r.ratioType==='wt/wt'?' selected':'')+'>wt/wt</option><option value="mol/mol"'+(r.ratioType==='mol/mol'?' selected':'')+'>mol/mol</option><option value="vol/wt"'+(r.ratioType==='vol/wt'?' selected':'')+'>vol/wt</option><option value="wt/vol"'+(r.ratioType==='wt/vol'?' selected':'')+'>wt/vol</option><option value="vol/vol"'+(r.ratioType==='vol/vol'?' selected':'')+'>vol/vol</option></select></div><div class="field"><label>Target ratio</label><input type="number" step="any" value="'+(r.ratio||'')+'" oninput="updCR('+r.id+',\'ratio\',this.value)"></div><div class="field"><label>Purity (%)</label><input type="number" step="any" value="'+r.purity+'" oninput="updCR('+r.id+',\'purity\',this.value)"></div></div><div class="field-row" style="margin-bottom:0;">'+opt+'</div></div>';
   }).join('');
+  linkLabels();
+}
+// One calculation for the screen and the export, so the two cannot drift.
+function chargeResults(){
+  const bw=v('ch-basis-wt'),bp=v('ch-basis-pur'),bMW=v('ch-basis-mw'),bDens=v('ch-basis-dens'),toG=sv('ch-mass-unit')==='kg'?1000:1;
+  if(isNaN(bw)||bw<=0||chReagents.length===0)return{err:'Enter basis material and at least one reagent.'};
+  if(!(bp>0))return{err:'Basis: '+PURITY_MSG,warn:true};
+  const bWtG=bw*toG,bNetG=bWtG*bp/100;
+  const bMol=bMW>0?bNetG/bMW:null,bVolML=bDens>0?bNetG/bDens:null;
+  const rows=chReagents.map(r=>{
+    const ratio=parseFloat(r.ratio),pur=parseFloat(r.purity),dens=parseFloat(r.density),row={name:r.name||'Reagent',type:r.ratioType,ratio,pur,dens};
+    if(isNaN(ratio))return{...row,err:'enter ratio',blank:true};
+    if(ratio<=0)return{...row,err:'Ratio must be above 0.'};
+    if(!(pur>0))return{...row,err:PURITY_MSG};
+    return{...row,...calcChargeAmountPure(bNetG,bMol,bVolML,r.ratioType,ratio,pur,parseFloat(r.mw),dens)};
+  });
+  return{err:null,bWtG,bNetG,bMol,bVolML,rows};
 }
 function calcCharge(){
-  const bw=v('ch-basis-wt'),bp=v('ch-basis-pur')||100,bMW=v('ch-basis-mw'),bDens=v('ch-basis-dens'),mu=sv('ch-mass-unit'),vu=sv('ch-vol-unit'),box=document.getElementById('ch-results');
-  if(isNaN(bw)||bw<=0||chReagents.length===0){box.innerHTML='<div style="color:var(--text-muted);font-size:12px;">Enter basis material and at least one reagent.</div>';return;}
-  const toG=mu==='kg'?1000:1,vDF=vu==='L'?0.001:1,mDF=1/toG,bNetWt=bw*bp/100,bNetG=bNetWt*toG,bWtG=bw*toG;
-  const bMol=(!isNaN(bMW)&&bMW>0)?bNetG/bMW:null,bVolML=(!isNaN(bDens)&&bDens>0)?bNetG/bDens:null;
+  const mu=sv('ch-mass-unit'),vu=sv('ch-vol-unit'),box=document.getElementById('ch-results'),R=chargeResults();
+  if(R.err){box.innerHTML=msgHtml(R.err,R.warn);return;}
+  const vDF=vu==='L'?0.001:1,mDF=mu==='kg'?0.001:1,{bWtG,bMol,bVolML}=R,bNetWt=R.bNetG*mDF;
   let h='<div class="result-line"><span class="result-label">Basis net wt</span><span class="result-value">'+fmt(bNetWt)+' '+mu+'</span></div>';
   if(bMol!==null)h+='<div class="result-line"><span class="result-label">Basis moles</span><span class="result-value">'+fmt(bMol)+' mol</span></div>';
   if(bVolML!==null)h+='<div class="result-line"><span class="result-label">Basis net vol</span><span class="result-value">'+fmt(bVolML*vDF)+' '+vu+'</span></div>';
   h+='<div class="sep"></div>';
-  chReagents.forEach(r=>{
-    const ratio=parseFloat(r.ratio),pur=parseFloat(r.purity)||100,rMW=parseFloat(r.mw),rDens=parseFloat(r.density),name=esc(r.name||'Reagent');
-    if(isNaN(ratio)){h+='<div style="margin-bottom:12px;color:var(--text-muted);font-size:12px;">'+name+': enter ratio</div>';return;}
-    const res=calcChargeAmountPure(bNetG,bMol,bVolML,r.ratioType,ratio,pur,rMW,rDens);
+  R.rows.forEach(res=>{
+    const pur=res.pur,rDens=res.dens,name=esc(res.name);
+    if(res.blank){h+='<div style="margin-bottom:12px;color:var(--text-muted);font-size:12px;">'+name+': '+res.err+'</div>';return;}
     if(res.err){h+='<div style="margin-bottom:12px;"><span class="result-label">'+name+'</span> <span class="result-value warning" style="font-size:12px;">'+res.err+'</span></div>';return;}
-    h+='<div style="margin-bottom:16px;"><div style="font-size:12px;color:var(--text-primary);font-weight:500;margin-bottom:4px;">'+name+' ('+r.ratioType+')</div>';
+    h+='<div style="margin-bottom:16px;"><div style="font-size:12px;color:var(--text-primary);font-weight:500;margin-bottom:4px;">'+name+' ('+res.type+')</div>';
     if(res.mol!==null)h+='<div class="result-line"><span class="result-label">Target moles</span><span class="result-value">'+fmt(res.mol)+' mol</span></div>';
-    if(res.volML!==null)h+='<div class="result-line"><span class="result-label">Volume to charge (net)</span><span class="result-value" style="font-size:15px;">'+fmt(res.volML*vDF)+' '+vu+'</span></div>';
+    if(res.volML!==null){if(pur!==100)h+='<div class="result-line"><span class="result-label">Net target volume</span><span class="result-value">'+fmt(res.volML*vDF)+' '+vu+'</span></div>';
+    h+='<div class="result-line"><span class="result-label">Volume to charge'+(pur!==100?' ('+fmt(pur,1)+'% purity)':'')+'</span><span class="result-value" style="font-size:15px;">'+fmt(res.grossVolML*vDF)+' '+vu+'</span></div>';}
     if(res.netG!==null){h+='<div class="result-line"><span class="result-label">Net target wt</span><span class="result-value">'+fmt(res.netG*mDF)+' '+mu+'</span></div>';
     if(pur!==100)h+='<div class="result-line"><span class="result-label">Gross wt ('+fmt(pur,1)+'% purity)</span><span class="result-value" style="font-size:15px;">'+fmt(res.grossG*mDF)+' '+mu+'</span></div>';
     h+='<div class="result-line"><span class="result-label">Back-calc wt/wt (gross/basis)</span><span class="result-value">'+fmt(res.grossG/bWtG)+'</span></div>';
@@ -1062,49 +1117,103 @@ function calcCharge(){
   });
   box.innerHTML=h;
 }
-function exportCharge(){const wb=XLSX.utils.book_new(),mu=sv('ch-mass-unit');const data=[['Charge Amount Calculator',new Date().toISOString()],[],['Basis',sv('ch-basis-name')],['Weight ('+mu+')',v('ch-basis-wt')],['Purity (%)',v('ch-basis-pur')],['MW',isNaN(v('ch-basis-mw'))?'':v('ch-basis-mw')],['Density',isNaN(v('ch-basis-dens'))?'':v('ch-basis-dens')],[],['Reagent','Ratio Type','Ratio','Purity (%)','MW','Density']];chReagents.forEach(r=>data.push([r.name||'Reagent',r.ratioType,parseFloat(r.ratio),parseFloat(r.purity),r.mw||'',r.density||'']));XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'Charge');downloadXlsx(wb,'ChargeAmount');}
+function exportCharge(){
+  if(!xlsxReady())return;
+  const wb=XLSX.utils.book_new(),mu=sv('ch-mass-unit'),vu=sv('ch-vol-unit'),mDF=mu==='kg'?0.001:1,vDF=vu==='L'?0.001:1,R=chargeResults();
+  const cell=(x,k)=>x===null||x===undefined||isNaN(x)?'':x*k;
+  const data=[['Charge Amount Calculator',new Date().toISOString()],[],['Basis',sv('ch-basis-name')],['Weight ('+mu+')',cell(v('ch-basis-wt'),1)],['Purity (%)',cell(v('ch-basis-pur'),1)],['MW',cell(v('ch-basis-mw'),1)],['Density',cell(v('ch-basis-dens'),1)]];
+  if(R.err)data.push(['Result',R.err]);
+  else data.push(['Net weight ('+mu+')',R.bNetG*mDF],['Moles',cell(R.bMol,1)]);
+  data.push([],['Reagent','Ratio Type','Ratio','Purity (%)','MW','Density','Moles','Net weight ('+mu+')','Weight to charge ('+mu+')','Volume to charge ('+vu+')','Note']);
+  chReagents.forEach((r,i)=>{
+    const x=R.err?{err:R.err}:R.rows[i],inp=[r.name||'Reagent',r.ratioType,cell(parseFloat(r.ratio),1),cell(parseFloat(r.purity),1),cell(parseFloat(r.mw),1),cell(parseFloat(r.density),1)];
+    if(x.err){data.push([...inp,'','','','',x.err]);return;}
+    const vol=x.grossVolML!==null?x.grossVolML:(x.grossG!==null&&x.dens>0?x.grossG/x.dens:null);
+    data.push([...inp,cell(x.mol,1),cell(x.netG,mDF),cell(x.grossG,mDF),cell(vol,vDF),'']);
+  });
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'Charge');downloadXlsx(wb,'ChargeAmount');
+}
 addChReagent();
 
 // ========== SOLUTION PREP (UI) ==========
 let solMode='solid';
 function setSolMode(m,btn){solMode=m;document.querySelectorAll('#panel-solution .mode-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.getElementById('sol-solid').style.display=m==='solid'?'block':'none';document.getElementById('sol-dilution').style.display=m==='dilution'?'block':'none';document.getElementById('sol-molarity').style.display=m==='molarity'?'block':'none';if(m!=='molarity')calcSolution();else{document.getElementById('sol-results').innerHTML='<div style="color:var(--text-muted);font-size:12px;">Fill 3 of 4 fields and click Calculate.</div>';}}
 
-function calcSolution(){
-  const box=document.getElementById('sol-results');
+// One calculation for the screen and the export, so the two cannot drift.
+function solutionResult(){
   if(solMode==='solid'){
-    const conc=v('sol-conc'),vol=v('sol-vol'),mw=v('sol-mw'),pur=v('sol-purity')||100,unit=sv('sol-conc-unit'),dens=v('sol-density')||1.0;
-    if(isNaN(conc)||isNaN(vol)||conc<=0||vol<=0){box.innerHTML='<div style="color:var(--text-muted);font-size:12px;">Enter values above.</div>';return;}
+    const conc=v('sol-conc'),vol=v('sol-vol'),mw=v('sol-mw'),pur=v('sol-purity'),unit=sv('sol-conc-unit'),dens=v('sol-density');
+    if(!(conc>0)||!(vol>0))return{err:'Enter values above.'};
+    if(!(pur>0))return{err:PURITY_MSG,warn:true};
+    if(unit==='wt%'&&!(dens>0))return{err:'wt% needs the solution density.',warn:true};
     const res=calcSolutionSolidPure(conc,vol,mw,pur,unit,dens);
-    if(res.err){box.innerHTML='<div style="color:var(--warning);font-size:12px;">'+res.err+'</div>';return;}
-    box.innerHTML='<div class="result-line"><span class="result-label">Calculation</span><span class="result-value" style="font-size:12px;color:var(--text-secondary);">'+res.explanation+'</span></div><div class="result-line"><span class="result-label">Net mass</span><span class="result-value">'+fmt(res.netMassG)+' g</span></div><div class="result-line"><span class="result-label">Gross mass ('+fmt(pur,1)+'% purity)</span><span class="result-value" style="font-size:15px;">'+fmt(res.grossG)+' g</span></div>';
-  }else if(solMode==='dilution'){
-    const sc=v('sol-stock-conc'),tc=v('sol-target-conc'),tv=v('sol-target-vol');
-    if(isNaN(sc)||isNaN(tc)||isNaN(tv)||sc<=0||tc<=0||tv<=0){box.innerHTML='<div style="color:var(--text-muted);font-size:12px;">Enter values above.</div>';return;}
-    const res=calcDilutionPure(sc,tc,tv);
-    if(res.err){box.innerHTML='<div style="color:var(--warning);font-size:12px;">'+res.err+'</div>';return;}
-    box.innerHTML='<div class="result-line"><span class="result-label">C1V1 = C2V2</span><span class="result-value" style="font-size:12px;color:var(--text-secondary);">'+fmt(sc)+' x V1 = '+fmt(tc)+' x '+fmt(tv)+'</span></div><div class="result-line"><span class="result-label">Stock volume</span><span class="result-value" style="font-size:15px;">'+fmt(res.stockVol)+' mL</span></div><div class="result-line"><span class="result-label">Diluent volume</span><span class="result-value">'+fmt(res.diluentVol)+' mL</span></div>';
+    return res.err?{err:res.err,warn:true}:{...res,pur};
   }
-  // molarity mode uses its own button
+  const sc=v('sol-stock-conc'),tc=v('sol-target-conc'),tv=v('sol-target-vol'),wt=sv('sol-dil-unit')==='wt%';
+  if(!(sc>0)||!(tc>0)||!(tv>0))return{err:'Enter values above.'};
+  const d1=v('sol-stock-dens'),d2=v('sol-target-dens');
+  const res=wt?calcDilutionPure(sc,tc,tv,d1,d2):calcDilutionPure(sc,tc,tv);
+  return res.err?{err:res.err,warn:true}:{...res,sc,tc,tv,d1,d2,wt};
+}
+function calcSolution(){
+  if(solMode==='molarity')return;// molarity mode uses its own button
+  const box=document.getElementById('sol-results');
+  document.getElementById('sol-dil-dens').style.display=sv('sol-dil-unit')==='wt%'?'flex':'none';
+  const res=solutionResult();
+  if(res.err){box.innerHTML=msgHtml(res.err,res.warn);return;}
+  if(solMode==='solid'){
+    box.innerHTML='<div class="result-line"><span class="result-label">Calculation</span><span class="result-value" style="font-size:12px;color:var(--text-secondary);">'+res.explanation+'</span></div><div class="result-line"><span class="result-label">Net mass</span><span class="result-value">'+fmt(res.netMassG)+' g</span></div><div class="result-line"><span class="result-label">Gross mass ('+fmt(res.pur,1)+'% purity)</span><span class="result-value" style="font-size:15px;">'+fmt(res.grossG)+' g</span></div>';
+    return;
+  }
+  const {sc,tc,tv,d1,d2,wt}=res;
+  let h='<div class="result-line"><span class="result-label">'+(wt?'C1V1d1 = C2V2d2':'C1V1 = C2V2')+'</span><span class="result-value" style="font-size:12px;color:var(--text-secondary);">'+(wt?fmt(sc)+' x V1 x '+fmt(d1)+' = '+fmt(tc)+' x '+fmt(tv)+' x '+fmt(d2):fmt(sc)+' x V1 = '+fmt(tc)+' x '+fmt(tv))+'</span></div><div class="result-line"><span class="result-label">Stock volume</span><span class="result-value" style="font-size:15px;">'+fmt(res.stockVol)+' mL</span></div>';
+  if(wt)h+='<div class="result-line"><span class="result-label">Stock mass</span><span class="result-value">'+fmt(res.stockG)+' g</span></div><div class="result-line"><span class="result-label">Diluent mass</span><span class="result-value">'+fmt(res.diluentG)+' g</span></div>';
+  else h+='<div class="result-line"><span class="result-label">Diluent volume</span><span class="result-value">'+fmt(res.diluentVol)+' mL</span></div>';
+  box.innerHTML=h;
 }
 
 function molCalcSolve(){
   const box=document.getElementById('sol-results');
   const ids=['mc-mass','mc-conc','mc-vol','mc-mw'];
-  const vals=ids.map(id=>{const raw=document.getElementById(id).value.trim();return raw===''?null:parseFloat(raw);});
+  // Number(), not parseFloat: these are text fields, and parseFloat read 5,5 as 5.
+  const vals=ids.map(id=>{const raw=document.getElementById(id).value.trim();return raw===''?null:Number(raw);});
   ids.forEach(id=>{document.getElementById(id).classList.remove('mc-solved');});
+  if(vals.some(x=>x!==null&&!Number.isFinite(x))){box.innerHTML=msgHtml('Use plain numbers with a point for decimals, for example 5.5.',true);return;}
   const res=calcMolarityPure(vals[0],vals[1],vals[2],vals[3]);
   if(res.err){box.innerHTML='<div style="color:var(--warning);font-size:12px;">'+res.err+'</div>';return;}
   if(res.consistent){box.innerHTML='<div class="result-line"><span class="result-label">Status</span><span class="result-value success">All four values are consistent.</span></div>';return;}
   if(res.inconsistent){box.innerHTML='<div class="result-line"><span class="result-label">Status</span><span class="result-value warning">Inconsistent. Expected mass = '+fmt(res.expected)+' g</span></div>';return;}
   const el=document.getElementById(ids[res.solvedIndex]);
-  el.value=fmt(res.result);el.classList.add('mc-solved');
+  // Written back at full precision: the rounded figure failed the next
+  // consistency check when Calculate was pressed twice.
+  el.value=String(parseFloat(res.result.toPrecision(12)));el.classList.add('mc-solved');
   box.innerHTML='<div class="result-line"><span class="result-label">'+res.label+'</span><span class="result-value" style="font-size:15px;">'+fmt(res.result)+' '+res.unit+'</span></div>';
 }
 function molCalcReset(){['mc-mass','mc-conc','mc-vol','mc-mw'].forEach(id=>{const el=document.getElementById(id);el.value='';el.classList.remove('mc-solved');});document.getElementById('sol-results').innerHTML='<div style="color:var(--text-muted);font-size:12px;">Fill 3 of 4 fields and click Calculate.</div>';}
 // Enter key support for molarity
-['mc-mass','mc-conc','mc-vol','mc-mw'].forEach(id=>{document.getElementById(id).addEventListener('keyup',e=>{if(e.key==='Enter')molCalcSolve();});});
+['mc-mass','mc-conc','mc-vol','mc-mw'].forEach(id=>{const el=document.getElementById(id);el.addEventListener('keyup',e=>{if(e.key==='Enter')molCalcSolve();});el.addEventListener('input',()=>{document.getElementById('sol-results').innerHTML=msgHtml('Fill 3 of 4 fields and click Calculate.');});});
 
-function exportSolution(){const wb=XLSX.utils.book_new();let data;if(solMode==='solid'){data=[['Solution Prep - Solid',new Date().toISOString()],[],['Conc.',v('sol-conc'),sv('sol-conc-unit')],['Vol (mL)',v('sol-vol')],['MW',v('sol-mw')],['Purity',v('sol-purity')]];}else if(solMode==='dilution'){const sc=v('sol-stock-conc'),tc=v('sol-target-conc'),tv=v('sol-target-vol');data=[['Solution Prep - Dilution',new Date().toISOString()],[],['Stock Conc.',sc],['Target Conc.',tc],['Target Vol (mL)',tv],[],['Stock Vol (mL)',tc*tv/sc],['Diluent (mL)',tv-tc*tv/sc]];}else{data=[['Molarity Calculator',new Date().toISOString()],[],['Mass (g)',document.getElementById('mc-mass').value],['Concentration (mol/L)',document.getElementById('mc-conc').value],['Volume (L)',document.getElementById('mc-vol').value],['MW (g/mol)',document.getElementById('mc-mw').value]];}XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'SolutionPrep');downloadXlsx(wb,'SolutionPrep');}
+function exportSolution(){
+  if(!xlsxReady())return;
+  const wb=XLSX.utils.book_new(),cell=id=>isNaN(v(id))?'':v(id);let data;
+  if(solMode==='molarity')data=[['Molarity Calculator',new Date().toISOString()],[],['Mass (g)',cell('mc-mass')],['Concentration (mol/L)',cell('mc-conc')],['Volume (L)',cell('mc-vol')],['MW (g/mol)',cell('mc-mw')]];
+  else{
+    const res=solutionResult(),wtSolid=sv('sol-conc-unit')==='wt%',wtDil=sv('sol-dil-unit')==='wt%';
+    if(solMode==='solid'){
+      data=[['Solution Prep - Solid',new Date().toISOString()],[],['Conc.',cell('sol-conc'),sv('sol-conc-unit')],['Vol (mL)',cell('sol-vol')],['MW',cell('sol-mw')],['Purity',cell('sol-purity')]];
+      if(wtSolid)data.push(['Solution density (g/mL)',cell('sol-density')]);
+      data.push([]);
+      if(!res.err)data.push(['Net mass (g)',res.netMassG],['Gross mass (g)',res.grossG]);
+    }else{
+      data=[['Solution Prep - Dilution',new Date().toISOString()],[],['Stock Conc.',cell('sol-stock-conc'),sv('sol-dil-unit')],['Target Conc.',cell('sol-target-conc'),sv('sol-dil-unit')],['Target Vol (mL)',cell('sol-target-vol')]];
+      if(wtDil)data.push(['Stock density (g/mL)',cell('sol-stock-dens')],['Target density (g/mL)',cell('sol-target-dens')]);
+      data.push([]);
+      if(!res.err){data.push(['Stock Vol (mL)',res.stockVol]);if(wtDil)data.push(['Stock mass (g)',res.stockG],['Diluent mass (g)',res.diluentG]);else data.push(['Diluent (mL)',res.diluentVol]);}
+    }
+    if(res.err)data.push(['Result',res.err]);
+  }
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'SolutionPrep');downloadXlsx(wb,'SolutionPrep');
+}
 
 
 // ========== YIELD & MASS BALANCE (UI — unchanged from v1) ==========
@@ -1112,16 +1221,96 @@ let ymbSteps=[];
 function newOutput(first){return{id:nextId(),name:'',mode:'masscont',net:'',mass:'',cont:'',vol:'',dens:'',isProduct:first};}
 function addYmbStep(){ymbSteps.push({id:nextId(),title:'',blockMode:'yield',inName:'',inMode:'masscont',inNet:'',inMass:'',inCont:'',inVol:'',inDens:'',inMW:'',outMW:'',outputs:[newOutput(true)]});renderYmb();}
 function removeYmbStep(id){ymbSteps=ymbSteps.filter(s=>s.id!==id);renderYmb();calcYmb();}
-function setBlockMode(stepId,mode){const s=ymbSteps.find(x=>x.id===stepId);if(s){s.blockMode=mode;if(mode==='yield'){s.outputs=[newOutput(true)];}renderYmb();}}
+function setBlockMode(stepId,mode){const s=ymbSteps.find(x=>x.id===stepId);if(s){s.blockMode=mode;renderYmb();}}
+// Yield mode works on the product alone. The other outputs are kept, not thrown
+// away, so switching mode and back loses nothing.
+function activeOutputs(s){return s.blockMode==='yield'?[s.outputs.find(o=>o.isProduct)||s.outputs[0]]:s.outputs;}
 function updYmb(stepId,key,val){const s=ymbSteps.find(x=>x.id===stepId);if(s){s[key]=val;if(key==='inMode')renderYmb();else calcYmb();}}
 function addOutput(stepId){const s=ymbSteps.find(x=>x.id===stepId);if(s){s.outputs.push(newOutput(false));renderYmb();}}
 function removeOutput(stepId,outId){const s=ymbSteps.find(x=>x.id===stepId);if(s&&s.outputs.length>1){s.outputs=s.outputs.filter(o=>o.id!==outId);if(!s.outputs.some(o=>o.isProduct))s.outputs[0].isProduct=true;renderYmb();calcYmb();}}
 function updOutput(stepId,outId,key,val){const s=ymbSteps.find(x=>x.id===stepId);if(!s)return;if(key==='isProduct'){s.outputs.forEach(o=>o.isProduct=false);const o=s.outputs.find(x=>x.id===outId);if(o)o.isProduct=true;}else{const o=s.outputs.find(x=>x.id===outId);if(o){o[key]=val;if(key==='mode'){renderYmb();return;}}}calcYmb();}
 function entryFields(mode,stepId,outId){const isIn=outId===null;const mu=sv('ymb-mass-unit'),vu=sv('ymb-vol-unit');const h=isIn?(k)=>'oninput="updYmb('+stepId+',\''+k+'\',this.value)"':(k)=>'oninput="updOutput('+stepId+','+outId+',\''+k+'\',this.value)"';const gv=isIn?(k)=>{const s=ymbSteps.find(x=>x.id===stepId);return s?(s[k]||''):'';}:(k)=>{const s=ymbSteps.find(x=>x.id===stepId);const o=s?s.outputs.find(x=>x.id===outId):null;return o?(o[k]||''):''};switch(mode){case'net':return'<div class="field"><label>Net Mass ('+mu+')</label><input type="number" step="any" value="'+(isIn?gv('inNet'):gv('net'))+'" '+(isIn?h('inNet'):h('net'))+'></div>';case'masscont':return'<div class="field"><label>Mass ('+mu+')</label><input type="number" step="any" value="'+(isIn?gv('inMass'):gv('mass'))+'" '+(isIn?h('inMass'):h('mass'))+'></div><div class="field"><label>Content (wt%)</label><input type="number" step="any" value="'+(isIn?gv('inCont'):gv('cont'))+'" '+(isIn?h('inCont'):h('cont'))+'></div>';case'voldenscont':return'<div class="field"><label>Volume ('+vu+')</label><input type="number" step="any" value="'+(isIn?gv('inVol'):gv('vol'))+'" '+(isIn?h('inVol'):h('vol'))+'></div><div class="field"><label>Density (g/mL)</label><input type="number" step="any" value="'+(isIn?gv('inDens'):gv('dens'))+'" '+(isIn?h('inDens'):h('dens'))+'></div><div class="field"><label>Content (wt%)</label><input type="number" step="any" value="'+(isIn?gv('inCont'):gv('cont'))+'" '+(isIn?h('inCont'):h('cont'))+'></div>';}return'';}
 function entryModeToggle(cur,stepId,outId){const isIn=outId===null;const modes=[['net','Net Mass'],['masscont','Mass \u00d7 Content'],['voldenscont','Vol \u00d7 Dens \u00d7 Content']];const fn=isIn?(m)=>'onclick="updYmb('+stepId+',\'inMode\',\''+m+'\')"':(m)=>'onclick="updOutput('+stepId+','+outId+',\'mode\',\''+m+'\')"';return'<div class="mode-toggle">'+modes.map(([k,l])=>'<button class="mode-btn'+(cur===k?' active':'')+'" '+fn(k)+'>'+l+'</button>').join('')+'</div>';}
-function renderYmb(){document.getElementById('ymb-steps').innerHTML=ymbSteps.map((s,i)=>{const bm=s.blockMode;const showMW=bm==='yield'||bm==='mixed';const showMulti=bm==='massbal'||bm==='mixed';const outHtml=s.outputs.map((o,oi)=>{const multi=s.outputs.length>1;const namePH=bm==='massbal'?'e.g. Organic phase, Mother liquor, Wash':bm==='mixed'?'e.g. Organic phase, Mother liquor':'';return'<div class="output-block"><div class="output-header"><span>Output '+(oi+1)+'</span>'+(multi?'<button class="btn btn-danger" onclick="removeOutput('+s.id+','+o.id+')">✕</button>':'')+'</div><div class="field-row" style="margin-bottom:4px;"><div class="field"><label>Name</label><input type="text" value="'+esc(o.name)+'" placeholder="'+namePH+'" oninput="updOutput('+s.id+','+o.id+',\'name\',this.value)"></div></div>'+entryModeToggle(o.mode,s.id,o.id)+'<div class="field-row" style="margin-bottom:2px;">'+entryFields(o.mode,s.id,o.id)+'</div>'+(multi?'<label class="product-radio"><input type="radio" name="prod-'+s.id+'" '+(o.isProduct?'checked':'')+' onchange="updOutput('+s.id+','+o.id+',\'isProduct\',true)"> Product (for yield/recovery)</label>':'')+'</div>';}).join('');return'<div class="card step-card" data-id="'+s.id+'"><div class="step-header"><div class="field" style="flex:1;margin-right:8px;min-width:0;"><label>Block Name</label><input class="title-input" type="text" value="'+esc(s.title)+'" placeholder="e.g. Step 1 Reaction, LLE 1, Crystallization" oninput="updYmb('+s.id+',\'title\',this.value)" style="width:100%;"></div><button class="btn btn-danger" style="align-self:flex-end;" onclick="removeYmbStep('+s.id+')">✕</button></div><div class="block-mode-bar"><button class="block-mode-btn'+(bm==='yield'?' active':'')+'" onclick="setBlockMode('+s.id+',\'yield\')">Yield</button><button class="block-mode-btn'+(bm==='massbal'?' active':'')+'" onclick="setBlockMode('+s.id+',\'massbal\')">Mass Balance</button><button class="block-mode-btn'+(bm==='mixed'?' active':'')+'" onclick="setBlockMode('+s.id+',\'mixed\')">Mixed</button></div><div class="section-label">Input</div><div class="field-row" style="margin-bottom:4px;"><div class="field"><label>Name</label><input type="text" value="'+esc(s.inName)+'" oninput="updYmb('+s.id+',\'inName\',this.value)"></div>'+(showMW?'<div class="field"><label>Input MW (g/mol)</label><input type="number" step="any" value="'+s.inMW+'" oninput="updYmb('+s.id+',\'inMW\',this.value)"></div>':'')+'</div>'+entryModeToggle(s.inMode,s.id,null)+'<div class="field-row">'+entryFields(s.inMode,s.id,null)+'</div><div class="section-label" style="margin-top:16px;">Output</div>'+(showMW?'<div class="field-row" style="margin-bottom:8px;"><div class="field"><label>Output MW (g/mol)'+(bm==='yield'?'':' \u2014 if different from input')+'</label><input type="number" step="any" value="'+s.outMW+'" oninput="updYmb('+s.id+',\'outMW\',this.value)"></div></div>':'')+outHtml+(showMulti?'<div class="btn-row" style="margin-top:4px;"><button class="btn btn-sm" onclick="addOutput('+s.id+')">+ Add Output</button></div>':'')+'<div class="result-box ymb-result" style="margin-top:12px;"></div></div>';}).join('');calcYmb();}
-function calcYmb(){let summaryHtml='',cumulative=1,hasCalc=false;const mu=sv('ymb-mass-unit'),vu=sv('ymb-vol-unit');const toG=mu==='kg'?1000:1,toML=vu==='L'?1000:1,mDF=1/toG;ymbSteps.forEach((s,i)=>{const rbox=document.querySelector('.step-card[data-id="'+s.id+'"] .ymb-result');if(!rbox)return;const bm=s.blockMode;const inNet=getNetG(s.inMode,{net:s.inNet,mass:s.inMass,cont:s.inCont,vol:s.inVol,dens:s.inDens},toG,toML);const inMW=parseFloat(s.inMW),outMW=parseFloat(s.outMW);const inLabel=s.inName||'Input';if(inNet===null||inNet<=0){rbox.innerHTML='<div style="color:var(--text-muted);font-size:12px;">Enter input values.</div>';return;}const inMoles=(bm!=='massbal'&&!isNaN(inMW)&&inMW>0)?inNet/inMW:null;let html='';let totalOut=0,productNet=null,anyValid=false;const outR=[];s.outputs.forEach(o=>{const oNet=getNetG(o.mode,{net:o.net,mass:o.mass,cont:o.cont,vol:o.vol,dens:o.dens},toG,toML);outR.push({name:o.name||'Output',net:oNet,isProduct:o.isProduct});if(oNet!==null){totalOut+=oNet;anyValid=true;if(o.isProduct)productNet=oNet;}});if(s.outputs.length===1&&outR[0].net!==null)productNet=outR[0].net;if(!anyValid){html+='<div class="result-line"><span class="result-label">'+inLabel+' net</span><span class="result-value">'+fmt(inNet*mDF)+' '+mu+'</span></div>';if(inMoles!==null)html+='<div class="result-line"><span class="result-label">'+inLabel+' moles</span><span class="result-value">'+fmt(inMoles)+' mol</span></div>';html+='<div style="color:var(--text-muted);font-size:12px;margin-top:8px;">Enter output values.</div>';rbox.innerHTML=html;return;}let stepVal=null;if(bm==='yield'){const outNet=outR[0].net;const outLabel=outR[0].name||'Output';html+='<div class="result-line"><span class="result-label">'+inLabel+' net</span><span class="result-value">'+fmt(inNet*mDF)+' '+mu+'</span></div>';if(inMoles!==null)html+='<div class="result-line"><span class="result-label">'+inLabel+' moles</span><span class="result-value">'+fmt(inMoles)+' mol</span></div>';html+='<div class="result-line"><span class="result-label">'+outLabel+' net</span><span class="result-value">'+fmt(outNet*mDF)+' '+mu+'</span></div>';if(inMoles!==null&&!isNaN(outMW)&&outMW>0){const outMoles=outNet/outMW;const molarYield=outMoles/inMoles*100;html+='<div class="result-line"><span class="result-label">'+outLabel+' moles</span><span class="result-value">'+fmt(outMoles)+' mol</span></div><div class="sep"></div><div class="result-line"><span class="result-label">Molar yield</span><span class="result-value" style="font-size:16px;">'+fmt(molarYield,1)+'%</span></div>';stepVal=molarYield;}else{const rec=outNet/inNet*100;html+='<div class="sep"></div><div class="result-line"><span class="result-label">Recovery</span><span class="result-value" style="font-size:16px;">'+fmt(rec,1)+'%</span></div>';stepVal=rec;}}else if(bm==='massbal'){html+='<div class="result-line"><span class="result-label">'+inLabel+' net</span><span class="result-value">'+fmt(inNet*mDF)+' '+mu+'</span></div><div class="sep"></div>';outR.forEach(o=>{if(o.net===null)return;html+='<div class="result-line"><span class="result-label">'+o.name+' net</span><span class="result-value">'+fmt(o.net*mDF)+' '+mu+' ('+fmt(o.net/inNet*100,1)+'%)</span></div>';});html+='<div class="sep"></div>';const mb=totalOut/inNet*100,cls=(mb>=95&&mb<=105)?'success':'warning';html+='<div class="result-line"><span class="result-label">Total output</span><span class="result-value">'+fmt(totalOut*mDF)+' '+mu+'</span></div><div class="result-line"><span class="result-label">Mass balance</span><span class="result-value '+cls+'">'+fmt(mb,1)+'%</span></div><div class="result-line"><span class="result-label">Unaccounted</span><span class="result-value '+cls+'">'+fmt((inNet-totalOut)*mDF)+' '+mu+'</span></div>';stepVal=productNet!==null?productNet/inNet*100:mb;}else{html+='<div class="result-line"><span class="result-label">'+inLabel+' net</span><span class="result-value">'+fmt(inNet*mDF)+' '+mu+'</span></div>';if(inMoles!==null)html+='<div class="result-line"><span class="result-label">'+inLabel+' moles</span><span class="result-value">'+fmt(inMoles)+' mol</span></div>';html+='<div class="sep"></div>';outR.forEach(o=>{if(o.net===null)return;html+='<div class="result-line"><span class="result-label">'+o.name+' net</span><span class="result-value">'+fmt(o.net*mDF)+' '+mu+' ('+fmt(o.net/inNet*100,1)+'%)</span></div>';});html+='<div class="sep"></div>';const mb2=totalOut/inNet*100,cls2=(mb2>=95&&mb2<=105)?'success':'warning';html+='<div class="result-line"><span class="result-label">Total output</span><span class="result-value">'+fmt(totalOut*mDF)+' '+mu+'</span></div><div class="result-line"><span class="result-label">Mass balance</span><span class="result-value '+cls2+'">'+fmt(mb2,1)+'%</span></div><div class="result-line"><span class="result-label">Unaccounted</span><span class="result-value '+cls2+'">'+fmt((inNet-totalOut)*mDF)+' '+mu+'</span></div>';if(inMoles!==null&&!isNaN(outMW)&&outMW>0&&productNet!==null){const outMoles=productNet/outMW;const molarYield=outMoles/inMoles*100;html+='<div class="sep"></div><div class="result-line"><span class="result-label">Product moles</span><span class="result-value">'+fmt(outMoles)+' mol</span></div><div class="result-line"><span class="result-label">Molar yield</span><span class="result-value" style="font-size:15px;">'+fmt(molarYield,1)+'%</span></div>';stepVal=molarYield;}else{stepVal=productNet!==null?productNet/inNet*100:mb2;}}rbox.innerHTML=html;if(stepVal!==null){hasCalc=true;cumulative*=stepVal/100;const label=s.title||s.inName||('Block '+(i+1));const typeLabel=bm==='yield'?'yield':bm==='massbal'?'recovery':'yield';summaryHtml+='<div class="result-line"><span class="result-label">'+label+' ('+typeLabel+')</span><span class="result-value">'+fmt(stepVal,1)+'%</span></div>';}});const sumBox=document.getElementById('ymb-summary');if(!hasCalc){sumBox.innerHTML='<div style="color:var(--text-muted);font-size:12px;">Add at least one block.</div>';return;}summaryHtml+='<div class="sep"></div><div class="result-line"><span class="result-label">Cumulative</span><span class="result-value" style="font-size:16px;">'+fmt(cumulative*100,1)+'%</span></div>';sumBox.innerHTML=summaryHtml;}
-function exportYmb(){const wb=XLSX.utils.book_new(),mu=sv('ymb-mass-unit'),toG=mu==='kg'?1000:1,toML=sv('ymb-vol-unit')==='L'?1000:1;const data=[['Yield & Mass Balance',new Date().toISOString()],[]];ymbSteps.forEach((s,i)=>{data.push([s.title||('Block '+(i+1)),'Mode:',s.blockMode]);data.push(['Input',s.inName,'Mode:',s.inMode]);const inNet=getNetG(s.inMode,{net:s.inNet,mass:s.inMass,cont:s.inCont,vol:s.inVol,dens:s.inDens},toG,toML);data.push(['Input Net (g)',inNet]);if(s.inMW)data.push(['Input MW',parseFloat(s.inMW)]);if(s.outMW)data.push(['Output MW',parseFloat(s.outMW)]);data.push(['Output','Mode','Net (g)','% of Input','Product']);s.outputs.forEach(o=>{const oN=getNetG(o.mode,{net:o.net,mass:o.mass,cont:o.cont,vol:o.vol,dens:o.dens},toG,toML);data.push([o.name||'Output',o.mode,oN,oN&&inNet?oN/inNet*100:'',o.isProduct?'Yes':'']);});data.push([]);});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'YieldMassBal');downloadXlsx(wb,'YieldMassBal');}
+function renderYmb(){document.getElementById('ymb-steps').innerHTML=ymbSteps.map((s,i)=>{const bm=s.blockMode;const showMW=bm==='yield'||bm==='mixed';const showMulti=bm==='massbal'||bm==='mixed';const outHtml=activeOutputs(s).map((o,oi,outs)=>{const multi=outs.length>1;const namePH=bm==='massbal'?'e.g. Organic phase, Mother liquor, Wash':bm==='mixed'?'e.g. Organic phase, Mother liquor':'';return'<div class="output-block"><div class="output-header"><span>Output '+(oi+1)+'</span>'+(multi?'<button class="btn btn-danger" onclick="removeOutput('+s.id+','+o.id+')">✕</button>':'')+'</div><div class="field-row" style="margin-bottom:4px;"><div class="field"><label>Name</label><input type="text" value="'+esc(o.name)+'" placeholder="'+namePH+'" oninput="updOutput('+s.id+','+o.id+',\'name\',this.value)"></div></div>'+entryModeToggle(o.mode,s.id,o.id)+'<div class="field-row" style="margin-bottom:2px;">'+entryFields(o.mode,s.id,o.id)+'</div>'+(multi?'<label class="product-radio"><input type="radio" name="prod-'+s.id+'" '+(o.isProduct?'checked':'')+' onchange="updOutput('+s.id+','+o.id+',\'isProduct\',true)"> Product (for yield/recovery)</label>':'')+'</div>';}).join('');return'<div class="card step-card" data-id="'+s.id+'"><div class="step-header"><div class="field" style="flex:1;margin-right:8px;min-width:0;"><label>Block Name</label><input class="title-input" type="text" value="'+esc(s.title)+'" placeholder="e.g. Step 1 Reaction, LLE 1, Crystallization" oninput="updYmb('+s.id+',\'title\',this.value)" style="width:100%;"></div><button class="btn btn-danger" style="align-self:flex-end;" onclick="removeYmbStep('+s.id+')">✕</button></div><div class="block-mode-bar"><button class="block-mode-btn'+(bm==='yield'?' active':'')+'" onclick="setBlockMode('+s.id+',\'yield\')">Yield</button><button class="block-mode-btn'+(bm==='massbal'?' active':'')+'" onclick="setBlockMode('+s.id+',\'massbal\')">Mass Balance</button><button class="block-mode-btn'+(bm==='mixed'?' active':'')+'" onclick="setBlockMode('+s.id+',\'mixed\')">Mixed</button></div><div class="section-label">Input</div><div class="field-row" style="margin-bottom:4px;"><div class="field"><label>Name</label><input type="text" value="'+esc(s.inName)+'" oninput="updYmb('+s.id+',\'inName\',this.value)"></div>'+(showMW?'<div class="field"><label>Input MW (g/mol)</label><input type="number" step="any" value="'+s.inMW+'" oninput="updYmb('+s.id+',\'inMW\',this.value)"></div>':'')+'</div>'+entryModeToggle(s.inMode,s.id,null)+'<div class="field-row">'+entryFields(s.inMode,s.id,null)+'</div><div class="section-label" style="margin-top:16px;">Output</div>'+(showMW?'<div class="field-row" style="margin-bottom:8px;"><div class="field"><label>Output MW (g/mol)'+(bm==='yield'?'':' \u2014 if different from input')+'</label><input type="number" step="any" value="'+s.outMW+'" oninput="updYmb('+s.id+',\'outMW\',this.value)"></div></div>':'')+outHtml+(showMulti?'<div class="btn-row" style="margin-top:4px;"><button class="btn btn-sm" onclick="addOutput('+s.id+')">+ Add Output</button></div>':'')+'<div class="result-box ymb-result" style="margin-top:12px;"></div></div>';}).join('');linkLabels();calcYmb();}
+const resLine=(label,value,cls,size)=>'<div class="result-line"><span class="result-label">'+label+'</span><span class="result-value'+(cls?' '+cls:'')+'"'+(size?' style="font-size:'+size+'px;"':'')+'>'+value+'</span></div>';
+// What one block comes to. step is the figure that goes into the cumulative yield,
+// or null with the reason in why. It is null, never a stand-in, when the product
+// has no amount yet: the mother liquor used to be counted as the yield.
+function ymbBlock(s,toG,toML){
+  const bm=s.blockMode,inNet=getNetG(s.inMode,{net:s.inNet,mass:s.inMass,cont:s.inCont,vol:s.inVol,dens:s.inDens},toG,toML);
+  if(inNet===null||inNet<=0)return{inNet:null,step:null,why:'enter the input'};
+  const outs=activeOutputs(s).map(o=>({name:o.name||'Output',isProduct:o.isProduct,net:getNetG(o.mode,{net:o.net,mass:o.mass,cont:o.cont,vol:o.vol,dens:o.dens},toG,toML)}));
+  const filled=outs.filter(o=>o.net!==null),product=outs.length===1?outs[0]:outs.find(o=>o.isProduct);
+  const productNet=product?product.net:null,totalOut=filled.reduce((a,o)=>a+o.net,0);
+  const inMW=parseFloat(s.inMW);let outMW=parseFloat(s.outMW);
+  // Mixed mode asks for the output MW only "if different from input".
+  if(bm==='mixed'&&isNaN(outMW))outMW=inMW;
+  const inMoles=bm!=='massbal'&&inMW>0?inNet/inMW:null;
+  const b={inNet,outs,any:filled.length>0,productNet,totalOut,inMoles,outMoles:null,molar:null,recovery:null,step:null,kind:'',why:''};
+  if(productNet===null){b.why='enter the product amount';return b;}
+  b.recovery=productNet/inNet*100;
+  if(inMoles!==null&&outMW>0){b.outMoles=productNet/outMW;b.molar=b.outMoles/inMoles*100;b.step=b.molar;b.kind='molar yield';}
+  else if(bm!=='massbal'&&(inMW>0||outMW>0))b.why='molar yield needs both MWs';
+  else{b.step=b.recovery;b.kind='weight recovery';}
+  return b;
+}
+function ymbSummary(){
+  const toG=sv('ymb-mass-unit')==='kg'?1000:1,toML=sv('ymb-vol-unit')==='L'?1000:1;
+  const blocks=ymbSteps.map((s,i)=>({s,label:s.title||s.inName||('Block '+(i+1)),...ymbBlock(s,toG,toML)}));
+  const counted=blocks.filter(b=>b.step!==null);
+  return{blocks,counted,cumulative:counted.length?counted.reduce((a,b)=>a*b.step/100,1)*100:null,
+    byWeight:counted.some(b=>b.kind==='weight recovery'&&b.s.blockMode!=='massbal')};
+}
+function calcYmb(){
+  const mu=sv('ymb-mass-unit'),mDF=mu==='kg'?0.001:1,S=ymbSummary();
+  S.blocks.forEach(b=>{
+    const rbox=document.querySelector('.step-card[data-id="'+b.s.id+'"] .ymb-result');if(!rbox)return;
+    if(b.inNet===null){rbox.innerHTML=msgHtml('Enter input values.');return;}
+    const bm=b.s.blockMode,inLabel=esc(b.s.inName||'Input'),wt=x=>fmt(x*mDF)+' '+mu;
+    let h=resLine(inLabel+' net',wt(b.inNet));
+    if(b.inMoles!==null)h+=resLine(inLabel+' moles',fmt(b.inMoles)+' mol');
+    if(!b.any){rbox.innerHTML=h+'<div style="color:var(--text-muted);font-size:12px;margin-top:8px;">Enter output values.</div>';return;}
+    if(bm==='yield'){
+      const outLabel=esc(b.outs[0].name);
+      h+=resLine(outLabel+' net',wt(b.productNet));
+      if(b.molar!==null)h+=resLine(outLabel+' moles',fmt(b.outMoles)+' mol');
+      h+='<div class="sep"></div>';
+      h+=b.molar!==null?resLine('Molar yield',fmt(b.molar,1)+'%','',16):resLine('Weight recovery',fmt(b.recovery,1)+'%','',16);
+    }else{
+      const mb=b.totalOut/b.inNet*100,cls=(mb>=95&&mb<=105)?'success':'warning';
+      h+='<div class="sep"></div>';
+      b.outs.forEach(o=>{if(o.net!==null)h+=resLine(esc(o.name)+' net',wt(o.net)+' ('+fmt(o.net/b.inNet*100,1)+'%)');});
+      h+='<div class="sep"></div>'+resLine('Total output',wt(b.totalOut))+resLine('Mass balance',fmt(mb,1)+'%',cls)+resLine('Unaccounted',wt(b.inNet-b.totalOut),cls);
+      if(b.molar!==null)h+='<div class="sep"></div>'+resLine('Product moles',fmt(b.outMoles)+' mol')+resLine('Molar yield',fmt(b.molar,1)+'%','',15);
+    }
+    if(b.why)h+=msgHtml('Not in the cumulative figure: '+b.why+'.',true);
+    rbox.innerHTML=h;
+  });
+  const sumBox=document.getElementById('ymb-summary');
+  if(!S.blocks.some(b=>b.inNet!==null)){sumBox.innerHTML=msgHtml('Add at least one block.');return;}
+  let h=S.blocks.map(b=>b.step!==null?resLine(esc(b.label)+' ('+b.kind+')',fmt(b.step,1)+'%'):resLine(esc(b.label),'not counted: '+b.why,'warning')).join('');
+  if(S.cumulative!==null){
+    const part=S.counted.length<S.blocks.length?' ('+S.counted.length+' of '+S.blocks.length+' blocks)':'';
+    h+='<div class="sep"></div>'+resLine('Cumulative'+part,fmt(S.cumulative,1)+'%',part?'warning':'',16);
+    if(S.byWeight)h+=msgHtml('Includes a weight recovery, because no MW was entered. That is a yield only where the molecule does not change.');
+  }
+  sumBox.innerHTML=h;
+}
+function exportYmb(){
+  if(!xlsxReady())return;
+  const wb=XLSX.utils.book_new(),S=ymbSummary(),cell=x=>x===null||isNaN(x)?'':x,data=[['Yield & Mass Balance',new Date().toISOString()],[]];
+  S.blocks.forEach((b,i)=>{
+    const s=b.s;
+    data.push([s.title||('Block '+(i+1)),'Mode:',s.blockMode],['Input',s.inName,'Mode:',s.inMode],['Input Net (g)',cell(b.inNet)]);
+    if(s.inMW)data.push(['Input MW',parseFloat(s.inMW)]);
+    if(s.outMW)data.push(['Output MW',parseFloat(s.outMW)]);
+    data.push(['Output','Mode','Net (g)','% of Input','Product']);
+    activeOutputs(s).forEach((o,k)=>{const n=b.outs?b.outs[k].net:null;data.push([o.name||'Output',o.mode,cell(n),n!==null?n/b.inNet*100:'',o.isProduct?'Yes':'']);});
+    data.push(b.step!==null?[b.kind==='molar yield'?'Molar yield (%)':'Weight recovery (%)',b.step]:['Not counted',b.why],[]);
+  });
+  if(S.cumulative!==null)data.push(['Cumulative (%)',S.cumulative],['Blocks counted',S.counted.length+' of '+S.blocks.length]);
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'YieldMassBal');downloadXlsx(wb,'YieldMassBal');
+}
 addYmbStep();
 
 
@@ -1143,28 +1332,50 @@ function updateUnitOptions(){
 
 function syncPressure(source){
   const val=v('pres-'+source.replace('kgf','kgf'));
-  if(isNaN(val)){document.getElementById('unit-results').innerHTML='<div style="color:var(--text-muted);font-size:12px;">Enter a value.</div>';return;}
-  const r=calcPressureSyncPure(source,val);
+  const others=['kgf','mmhg','hpa'].filter(k=>k!==source),r=isNaN(val)?null:calcPressureSyncPure(source,val);
+  if(!r||r.hpa<0){
+    // Clear the other two, or they go on showing the value before this one.
+    others.forEach(k=>{document.getElementById('pres-'+k).value='';});
+    document.getElementById('unit-results').innerHTML=r?msgHtml('That is below absolute vacuum.',true):msgHtml('Enter a value.');return;
+  }
   if(source!=='kgf')document.getElementById('pres-kgf').value=parseFloat(r.kgf.toFixed(4));
   if(source!=='mmhg')document.getElementById('pres-mmhg').value=parseFloat(r.mmhg.toFixed(2));
   if(source!=='hpa')document.getElementById('pres-hpa').value=parseFloat(r.hpa.toFixed(2));
   document.getElementById('unit-results').innerHTML='<div class="result-line"><span class="result-label">kgf/cm\u00b2 (gauge)</span><span class="result-value">'+fmt(r.kgf)+'</span></div><div class="result-line"><span class="result-label">mmHg (abs)</span><span class="result-value">'+fmt(r.mmhg)+'</span></div><div class="result-line"><span class="result-label">hPa (abs)</span><span class="result-value">'+fmt(r.hpa)+'</span></div>';
 }
 
-function calcUnits(){
-  const cat=sv('unit-cat'),val=v('unit-value'),from=sv('unit-from'),to=sv('unit-to'),box=document.getElementById('unit-results');
-  if(cat==='pressure')return;// handled by syncPressure
-  if(isNaN(val)){box.innerHTML='<div style="color:var(--text-muted);font-size:12px;">Enter a value.</div>';return;}
+// One calculation for the screen and the export, so the two cannot drift.
+function convertUnits(){
+  const cat=sv('unit-cat'),val=v('unit-value'),from=sv('unit-from'),to=sv('unit-to');
+  if(isNaN(val))return{err:'Enter a value.'};
   let result;
-  if(cat==='temperature'){let c;if(from==='\u00b0C')c=val;else if(from==='\u00b0F')c=(val-32)*5/9;else c=val-273.15;if(to==='\u00b0C')result=c;else if(to==='\u00b0F')result=c*9/5+32;else result=c+273.15;}
-  else if(cat==='concentration'){const mw=v('unit-mw'),dens=v('unit-density')||1.0,needsMW=(from==='mol/L'||from==='mmol/L'||to==='mol/L'||to==='mmol/L')&&!(from==='mol/L'&&to==='mmol/L')&&!(from==='mmol/L'&&to==='mol/L');if(needsMW&&(isNaN(mw)||mw<=0)){box.innerHTML='<div style="color:var(--warning);font-size:12px;">MW required.</div>';return;}let g;switch(from){case'g/L':g=val;break;case'mg/L':case'ppm':g=val/1000;break;case'ppb':g=val/1e6;break;case'mol/L':g=val*mw;break;case'mmol/L':g=val*mw/1000;break;case'wt%':g=val*10*dens;break;}switch(to){case'g/L':result=g;break;case'mg/L':case'ppm':result=g*1000;break;case'ppb':result=g*1e6;break;case'mol/L':result=g/mw;break;case'mmol/L':result=g/mw*1000;break;case'wt%':result=g/(10*dens);break;}}
+  if(cat==='temperature'){let c;if(from==='\u00b0C')c=val;else if(from==='\u00b0F')c=(val-32)*5/9;else c=val-273.15;if(c<-273.15-1e-9)return{err:'That is below absolute zero.',warn:true};if(to==='\u00b0C')result=c;else if(to==='\u00b0F')result=c*9/5+32;else result=c+273.15;}
+  else if(cat==='concentration'){const mw=v('unit-mw'),dens=v('unit-density'),needsMW=(from==='mol/L'||from==='mmol/L'||to==='mol/L'||to==='mmol/L')&&!(from==='mol/L'&&to==='mmol/L')&&!(from==='mmol/L'&&to==='mol/L');if(needsMW&&(isNaN(mw)||mw<=0))return{err:'MW required.',warn:true};if((from==='wt%')!==(to==='wt%')&&!(dens>0))return{err:'wt% needs the solution density.',warn:true};if(from===to)return{result:val,val,from,to};let g;switch(from){case'g/L':g=val;break;case'mg/L':case'ppm':g=val/1000;break;case'ppb':g=val/1e6;break;case'mol/L':g=val*mw;break;case'mmol/L':g=val*mw/1000;break;case'wt%':g=val*10*dens;break;}switch(to){case'g/L':result=g;break;case'mg/L':case'ppm':result=g*1000;break;case'ppb':result=g*1e6;break;case'mol/L':result=g/mw;break;case'mmol/L':result=g/mw*1000;break;case'wt%':result=g/(10*dens);break;}}
   else{const def=unitDefs[cat];result=val*def.factors[from]/def.factors[to];}
-  box.innerHTML='<div class="result-line"><span class="result-label">'+fmt(val)+' '+from+'</span><span class="result-value" style="font-size:16px;">'+fmt(result)+' '+to+'</span></div>';
+  return{result,val,from,to};
 }
-function exportUnits(){const wb=XLSX.utils.book_new();const cat=sv('unit-cat');let data;if(cat==='pressure'){data=[['Pressure Converter',new Date().toISOString()],[],['kgf/cm\u00b2 (gauge)',document.getElementById('pres-kgf').value],['mmHg (abs)',document.getElementById('pres-mmhg').value],['hPa (abs)',document.getElementById('pres-hpa').value]];}else{data=[['Unit Converter',new Date().toISOString()],[],['From',v('unit-value')+' '+sv('unit-from')],['To',sv('unit-to')]];}XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'UnitConverter');downloadXlsx(wb,'UnitConverter');}
+function calcUnits(){
+  if(sv('unit-cat')==='pressure')return;// handled by syncPressure
+  const box=document.getElementById('unit-results'),r=convertUnits();
+  if(r.err){box.innerHTML=msgHtml(r.err,r.warn);return;}
+  box.innerHTML='<div class="result-line"><span class="result-label">'+fmt(r.val)+' '+r.from+'</span><span class="result-value" style="font-size:16px;">'+fmt(r.result)+' '+r.to+'</span></div>';
+}
+function exportUnits(){
+  if(!xlsxReady())return;
+  const wb=XLSX.utils.book_new(),cat=sv('unit-cat'),cell=id=>isNaN(v(id))?'':v(id);let data;
+  if(cat==='pressure')data=[['Pressure Converter',new Date().toISOString()],[],['kgf/cm\u00b2 (gauge)',cell('pres-kgf')],['mmHg (abs)',cell('pres-mmhg')],['hPa (abs)',cell('pres-hpa')]];
+  else{
+    const r=convertUnits(),used=u=>sv('unit-from')===u||sv('unit-to')===u;
+    data=[['Unit Converter',new Date().toISOString()],[],['From',cell('unit-value'),sv('unit-from')],r.err?['Result',r.err]:['To',r.result,r.to]];
+    if(cat==='concentration'&&(used('mol/L')||used('mmol/L')))data.push(['MW (g/mol)',cell('unit-mw')]);
+    if(cat==='concentration'&&used('wt%'))data.push(['Solution density (g/mL)',cell('unit-density')]);
+  }
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'UnitConverter');downloadXlsx(wb,'UnitConverter');
+}
 updateUnitOptions();
 
 // ========== AGITATION SCALE-UP (UI) ==========
+const AGI_LOW_RE='Reynolds number is below 100, the lowest in the Np and Nq tables. Np goes on rising there, so the power shown is too low, and the flow figures are not reliable either.';
 function calcAgi(){
   const T1=v('agi-T1'),Z1=v('agi-Z1'),N1=v('agi-N1');
   const agiID=parseInt(sv('agi-type')),dtID=parseInt(sv('agi-dt')),critID=parseInt(sv('agi-crit'));
@@ -1184,7 +1395,7 @@ function calcAgi(){
     ['Impeller Diameter','mm',af(s.D,1),af(l.D,1)],
     ['Equiv. Diameter','mm',af(s.Teq,1),af(l.Teq,1)],
     ['Scaling Exponent','','\u2014',r.nLabel],
-    ['Shaft Speed','rpm',af(s.N,0),af(l.N,0)],
+    ['Shaft Speed','rpm',af(s.N,s.N<100?1:0),af(l.N,l.N<100?1:0)],
     ['Reynolds No.','',af(s.Re,0),af(l.Re,0)],
     ['Tip Speed','m/s',af(s.tipSpeed,2),af(l.tipSpeed,2)],
     ['Nq (Flow No.)','',af(s.Nq,2),af(l.Nq,2)],
@@ -1197,12 +1408,14 @@ function calcAgi(){
     ['Scale of Agitation','',af(s.SoA,1),af(l.SoA,1)]
   ];
   let h='<div class="result-line" style="margin-bottom:8px;"><span class="result-label">Scale-up ratio R</span><span class="result-value">'+af(r.R,2)+'</span></div>';
+  if(r.lowRe)h+='<div style="margin-bottom:8px;">'+msgHtml(AGI_LOW_RE,true)+'</div>';
   h+='<table class="agi-table"><thead><tr><th>Parameter</th><th>Unit</th><th>Small Scale</th><th>Large Scale</th></tr></thead><tbody>';
   rows.forEach(row=>{h+='<tr><td>'+row[0]+'</td><td class="agi-unit">'+row[1]+'</td><td class="agi-val">'+row[2]+'</td><td class="agi-val">'+row[3]+'</td></tr>';});
   h+='</tbody></table>';
   box.innerHTML=h;
 }
 function exportAgi(){
+  if(!xlsxReady())return;
   const wb=XLSX.utils.book_new();
   const data=[['Agitation Scale-up',new Date().toISOString()],[],
     ['Reactor Diameter (mm)',v('agi-T1')],['Liquid Level (mm)',v('agi-Z1')],['Shaft Speed (rpm)',v('agi-N1')],
@@ -1213,9 +1426,12 @@ function exportAgi(){
     [],['Parameter','Unit','Small Scale','Large Scale']];
   // Recalculate for export
   const T1=v('agi-T1'),Z1=v('agi-Z1'),N1=v('agi-N1'),agiID=parseInt(sv('agi-type')),dtID=parseInt(sv('agi-dt')),critID=parseInt(sv('agi-crit'));
+  const need=[T1,Z1,N1,v('agi-den'),v('agi-visc'),v('agi-sup')];if(agiID===5)need.push(v('agi-Nq'),v('agi-Np'));
+  if(need.some(x=>!(x>0))){alert('Enter valid values first: there is no result to export.');return;}
   const r=calcAgiPure(T1,Z1,N1,agiID,dtID,critID,v('agi-den'),v('agi-visc'),v('agi-sup'),v('agi-Nq'),v('agi-Np'));
   const s=r.small,l=r.large;
-  [['Volume','m\u00b3',s.V,l.V],['Reactor Diameter','mm',s.T,l.T],['Liquid Level','mm',s.Z,l.Z],['Impeller Diameter','mm',s.D,l.D],['Shaft Speed','rpm',s.N,l.N],['Reynolds No.','',s.Re,l.Re],['Tip Speed','m/s',s.tipSpeed,l.tipSpeed],['Power','kW',s.P,l.P],['Power/Volume','kW/m\u00b3',s.PV,l.PV]].forEach(row=>data.push(row));
+  [['Volume','m\u00b3',s.V,l.V],['Reactor Diameter','mm',s.T,l.T],['Liquid Level','mm',s.Z,l.Z],['Impeller Diameter','mm',s.D,l.D],['Shaft Speed','rpm',s.N,l.N],['Reynolds No.','',s.Re,l.Re],['Tip Speed','m/s',s.tipSpeed,l.tipSpeed],['Np (Power No.)','',s.Np,l.Np],['Power','kW',s.P,l.P],['Power/Volume','kW/m\u00b3',s.PV,l.PV]].forEach(row=>data.push(row));
+  if(r.lowRe)data.push([],['Note',AGI_LOW_RE]);
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'AgiScaleup');
   downloadXlsx(wb,'AgiScaleup');
 }
@@ -1224,11 +1440,13 @@ calcAgi();
 // ========== EQUATION BUILDER (UI — with scope display) ==========
 let eqVars=[],eqEqs=[];
 function addEqVariable(){eqVars.push({id:nextId(),name:'',value:''});renderEqVars();}
-function removeEqVar(id){eqVars=eqVars.filter(v=>v.id!==id);renderEqVars();}
-function renderEqVars(){document.getElementById('eq-variables').innerHTML=eqVars.map(v=>'<div class="dynamic-row" data-id="'+v.id+'"><div class="field"><label>Name</label><input type="text" value="'+esc(v.name)+'" onchange="updEqVar('+v.id+',\'name\',this.value)" placeholder="e.g. mass_in"></div><div class="field"><label>Value</label><input type="number" step="any" value="'+v.value+'" onchange="updEqVar('+v.id+',\'value\',this.value)"></div><button class="btn btn-danger" onclick="removeEqVar('+v.id+')">✕</button></div>').join('');}
-function updEqVar(id,key,val){const v=eqVars.find(x=>x.id===id);if(v)v[key]=val;}
+// Results belong to the values they were worked out from.
+function eqStale(){document.getElementById('eq-results').innerHTML=msgHtml('Click Evaluate to calculate.');}
+function removeEqVar(id){eqVars=eqVars.filter(v=>v.id!==id);renderEqVars();eqStale();}
+function renderEqVars(){document.getElementById('eq-variables').innerHTML=eqVars.map(v=>'<div class="dynamic-row" data-id="'+v.id+'"><div class="field"><label>Name</label><input type="text" value="'+esc(v.name)+'" onchange="updEqVar('+v.id+',\'name\',this.value)" placeholder="e.g. mass_in"></div><div class="field"><label>Value</label><input type="number" step="any" value="'+v.value+'" onchange="updEqVar('+v.id+',\'value\',this.value)"></div><button class="btn btn-danger" onclick="removeEqVar('+v.id+')">✕</button></div>').join('');linkLabels();}
+function updEqVar(id,key,val){const v=eqVars.find(x=>x.id===id);if(v)v[key]=val;eqStale();}
 function addEqEquation(){eqEqs.push({id:nextId(),name:'',expr:''});renderEqEqs();}
-function removeEqEq(id){eqEqs=eqEqs.filter(e=>e.id!==id);renderEqEqs();}
+function removeEqEq(id){eqEqs=eqEqs.filter(e=>e.id!==id);renderEqEqs();eqStale();}
 function renderEqEqs(){
   // Build scope display showing available variables before each equation
   const baseVars=eqVars.filter(v=>v.name&&v.value!=='').map(v=>v.name);
@@ -1238,8 +1456,9 @@ function renderEqEqs(){
     if(e.name)runningScope=[...runningScope,e.name];
     return'<div class="eq-step" data-id="'+e.id+'">'+scopeHtml+'<div class="field-row"><div class="field" style="max-width:160px;"><label>Result Name</label><input type="text" value="'+esc(e.name)+'" onchange="updEqEq('+e.id+',\'name\',this.value)" placeholder="e.g. yield"></div><div class="field"><label>Equation (Step '+(i+1)+')</label><input type="text" class="eq-input" value="'+esc(e.expr)+'" onchange="updEqEq('+e.id+',\'expr\',this.value)" placeholder="e.g. (mass * purity) / (area * volume * 100)"></div><button class="btn btn-danger" onclick="removeEqEq('+e.id+')" style="align-self:flex-end;">✕</button></div></div>';
   }).join('');
+  linkLabels();
 }
-function updEqEq(id,key,val){const e=eqEqs.find(x=>x.id===id);if(e)e[key]=val;if(key==='name')renderEqEqs();}
+function updEqEq(id,key,val){const e=eqEqs.find(x=>x.id===id);if(e)e[key]=val;if(key==='name')renderEqEqs();eqStale();}
 // Rewrites an expression so user variables reach math.js under names that
 // cannot collide with anything, and evaluates it.
 //
@@ -1253,32 +1472,52 @@ function updEqEq(id,key,val){const e=eqEqs.find(x=>x.id===id);if(e)e[key]=val;if
 // A single pass fixes both: replacements are not rescanned, and a name can only
 // match a complete identifier.
 //
-// Lookup stays case-insensitive, as it was, but via a lowercased key map rather
-// than a regex flag, so MW still finds mw while Q can no longer eat the q in
-// sqrt. Numeric literals are safe: in 1e5 the identifier is e5, which is not in
-// scope and so is left alone.
+// An exact match always wins, so M (molarity) and m (mass) are two variables.
+// Failing that the lookup ignores case, so MW still finds mw, unless two names
+// differ only by case: then which one was meant is a guess, and it is an error.
+// Numeric literals are safe: in 1e5 the identifier is e5, which is not in scope
+// and so is left alone.
+//
+// math.js reads log(x) as the natural log and has no ln at all. This panel says
+// log is base 10 and ln is natural, so both are supplied here. log(x, base) stays.
+const EQ_NAME=/^[A-Za-z_][A-Za-z_0-9]*$/;
+const EQ_FN={log:(x,b)=>b===undefined?Math.log10(x):Math.log(x)/Math.log(b),ln:x=>Math.log(x)};
 function substituteVars(expr,scope){
-  const byLower={};Object.keys(scope).forEach(n=>{byLower[n.toLowerCase()]=n;});
-  const safeScope={},token={};let next=0;
-  const out=expr.replace(/[A-Za-z_][A-Za-z_0-9]*/g,id=>{
-    const real=byLower[id.toLowerCase()];
-    if(real===undefined)return id;
+  const byLower=Object.create(null);
+  Object.keys(scope).forEach(n=>{const k=n.toLowerCase();(byLower[k]=byLower[k]||[]).push(n);});
+  const safeScope={},token=Object.create(null);let next=0;
+  const out=expr.replace(/[A-Za-z_][A-Za-z_0-9]*/g,(id,at)=>{
+    const near=byLower[id.toLowerCase()]||[];
+    if(near.length>1&&!near.includes(id))throw new Error(id+' could be '+near.join(' or ')+'. Match the capitals.');
+    const real=near.includes(id)?id:near[0];
+    if(real===undefined){
+      if(!Object.hasOwn(EQ_FN,id)||!/^\s*\(/.test(expr.slice(at+id.length)))return id;
+      safeScope['__'+id]=EQ_FN[id];return'__'+id;
+    }
     if(!token[real]){token[real]='__v'+(next++);safeScope[token[real]]=scope[real];}
     return token[real];
   });
   // A defined x is now already a token, so only an undefined x means multiply.
   return{expr:out.replace(/\bx\b/g,'*'),scope:safeScope};
 }
+// math.js knows units, so an undefined m is a metre and not an error, and a root
+// of a negative number is complex. Anything but a plain number is refused.
+function evalOne(expr,scope){
+  if(typeof math==='undefined')throw new Error('The math.js library did not load. Check the network connection, then reload the page.');
+  const sub=substituteVars(expr,scope),r=math.evaluate(sub.expr,sub.scope);
+  if(typeof r!=='number'||!Number.isFinite(r))throw new Error('Not a plain number. Check that every name is defined, and for division by zero or the root of a negative number.');
+  return r;
+}
 function evalEquations(){
   const box=document.getElementById('eq-results');
   const origScope={};
   for(const v of eqVars){if(v.name&&v.value!==''){origScope[v.name]=parseFloat(v.value);}}
   let html='';
+  eqVars.filter(v=>v.name&&!EQ_NAME.test(v.name)).forEach(v=>{html+='<div class="result-line"><span class="result-label">'+esc(v.name)+'</span><span class="result-value warning">Not usable as a name. Use letters, digits and _ only, starting with a letter.</span></div>';});
   for(const eq of eqEqs){
     if(!eq.expr)continue;
     try{
-      const sub=substituteVars(eq.expr,origScope);
-      const r=math.evaluate(sub.expr,sub.scope);
+      const r=evalOne(eq.expr,origScope);
       const n=eq.name||'result';
       origScope[n]=r;
       html+='<div class="result-line"><span class="result-label">'+esc(n)+' = '+esc(eq.expr)+'</span><span class="result-value">'+fmt(r)+'</span></div>';
@@ -1289,15 +1528,17 @@ function evalEquations(){
   renderEqEqs();// Update scope display with results
 }
 function exportEquation(){
+  if(!xlsxReady())return;
   const wb=XLSX.utils.book_new();const data=[['Equation Builder',new Date().toISOString()],[],['Variables'],['Name','Value']];
   eqVars.forEach(v=>{if(v.name)data.push([v.name,parseFloat(v.value)]);});
   data.push([],['Equations'],['Name','Expression','Result']);
   const origScope={};eqVars.forEach(v=>{if(v.name&&v.value!=='')origScope[v.name]=parseFloat(v.value);});
   // Same substitution as the on-screen path, so the two cannot drift.
-  eqEqs.forEach(eq=>{if(!eq.expr)return;try{const sub=substituteVars(eq.expr,origScope);const r=math.evaluate(sub.expr,sub.scope);origScope[eq.name||'result']=r;data.push([eq.name||'',eq.expr,r]);}catch(e){data.push([eq.name||'',eq.expr,'ERROR']);}});
+  eqEqs.forEach(eq=>{if(!eq.expr)return;try{const r=evalOne(eq.expr,origScope);origScope[eq.name||'result']=r;data.push([eq.name||'',eq.expr,r]);}catch(e){data.push([eq.name||'',eq.expr,'ERROR']);}});
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'EquationBuilder');downloadXlsx(wb,'EquationBuilder');
 }
 addEqVariable();addEqEquation();
+linkLabels();
 
 // Init theme icon
 try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){const btn=document.querySelector('.theme-toggle');if(btn)btn.textContent='\u263e';}}catch(e){}
@@ -1326,6 +1567,23 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
   // ============================================================
 
   function splitTsvLine(line) { return line.split('\t'); }
+
+  // Reads one number from a peak table, or NaN if it is not clearly one.
+  // parseFloat stops at the first character it does not know, so an export with
+  // decimal commas read 10,25 min as 10, and an area of 1,234 as 1, silently.
+  function parseNum(cell, decimalComma) {
+    var s = String(cell == null ? '' : cell).replace(/[\s\u00A0\u202F']/g, '');
+    if (decimalComma) {
+      if (/^[-+]?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '');
+      else if (s.indexOf('.') >= 0 && s.indexOf(',') >= 0) return NaN;
+      s = s.replace(',', '.');
+    } else if (/^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
+    return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s) ? Number(s) : NaN;
+  }
+  // No run lasts 1,000 minutes, so a comma in the retention time column is a
+  // decimal comma. That settles how to read the areas in the same file.
+  function usesDecimalComma(rtCells) { return rtCells.some(function (c) { return /^\s*\d+,\d+\s*$/.test(c || ''); }); }
+  function unreadWarning(n) { return n + ' row' + (n > 1 ? 's' : '') + ' in the peak table could not be read as numbers and ' + (n > 1 ? 'were' : 'was') + ' left out.'; }
 
   function parseLabSolutionsAscii(text) {
     var warnings = [];
@@ -1401,17 +1659,20 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
       return { sampleName: sampleName, sampleId: sampleId, peaks: peaks, warnings: warnings };
     }
 
+    var rows = [];
     for (var i = headerLineIdx + 1; i < lines.length; i++) {
       if (!lines[i].trim()) continue;
       if (lines[i].trimStart().startsWith('[')) break;
       var parts = splitTsvLine(lines[i]);
-      var peakNum = parseInt((parts[colPeak] || '').trim(), 10);
-      var rt = parseFloat((parts[colRt] || '').trim());
-      var area = parseFloat((parts[colArea] || '').trim());
-      if (Number.isFinite(peakNum) && Number.isFinite(rt) && Number.isFinite(area)) {
-        peaks.push({ peakNum: peakNum, rt: rt, area: area });
-      }
+      if (/^\s*\d+\s*$/.test(parts[colPeak] || '')) rows.push(parts);
     }
+    var comma = usesDecimalComma(rows.map(function (r) { return r[colRt]; })), unread = 0;
+    rows.forEach(function (r) {
+      var rt = parseNum(r[colRt], comma), area = parseNum(r[colArea], comma);
+      if (Number.isFinite(rt) && Number.isFinite(area)) peaks.push({ peakNum: parseInt(r[colPeak], 10), rt: rt, area: area });
+      else unread++;
+    });
+    if (unread) warnings.push(unreadWarning(unread));
     return { sampleName: sampleName, sampleId: sampleId, peaks: peaks, warnings: warnings };
   }
 
@@ -1454,12 +1715,18 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
       }
     }
 
-    var hdrIdx = -1, cRt = -1, cArea = -1;
-    for (var i = 0; i < lines.length; i++) {
-      var cells = splitCsvLine(lines[i]);
+    function headerCols(line) {
+      var cells = splitCsvLine(line);
       var rtI = cells.findIndex(function (c) { return /^RT(\s*\[\s*min\s*\])?$/i.test(c); });
       var arI = cells.findIndex(function (c) { return /^Area$/i.test(c); });
-      if (rtI >= 0 && arI >= 0) { hdrIdx = i; cRt = rtI; cArea = arI; break; }
+      return rtI >= 0 && arI >= 0 ? { rt: rtI, area: arI, width: cells.length } : null;
+    }
+    var hdrIdx = -1, cRt = -1, cArea = -1, width = 0, tables = 0;
+    for (var i = 0; i < lines.length; i++) {
+      var hc = headerCols(lines[i]);
+      if (!hc) continue;
+      tables++;
+      if (hdrIdx < 0) { hdrIdx = i; cRt = hc.rt; cArea = hc.area; width = hc.width; }
     }
     var peaks = [];
     if (hdrIdx < 0) {
@@ -1467,15 +1734,25 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
       return { sampleName: sampleName, sampleId: sampleId, peaks: peaks, warnings: warnings };
     }
 
-    var pn = 0;
+    if (tables > 1) warnings.push(tables + ' peak tables (signals) found; only the first was used.');
+    var rows = [];
     for (var i = hdrIdx + 1; i < lines.length; i++) {
       if (!lines[i].trim()) continue;
       var cells = splitCsvLine(lines[i]);
-      if (cells.some(function (c) { return /^Sum$/i.test(c); })) break; // ",,Sum" terminator
-      var rt = parseFloat(cells[cRt]);
-      var area = parseFloat(cells[cArea]);
-      if (Number.isFinite(rt) && Number.isFinite(area)) { pn++; peaks.push({ peakNum: pn, rt: rt, area: area }); }
+      // ",,Sum" ends a table. So does the next header, in a file without sums.
+      if (cells.some(function (c) { return /^Sum$/i.test(c); }) || headerCols(lines[i])) break;
+      rows.push(cells);
     }
+    var comma = usesDecimalComma(rows.map(function (r) { return r[cRt]; })), unread = 0;
+    rows.forEach(function (r) {
+      // More cells than the header has: unquoted decimal commas split the row, and
+      // every column after the first one is off by one.
+      if (r.slice(width).some(function (c) { return c !== ''; })) { unread++; return; }
+      var rt = parseNum(r[cRt], comma), area = parseNum(r[cArea], comma);
+      if (Number.isFinite(rt) && Number.isFinite(area)) peaks.push({ peakNum: peaks.length + 1, rt: rt, area: area });
+      else if (Number.isFinite(rt) || Number.isFinite(area) || /^\s*\d/.test(r[cRt] || '')) unread++;
+    });
+    if (unread) warnings.push(unreadWarning(unread));
     if (!peaks.length) warnings.push('No data rows parsed from Agilent peak table.');
     return { sampleName: sampleName, sampleId: sampleId, peaks: peaks, warnings: warnings };
   }
@@ -1883,6 +2160,7 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
         lab.textContent = s.sampleName + (s.sampleId ? ' (' + s.sampleId + ')' : '') + ' reference peak: ';
 
         var sel = document.createElement('select');
+        sel.id = 'ref-' + s.id; lab.htmlFor = sel.id;
         // Largest-area peak is the default; ensure refRt is set even if null.
         if (s.refRt == null) s.refRt = defaultRefRt(s.peaks);
         var sorted = s.peaks.slice();
@@ -1903,6 +2181,7 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
         specLab.textContent = '  spec Area% (optional): ';
         specLab.style.marginLeft = '0.75rem';
         var specInp = document.createElement('input');
+        specInp.id = 'spec-' + s.id; specLab.htmlFor = specInp.id;
         specInp.type = 'number'; specInp.min = '0'; specInp.step = '0.01';
         specInp.style.width = '5rem'; specInp.placeholder = 'none';
         specInp.value = (s.specLimit != null && Number.isFinite(s.specLimit)) ? String(s.specLimit) : '';
@@ -1920,6 +2199,10 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
     }
   }
 
+  // Kept here and not only in the fields: this section is rebuilt on every
+  // rename and blank assignment, which put both back to their defaults.
+  var subPrefs = { rtTolerance: '0.010', negHandling: 'eliminate' };
+
   function renderSubtractionUI() {
     var container = document.getElementById('subSettingsContainer');
     container.innerHTML = '';
@@ -1935,7 +2218,8 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
       var tolGrp = document.createElement('div'); tolGrp.className = 'control-group';
       var tolLab = document.createElement('label'); tolLab.textContent = 'RT tolerance (min):'; tolLab.htmlFor = 'rtTolerance';
       var tolInp = document.createElement('input'); tolInp.type = 'number'; tolInp.id = 'rtTolerance';
-      tolInp.step = '0.001'; tolInp.min = '0'; tolInp.value = '0.010'; tolInp.style.width = '5rem';
+      tolInp.step = '0.001'; tolInp.min = '0'; tolInp.value = subPrefs.rtTolerance; tolInp.style.width = '5rem';
+      tolInp.addEventListener('input', function () { subPrefs.rtTolerance = tolInp.value; });
       tolGrp.appendChild(tolLab); tolGrp.appendChild(tolInp); tolRow.appendChild(tolGrp);
       settDiv.appendChild(tolRow);
     }
@@ -1954,9 +2238,10 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
             var bLab = document.createElement('label');
             bLab.textContent = b.sampleName + (b.sampleId ? ' (' + b.sampleId + ')' : '') + ' — reference RT: ';
             var bInp = document.createElement('input'); bInp.type = 'text'; bInp.className = 'ref-input';
+            bInp.id = 'bref-' + b.id; bLab.htmlFor = bInp.id;
             bInp.value = b.blankRefRt != null ? b.blankRefRt.toFixed(3) : ''; bInp.placeholder = 'e.g. 8.555';
             bInp.addEventListener('change', function () {
-              var val = parseFloat(bInp.value);
+              var val = parseNum(bInp.value, usesDecimalComma([bInp.value]));
               b.blankRefRt = (Number.isFinite(val) && val !== 0) ? val : null;
             });
             bRow.appendChild(bLab); bRow.appendChild(bInp); settDiv.appendChild(bRow);
@@ -1973,6 +2258,8 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
     var oElim = document.createElement('option'); oElim.value = 'eliminate'; oElim.textContent = 'Eliminate from results';
     var oShow = document.createElement('option'); oShow.value = 'show'; oShow.textContent = 'Show after positives (red)';
     negSel.appendChild(oElim); negSel.appendChild(oShow);
+    negSel.value = subPrefs.negHandling;
+    negSel.addEventListener('change', function () { subPrefs.negHandling = negSel.value; });
     negGrp.appendChild(negLab); negGrp.appendChild(negSel); negRow.appendChild(negGrp);
     settDiv.appendChild(negRow);
     container.appendChild(settDiv);
@@ -1993,6 +2280,7 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
           btn.textContent = 'Apply "' + b.sampleName + (b.sampleId ? ' (' + b.sampleId + ')' : '') + '" to all samples';
           btn.addEventListener('click', function () {
             getSampleFiles().forEach(function (sf) { sf.blankId = b.id; });
+            invalidateResults();
             renderSubtractionUI();
           });
           assignDiv.appendChild(btn);
@@ -2009,6 +2297,7 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
             var aLab = document.createElement('label');
             aLab.textContent = s.sampleName + (s.sampleId ? ' (' + s.sampleId + ')' : '') + ' — blank: ';
             var aSel = document.createElement('select');
+            aSel.id = 'blank-' + s.id; aLab.htmlFor = aSel.id;
             var optNone = document.createElement('option'); optNone.value = ''; optNone.textContent = 'None';
             aSel.appendChild(optNone);
             for (var bk = 0; bk < blanks.length; bk++) {
@@ -2067,15 +2356,13 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
         var tr = document.createElement('tr');
         if (ri === 0) tr.className = 'rrt-group-start';
         var clrs = grp.rowColors[ri];
-        var hasRed = clrs.some(function (c) { return c === 'red'; });
-        var hasBlue = clrs.some(function (c) { return c === 'blue'; });
-        if (hasRed) tr.classList.add('row-red');
-        else if (hasBlue) tr.classList.add('row-blue');
         var row = grp.cells[ri];
         var hls = (grp.rowHighlights && grp.rowHighlights[ri]) || [];
         for (var c = 0; c < row.length; c++) {
           var td = document.createElement('td');
           td.textContent = (row[c] === '' || row[c] == null) ? '' : String(row[c]);
+          // Per cell: one row holds every sample, and only some are blank-adjusted.
+          if (clrs[c] === 'red' || clrs[c] === 'blue') td.classList.add('cell-' + clrs[c]);
           if (hls[c]) td.classList.add('spec-exceed');
           tr.appendChild(td);
         }
@@ -2146,15 +2433,24 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
     lastGroups = computeGroupedRows(sampleList, settings, adjustments);
     buildResultTable(lastGroups, sampleList, settings);
 
-    var warnEl = document.getElementById('refWarn');
-    if (lastRefWarnings.length) {
-      warnEl.textContent = 'Warning: corrected reference area is zero or negative after blank subtraction for: '
-        + lastRefWarnings.join('; ') + '. Area% vs Ref is blank for these samples. This usually means the blank'
-        + ' was over-subtracted on the reference peak (for a pure-solvent blank, try Mode 1 RT matching).';
-      warnEl.hidden = false;
+    var notes = [];
+    var blankCount = getBlankFiles().length;
+    if (settings.subMode === 'none') {
+      if (blankCount) notes.push('Warning: a blank is loaded but blank subtraction is off (Step 3), so nothing was subtracted.');
+    } else if (!blankCount) {
+      notes.push('Warning: blank subtraction is on but no file is tagged as Blank, so nothing was subtracted.');
     } else {
-      warnEl.hidden = true;
+      var bare = sampleList.filter(function (s) { return !s.blankId; });
+      if (bare.length) notes.push('Warning: no blank is assigned to ' + bare.map(function (s) { return s.sampleName + (s.sampleId ? ' (' + s.sampleId + ')' : ''); }).join('; ') + ', so nothing was subtracted there.');
     }
+    if (lastRefWarnings.length) {
+      notes.push('Warning: corrected reference area is zero or negative after blank subtraction for: '
+        + lastRefWarnings.join('; ') + '. Area% vs Ref is blank for these samples. This usually means the blank'
+        + ' was over-subtracted on the reference peak (for a pure-solvent blank, try Mode 1 RT matching).');
+    }
+    var warnEl = document.getElementById('refWarn');
+    warnEl.textContent = notes.join('\n');
+    warnEl.hidden = !notes.length;
 
     document.getElementById('resultsSection').hidden = false;
   }
@@ -2196,6 +2492,9 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
   function escapeCell(v, sep) {
     if (v === '' || v == null) return '';
     var s = String(v);
+    // A spreadsheet runs text that starts with one of these as a formula, and
+    // sample names come from the instrument file. Negative numbers are left alone.
+    if (/^[=+\-@\t]/.test(s) && !Number.isFinite(Number(s))) s = "'" + s;
     if (/["\r\n]/.test(s) || s.includes('"') || (sep === ',' && s.includes(',')) || (sep === '\t' && s.includes('\t')))
       return '"' + s.replace(/"/g, '""') + '"';
     return s;
@@ -2252,6 +2551,19 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
     var wb = new ExcelJS.Workbook();
     var ws = wb.addWorksheet('RRT Results');
     allRows.forEach(function (r) { ws.addRow(r); });
+
+    // The cells hold display text. Written like that, Excel cannot sum or sort
+    // them, so every data cell goes in as a number with the same decimals shown.
+    var places = function (dp) { return dp > 0 ? '0.' + '0'.repeat(dp) : '0'; };
+    var formats = { 'RRT Group': places(lastSettings.groupDp), 'RRT': places(lastSettings.rrtDp), 'RT': '0.000', 'Area': 'General' };
+    for (var dr = 4; dr <= allRows.length - 2; dr++) {
+      ws.getRow(dr).eachCell(function (cell, col) {
+        var text = String(cell.value), isRef = / \(Ref\)$/.test(text), num = Number(text.replace(/ \(Ref\)$/, ''));
+        if (text === '' || !Number.isFinite(num)) return;
+        cell.value = num;
+        cell.numFmt = (formats[allRows[2][col - 1]] || places(lastSettings.areaPctDp)) + (isRef ? '" (Ref)"' : '');
+      });
+    }
 
     for (var i = 1; i <= totalCols; i++) { ws.getColumn(i).width = (i === 1) ? 12 : 15; }
 
@@ -2316,6 +2628,9 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
   });
 
   document.getElementById('subMode').addEventListener('change', renderSubtractionUI);
+  // Reference peaks, spec limits, blanks and display settings all shape the
+  // table. Listening on the sections, not on each control, covers every one.
+  ['step2', 'step3', 'step4'].forEach(function (id) { document.getElementById(id).addEventListener('change', invalidateResults); });
   document.getElementById('runBtn').addEventListener('click', runCalculation);
   document.getElementById('exportCsv').addEventListener('click', function () { exportDelim(','); });
   document.getElementById('exportTsv').addEventListener('click', function () { exportDelim('\t'); });
@@ -2338,7 +2653,7 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
       'Steps to reproduce:',
       '',
       '',
-      'Reflux version: v1 (Impurity Profile)'
+      'Reflux version: ' + APP_VER + ' (Impurity Profile)'
     ].join('\n');
     var link = document.getElementById('bugReport');
     if (link) link.href = 'mailto:jeuron@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);

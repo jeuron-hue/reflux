@@ -4,19 +4,23 @@ const chk=(c,m)=>{console.log((c?'PASS  ':'FAIL  ')+m); if(!c)fails.push(m);};
 
 let html=fs.readFileSync(process.argv[2]||'reflux.html','utf8');
 // strip CDN tags; stub the three libs so the page can boot offline
-html=html.replace(/<script src="https:\/\/[^"]+"><\/script>/g,'');
+html=html.replace(/<script src="https:\/\/[^"]+"[^>]*><\/script>/g,'');
 // strip the vendored structure-editor engine for the same reason: it is 2.7MB
 // of third-party code this suite does not test, and its composer needs a real
 // canvas. Removing it also exercises the panel's engine-absent path.
 html=html.replace(/<script id="chem-lib-[a-z]+">[\s\S]*?<\/script>/g,'');
 html=html.replace(/<style id="chem-theme-css">[\s\S]*?<\/style>/g,'');
-const errs=[];
+const errs=[],alerts=[],books=[];
+const {bannedIn}=require('./reflux_words.cjs');
 const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://localhost/',
   beforeParse(w){
-    w.ExcelJS={}; w.XLSX={utils:{},writeFile(){}};
+    w.ExcelJS={}; w.alert=m=>alerts.push(String(m));
+    // Keeps the rows of every workbook, so what an export holds can be read back.
+    w.XLSX={utils:{book_new:()=>({}),aoa_to_sheet:rows=>rows,book_append_sheet:(wb,rows)=>{wb.rows=rows;}},writeFile:wb=>books.push(wb.rows)};
     // Math is layered under the scope so the stub answers to sqrt/min/abs/log
     // /exp. The substitution defect showed up only against real function names:
-    // a variable named q used to be rewritten inside sqrt.
+    // a variable named q used to be rewritten inside sqrt. As in math.js itself,
+    // log here is the natural log and ln does not exist.
     w.math={evaluate:(e,s)=>Function('s','with(Math){with(s){return '+e+'}}')(s||{})};
     w.onerror=(m)=>errs.push(String(m));
     w.addEventListener('error',e=>errs.push(String(e.message)));
@@ -38,10 +42,7 @@ chk(d.getElementById('app-title').textContent.includes('Reflux'),'title renders 
 chk(d.getElementById('app-sub').textContent.trim()==='\u00a9 Gary Chan','header sub is bare copyright');
 chk(d.getElementById('footer-bug').href.includes('jeuron@gmail.com'),'footer bug link retargeted');
 chk(d.getElementById('bugReport').href.includes('jeuron@gmail.com'),'profiler bug link retargeted');
-chk(!d.body.innerHTML.match(/kaneka/i),'no employer string in rendered body');
-chk(!d.body.innerHTML.match(/KSC/i),'no employer initials in rendered body');
-chk(!d.body.innerHTML.match(/ChemSketch/i),'no prior product name in rendered body');
-chk(!d.body.textContent.match(/kaneka|KSC|ChemSketch/i),'no employer or prior product string in rendered text');
+chk(bannedIn(d.body.innerHTML).length===0,'no former-employer or former-tool word in the rendered body');
 
 // tab switching, both directions
 window.switchTab('ipcal');
@@ -151,6 +152,160 @@ chk(conv('wt%','g/L',1,1.33)==='13.3 g/L','1 wt% in DCM at 1.33 g/mL is 13.3 g/L
 chk(conv('wt%','g/L',1,0.87)==='8.7 g/L','1 wt% in toluene at 0.87 g/mL is 8.7 g/L');
 chk(conv('g/L','wt%',13.3,1.33)==='1 wt%','g/L back to wt% divides by the density');
 chk(conv('g/L','mg/L',1,1.33)==='1000 mg/L','density does not touch the volume-basis units');
+
+// ---- numbers keep their figures -------------------------------------------
+const near=(a,b,rel)=>Math.abs(a-b)<=Math.abs(b)*(rel||1e-9);
+const val=(box,label)=>{const l=[...d.querySelectorAll(box+' .result-line')].find(x=>x.querySelector('.result-label').textContent===label);return l?l.querySelector('.result-value').textContent.trim():null;};
+const text=id=>d.getElementById(id).textContent;
+const lastBook=()=>books[books.length-1];
+const cellOf=(rows,label,col)=>{const r=rows.find(x=>x[0]===label);return r?r[col===undefined?1:col]:undefined;};
+chk(window.fmt(0.00125)==='0.00125','a small number keeps its figures (got '+window.fmt(0.00125)+')');
+chk(window.fmt(0.012345)==='0.01235'&&window.fmt(12.34567)==='12.3457'&&window.fmt(0.5,1)==='0.5','other sizes format as before');
+
+// ---- charge amount --------------------------------------------------------
+const charge=(basis,reagent)=>{
+  ev('chReagents.length=0;');window.addChReagent();
+  const id=ev('chReagents[0].id');
+  Object.entries({'ch-basis-wt':'','ch-basis-pur':'100','ch-basis-mw':'','ch-basis-dens':'',...basis}).forEach(([k,x])=>{d.getElementById(k).value=x;});
+  Object.entries(reagent).forEach(([k,x])=>window.updCR(id,k,x));
+  window.calcCharge();
+};
+charge({'ch-basis-wt':'100'},{ratioType:'vol/wt',ratio:'1',purity:'50',density:'1'});
+chk(val('#ch-results','Volume to charge (50% purity)')==='200 mL','volume to charge carries the purity (100 g x 1 mL/g / 50 % = 200 mL)');
+chk(val('#ch-results','Net target volume')==='100 mL','the net volume is still shown, under its own name');
+chk(val('#ch-results','Gross wt (50% purity)')==='200 g','weight and volume to charge agree at 1 g/mL');
+books.length=0;window.exportCharge();
+let chRow=lastBook().find(r=>r[1]==='vol/wt'),chHead=lastBook().find(r=>r[0]==='Reagent');
+chk(chRow[chHead.indexOf('Weight to charge (g)')]===200&&chRow[chHead.indexOf('Volume to charge (mL)')]===200,'charge export holds the answers, not only the inputs');
+charge({'ch-basis-wt':'100'},{ratioType:'wt/wt',ratio:'1',purity:'0'});
+chk(/Purity must be above 0/.test(text('ch-results'))&&!/Gross wt/.test(text('ch-results')),'0 % reagent purity is refused, not read as 100 %');
+charge({'ch-basis-wt':'100'},{ratioType:'wt/wt',ratio:'1',purity:'-50'});
+chk(/Purity must be above 0/.test(text('ch-results')),'negative reagent purity is refused');
+charge({'ch-basis-wt':'100','ch-basis-pur':'0'},{ratioType:'wt/wt',ratio:'1'});
+chk(/Basis: Purity must be above 0/.test(text('ch-results')),'0 % basis purity is refused');
+charge({'ch-basis-wt':'100'},{ratioType:'wt/wt',ratio:'-2'});
+chk(/Ratio must be above 0/.test(text('ch-results')),'a negative ratio is refused');
+
+// ---- solution prep --------------------------------------------------------
+const mode=(m,i)=>window.setSolMode(m,d.querySelectorAll('#panel-solution .mode-btn')[i]);
+mode('dilution',1);
+set('sol-stock-conc','50');set('sol-target-conc','10');set('sol-target-vol','1000');
+chk(val('#sol-results','Stock volume')==='200 mL','g/L dilution: 1000 x 10 / 50 = 200 mL');
+d.getElementById('sol-dil-unit').value='wt%';window.calcSolution();
+chk(/density/.test(text('sol-results'))&&d.getElementById('sol-dil-dens').style.display==='flex','wt% dilution asks for the densities');
+set('sol-stock-dens','1.525');set('sol-target-dens','1.109');
+// 1000 mL x 1.109 = 1109 g holding 110.9 g; that is 221.8 g of 50 % stock, 145.443 mL
+chk(val('#sol-results','Stock volume')==='145.4426 mL','wt% dilution carries both densities (got '+val('#sol-results','Stock volume')+')');
+chk(val('#sol-results','Stock mass')==='221.8 g'&&val('#sol-results','Diluent mass')==='887.2 g','wt% dilution gives both masses');
+books.length=0;window.exportSolution();
+chk(near(cellOf(lastBook(),'Stock Vol (mL)'),1109*10/50/1.525),'dilution export uses the same calculation as the screen');
+mode('solid',0);
+set('sol-conc','10');set('sol-vol','100');set('sol-purity','50');
+books.length=0;window.exportSolution();
+chk(cellOf(lastBook(),'Net mass (g)')===1&&cellOf(lastBook(),'Gross mass (g)')===2,'solid export holds the answers');
+set('sol-purity','0');
+chk(/Purity must be above 0/.test(text('sol-results')),'0 % solute purity is refused');
+mode('molarity',2);
+const mol=o=>['mc-mass','mc-conc','mc-vol','mc-mw'].forEach((k,i)=>{d.getElementById(k).value=o[i];});
+mol(['','0.0001','0.123','131.17']);window.molCalcSolve();window.molCalcSolve();
+chk(/consistent/.test(text('sol-results'))&&!/Inconsistent/.test(text('sol-results')),'pressing Calculate twice on a small mass stays consistent');
+chk(near(+d.getElementById('mc-mass').value,0.0001*0.123*131.17),'the solved field holds the full figure, not the rounded one shown');
+mol(['','5,5','1','100']);window.molCalcSolve();
+chk(/point for decimals/.test(text('sol-results'))&&d.getElementById('mc-mass').value==='','a decimal comma is refused, not read as 5');
+
+// ---- yield ----------------------------------------------------------------
+const yieldBlock=(o,outs)=>{
+  ev('ymbSteps.length=0;');window.addYmbStep();
+  const id=ev('ymbSteps[0].id');
+  window.setBlockMode(id,o.blockMode||'yield');
+  Object.entries({inMode:'net',...o}).forEach(([k,x])=>{if(k!=='blockMode')window.updYmb(id,k,x);});
+  outs.forEach((x,i)=>{if(i)window.addOutput(id);const oid=ev('ymbSteps[0].outputs['+i+'].id');window.updOutput(id,oid,'mode','net');Object.entries(x).forEach(([k,y])=>window.updOutput(id,oid,k,y));});
+  return id;
+};
+yieldBlock({blockMode:'mixed',inNet:'100',inMW:'100',outMW:'200'},[{name:'Product',net:''},{name:'Mother liquor',net:'97'}]);
+chk(/not counted: enter the product amount/.test(text('ymb-summary'))&&!/97/.test(text('ymb-summary')),'a blank product is not replaced by the mother liquor ("'+text('ymb-summary')+'")');
+yieldBlock({inNet:'100'},[{net:'90'}]);
+chk(/weight recovery/.test(text('ymb-summary'))&&/no MW was entered/.test(text('ymb-summary')),'without MW the figure is called a weight recovery and says why');
+yieldBlock({inNet:'100',inMW:'100'},[{net:'90'}]);
+chk(/molar yield needs both MWs/.test(text('ymb-summary'))&&!/Cumulative/.test(text('ymb-summary')),'one MW alone gives no yield');
+let yid=yieldBlock({inNet:'100',inMW:'100',outMW:'200',inName:inject},[{net:'150',name:inject}]);
+chk(val('#ymb-summary','Cumulative')==='75%','molar yield: (150/200)/(100/100) = 75 %');
+chk(d.querySelectorAll('#panel-ymb img').length===0&&text('ymb-summary').includes('<img'),'input and output names are escaped in the yield results');
+window.setBlockMode(yid,'mixed');
+chk(d.querySelectorAll('#panel-ymb img').length===0,'names are escaped in mixed mode too');
+window.addOutput(yid);window.updOutput(yid,ev('ymbSteps[0].outputs[1].id'),'name','Cake');
+window.setBlockMode(yid,'yield');
+chk(d.querySelectorAll('#ymb-steps .output-block').length===1,'yield mode shows the product alone');
+window.setBlockMode(yid,'mixed');
+chk(d.querySelectorAll('#ymb-steps .output-block').length===2&&ev('ymbSteps[0].outputs[1].name')==='Cake','switching to yield and back keeps the other outputs');
+books.length=0;window.exportYmb();
+chk(near(cellOf(lastBook(),'Molar yield (%)'),75)&&near(cellOf(lastBook(),'Cumulative (%)'),75),'yield export holds the yields');
+
+// ---- unit converter -------------------------------------------------------
+d.getElementById('unit-cat').value='temperature';window.updateUnitOptions();
+set('unit-value','-400');
+chk(/below absolute zero/.test(text('unit-results')),'-400 degrees C is refused');
+set('unit-value','-273.15');
+chk(!/below absolute zero/.test(text('unit-results')),'absolute zero itself is allowed');
+d.getElementById('unit-cat').value='mass';window.updateUnitOptions();
+d.getElementById('unit-from').value='kg';d.getElementById('unit-to').value='g';set('unit-value','2.5');
+books.length=0;window.exportUnits();
+chk(cellOf(lastBook(),'To')===2500&&cellOf(lastBook(),'To',2)==='g','unit export holds the answer');
+d.getElementById('unit-cat').value='pressure';window.updateUnitOptions();
+set('pres-kgf','1');
+chk(near(+d.getElementById('pres-hpa').value,1013.25+980.665,1e-5),'1 kgf/cm2 gauge is 1993.9 hPa absolute');
+set('pres-kgf','-5');
+chk(/below absolute vacuum/.test(text('unit-results'))&&d.getElementById('pres-hpa').value==='','a pressure below vacuum is refused and the other fields cleared');
+
+// ---- agitation ------------------------------------------------------------
+const agi=(visc,agiID,crit)=>window.calcAgiPure(300,300,300,agiID,2,crit===undefined?3:crit,1000,visc,1000,0.5,1.5);
+let ag=agi(500,2);
+chk(ag.small.Re<1000&&ag.small.Np!==ag.large.Np,'the viscous case really has a different Np at each scale');
+chk(near(ag.large.PV,ag.small.PV,1e-6),'equal power per volume gives equal power per volume at 500 cP ('+ag.small.PV.toFixed(3)+' and '+ag.large.PV.toFixed(3)+' kW/m3)');
+chk(near(agi(500,5).large.N,300*Math.pow(1/10,2/3)),'a user-defined Np keeps the plain 2/3 exponent');
+chk(near(agi(500,2,2).large.N,30),'the other criteria are untouched: equal tip speed at R = 10 is 300/10 rpm');
+chk(agi(2000,2).lowRe===true&&agi(1,2).lowRe===false,'Reynolds below the tables is flagged, and only then');
+set('agi-visc','2000');set('agi-N1','300');
+chk(/below 100/.test(text('agi-results')),'the low-Reynolds warning is shown');
+set('agi-visc','');books.length=0;alerts.length=0;window.exportAgi();
+chk(books.length===0&&alerts.length===1,'agitation export refuses when there is no result');
+set('agi-visc','1');
+
+// ---- equation builder: functions, capitals, staleness ---------------------
+chk(runEq([],'log(100)')==='2','log is base 10, as the panel says (got '+runEq([],'log(100)')+')');
+chk(runEq([],'ln(exp(1))')==='1','ln is the natural log');
+chk(runEq([],'log(8, 2)')==='3','log(x, base) still works');
+chk(runEq([['log',7]],'log + 1')==='8','a variable named log is still a variable');
+chk(runEq([['M',2],['m',50]],'M * 10')==='20'&&runEq([['M',2],['m',50]],'m * 10')==='500','M and m are two variables');
+chk(/could be/.test(runEq([['Mw',2],['mW',50]],'mw * 10')),'a name that fits two variables is an error, not a guess');
+chk(/Not a plain number/.test(runEq([],'1/0')),'division by zero is an error');
+runEq([['mass in',2]],'1 + 1');
+chk(/Not usable as a name/.test(text('eq-results')),'a variable name with a space is explained');
+runEq([['a',2]],'a * 3');
+window.updEqVar(1,'value','5');
+chk(/Click Evaluate/.test(text('eq-results')),'changing a variable clears the old result');
+const realMath=window.math;
+window.math={evaluate:()=>({mathjs:'Unit'})};
+chk(/Not a plain number/.test(runEq([],'m * 2')),'a unit is refused: an undefined m is a metre to math.js');
+window.math=undefined;
+chk(/did not load/.test(runEq([],'1 + 1')),'a missing math library is said in plain words');
+window.math=realMath;
+
+// ---- a library that did not load ------------------------------------------
+const realXlsx=window.XLSX;window.eval('delete window.XLSX');books.length=0;
+['exportCharge','exportSolution','exportYmb','exportUnits','exportAgi','exportEquation'].forEach(f=>{
+  alerts.length=0;let threw=false;try{window[f]();}catch(e){threw=true;}
+  chk(!threw&&alerts.length===1&&/did not load/.test(alerts[0]),f+' says so when the Excel library is missing');
+});
+window.XLSX=realXlsx;
+
+// ---- every field has a label tied to it -----------------------------------
+const unlabelled=()=>[...d.querySelectorAll('.field input, .field select')].filter(e=>!e.id||!d.querySelector('label[for="'+e.id+'"]'));
+charge({'ch-basis-wt':'100'},{ratioType:'mol/mol'});runEq([['a',1]],'a');window.renderEqVars();window.renderEqEqs();window.renderYmb();
+const fieldCount=d.querySelectorAll('.field input, .field select').length;
+chk(fieldCount>=46&&unlabelled().length===0,'every calculator field has a label tied to it ('+unlabelled().length+' of '+fieldCount+' without)');
+const allIds=[...d.querySelectorAll('[id]')].map(e=>e.id);
+chk(new Set(allIds).size===allIds.length,'no id is used twice once the rows are built');
 
 // ---- dynamic row ids survive same-tick creation --------------------------
 // Rows were keyed on Date.now(), which collides whenever two are created inside

@@ -34,9 +34,18 @@ const app=VEND.filter(Boolean).sort((a,b)=>b.open-a.open)
   .reduce((acc,r)=>acc.slice(0,r.start)+acc.slice(r.end),doc);   // markup minus vendored payloads
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 
-// 1. residue: no prior-employer or prior-tool strings anywhere, incl. header
-for(const t of ['kaneka','KSC','Technical Development','gary.chan@','TD Calc','tdcalc','ChemSketch'])
-  chk(!new RegExp(t,'i').test(s),'no residue: '+t);
+// 1. residue: no prior-employer or prior-tool strings, header included, in the
+// page or in any other file of the repository. The words are kept as fingerprints.
+const {bannedIn,count}=require('./reflux_words.cjs');
+const REPO=path.dirname(path.resolve(FILE));
+const textFiles=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{
+  const p=path.join(dir,e.name);
+  if(e.isDirectory())return ['node_modules','.git'].includes(e.name)?[]:textFiles(p);
+  return /\.(html|md|cjs|sh|yml|txt)$|^\.git(ignore|attributes)$/.test(e.name)?[p]:[];});
+const residue=[path.resolve(FILE),...textFiles(REPO).filter(p=>p!==path.resolve(FILE))]
+  .flatMap(p=>bannedIn(fs.readFileSync(p,'utf8')).map(h=>path.relative(REPO,p)+': '+h));
+chk(count===8,'word list complete (got '+count+')');
+chk(residue.length===0,'no former-employer or former-tool words in any file ('+residue.slice(0,3)+')');
 chk(!/IPCal/.test(s),'no residue: IPCal (lowercase tab key "ipcal" is an internal id and allowed)');
 chk(!/[\u200b-\u200f\u202a-\u202e\ufeff]/.test(s),'no invisible/bidi control characters');
 chk((app.match(/jeuron@gmail\.com/g)||[]).length===2,'contact address on both bug links');
@@ -57,7 +66,21 @@ chk(scripts.length===2,'two unnamed inline scripts (got '+scripts.length+')');
 const chemApp=(app.match(/<script id="chem-app">([\s\S]*?)<\/script>/)||[])[1];
 chk(!!chemApp,'structure-editor app script present');
 const tagCount=re=>(app.match(re)||[]).length;
-chk(tagCount(/<script src="https:\/\/[^"]+"><\/script>/g)===3,'three CDN script tags');
+chk(tagCount(/<script src="https:\/\/[^"]+"[^>]*><\/script>/g)===3,'three CDN script tags');
+// Each library is pinned to the exact file it was tested with, taken from the CDN
+// on 29/12/26. The browser refuses any other content, so moving to a new version
+// means a new address and a new fingerprint, here and in the page.
+const CDN={
+  'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js':
+    'sha512-AXreDm/maQt99+BKeuV5VUY8x0xBAZPX6OYenHRlRwG/C35PKcZ7GQXITTR8Zf3cLHeTfwVDLEMBBPf7laKtAA==',
+  'https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.1/math.min.js':
+    'sha512-W5AfHbUHszM62m+dBEoG7SkMXrOW++rJVHqPQlilh2BiXtxjsEB2taHXCV8qW7WnTnX9xBMuyfmFLYCWkOgi2A==',
+  'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js':
+    'sha512-dlPw+ytv/6JyepmelABrgeYgHI0O+frEwgfnPdXDTOIZz+eDgfW07QXG02/O8COfivBdGNINy+Vex+lYmJ5rxw==',
+};
+for(const [url,pin] of Object.entries(CDN))
+  chk(app.includes('<script src="'+url+'" integrity="'+pin+'" crossorigin="anonymous"></script>'),
+      'pinned to its fingerprint: '+url.split('/').pop());
 chk(tagCount(/<script id="chem-lib-[a-z]+">/g)===2,'two vendored engine script tags');
 chk(tagCount(/<script[ >]/g)===8,'script tag census: 3 CDN + 2 unnamed + 1 chem-app + 2 vendored (got '+tagCount(/<script[ >]/g)+')');
 
@@ -70,7 +93,7 @@ chk(tagCount(/<script[ >]/g)===8,'script tag census: 3 CDN + 2 unnamed + 1 chem-
 });
 chk(/^\s*\(function \(\)/.test(scripts[1])&&/\}\)\(\);\s*$/.test(scripts[1]),'profiler script isolated in an IIFE');
 chk(/^\s*\(function\(\)/.test(chemApp||'')&&/\}\)\(\);\s*$/.test(chemApp||''),'structure-editor script isolated in an IIFE');
-chk(!/window\.kscChemSketch/.test(s)&&/window\.refluxChem\s*=/.test(chemApp||''),'branded global replaced by window.refluxChem');
+chk(/window\.refluxChem\s*=/.test(chemApp||''),'structure editor exposes window.refluxChem');
 
 // 4. vendored engine integrity. The tool this came from had a build step that
 //    fetched and inlined these; the build is gone, so its guarantees live here.
@@ -158,7 +181,6 @@ const LOG=path.join(ROOT,'CHANGELOG.md');
 const log=fs.existsSync(LOG)?fs.readFileSync(LOG,'utf8'):'';
 const logBad=log?changelogProblems(log,(pv||'').slice(1)):['file missing'];
 chk(logBad.length===0,'CHANGELOG.md well formed and headed by the current version ('+(logBad.join('; ')||pv)+')');
-chk(!/kaneka|KSC|ChemSketch/i.test(log),'no employer or prior product string in CHANGELOG.md');
 
 // the workflow that tags releases may add tags and nothing else
 const WF=path.join(ROOT,'.github','workflows','tag-releases.yml');
@@ -193,7 +215,6 @@ if(fs.existsSync(SPLASH)){
   chk(bad.length===0,'every splash deep link targets a real tab (bad: '+bad+')');
   chk(JSON.stringify(links)===JSON.stringify(arr),'splash card order matches tab order');
   chk(!/Reflux v\d/.test(idxRaw),'splash page carries no version of its own');
-  chk(!/kaneka|KSC|ChemSketch/i.test(idxRaw),'no employer or prior product string on the splash page');
   chk(!/[\u200b-\u200f\u202a-\u202e\ufeff]/.test(idxRaw),'no invisible/bidi characters on the splash page');
   chk((idx.match(/reflux-theme/g)||[]).length===2,'splash shares the single theme key, read and write');
   // Both pages declare the same two theme blocks, so a palette edit in one and
@@ -303,7 +324,7 @@ const missing=[...new Set(looked)].filter(x=>!ids.includes(x)&&!dyn.includes(x))
 chk(missing.length===0,'all getElementById targets are declared or built at runtime (missing: '+missing+')');
 
 // 10. one theme engine, one key
-chk(!/applyTheme|ipcal-theme|tdcalc-theme|chem-theme"/.test(app),'no second theme engine or storage key');
+chk(!/applyTheme|ipcal-theme|chem-theme"/.test(app),'no second theme engine or storage key');
 chk((app.match(/reflux-theme/g)||[]).length===2,'single theme key, read and write');
 chk((app.match(/class="theme-toggle"/g)||[]).length===1,'one theme toggle control');
 
@@ -313,6 +334,11 @@ const def=new Set([...app.matchAll(/function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(m
 chk([...h].every(x=>def.has(x)),'inline handlers all defined');
 chk(!/on(?:click|change|input|keyup|blur)="/.test(app.match(/id="panel-chem"[\s\S]*?\n  <\/div>/)?.[0]||''),
     'structure-editor panel binds no inline handlers');
+
+// 12. what a screen reader gets. The label-to-field links are made at run time and
+// checked in reflux_behave.cjs; the announced result boxes are plain markup.
+for(const id of ['ch-results','sol-results','ymb-summary','unit-results','eq-results'])
+  chk(new RegExp('id="'+id+'" class="result-box" aria-live="polite"').test(app),id+' announces its result');
 
 console.log('\n'+(fails.length?fails.length+' FAILURES':'ALL GREEN'));
 process.exit(fails.length?1:0);
