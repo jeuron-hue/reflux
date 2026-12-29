@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!--
-  Reflux v3.1.0 - Process Chemistry Toolbox
+  Reflux v3.1.1 - Process Chemistry Toolbox
   (c) Gary Chan
 
   VENDORED ENGINE (Structure Editor tab)
@@ -730,7 +730,7 @@
 
   <div class="step" id="step2">
     <h2>Step 2: Reference peak per sample</h2>
-    <p class="muted">Enter the exact RT value from the peak table. Default is the peak with the largest area.</p>
+    <p class="muted">Enter the exact RT value from the peak table. Default is the peak with the largest area. Area% is rounded to the decimals of the spec limit before the two are compared: with 0.10, a result of 0.104 passes and 0.105 is flagged. Typed as 0.1, 0.149 passes.</p>
     <div id="refContainer"></div>
   </div>
 
@@ -753,11 +753,11 @@
     <h2>Step 4: Display settings</h2>
     <div class="control-row">
       <div class="control-group">
-        <label for="groupDp">RRT Group rounding:</label>
+        <label for="groupDp">RRT group width:</label>
         <select id="groupDp">
-          <option value="1">1 dp</option>
-          <option value="2" selected>2 dp</option>
-          <option value="3">3 dp</option>
+          <option value="1">0.1</option>
+          <option value="2" selected>0.01</option>
+          <option value="3">0.001</option>
         </select>
       </div>
       <div class="control-group">
@@ -787,7 +787,7 @@
 
   <div class="step" id="resultsSection" hidden>
     <h2>Results</h2>
-    <p class="muted">Grouped by rounded RRT. Blue = blank-adjusted. Red = blank-adjusted, negative/zero area.</p>
+    <p class="muted">One row per impurity: peaks within the RRT group width of each other. Yellow = over the limit, after rounding to the decimals of the limit. Blue = blank-adjusted. Red = blank-adjusted, negative/zero area.</p>
     <p id="refWarn" class="warn" hidden></p>
     <div class="scroll-x">
       <table class="data" id="resultTable"></table>
@@ -858,7 +858,7 @@
 </div><!-- end .chest -->
 
 <script>
-const APP_NAME="Reflux", APP_SUB="Process Chemistry Toolbox", APP_VER="v3.1.0";
+const APP_NAME="Reflux", APP_SUB="Process Chemistry Toolbox", APP_VER="v3.1.1";
 const CONTACT="jeuron@gmail.com";
 document.getElementById("app-title").innerHTML=APP_NAME+' <small>'+APP_SUB+' '+APP_VER+'</small>';
 document.getElementById("footer-copy").textContent="\u00a9 Gary Chan";
@@ -1777,9 +1777,45 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
   // UTILITIES
   // ============================================================
 
-  function roundRRT(rrt, places) { var f = Math.pow(10, places); return Math.round(rrt * f) / f; }
-  function formatGroupLabel(g, places) { return Number(g.toFixed(places)).toFixed(places); }
-  function fmtFixed(v, dp) { if (v == null || !Number.isFinite(Number(v))) return ''; return Number(v).toFixed(dp); }
+  // Half rounds up, as on paper. A result such as 1.005 is held as 1.00499999...,
+  // so cutting to 14 figures first puts it back before the rounding.
+  function roundTo(v, places) {
+    var f = Math.pow(10, places), n = Math.round(Number((Math.abs(v) * f).toPrecision(14))) / f;
+    return v < 0 ? -n : n;
+  }
+  function fmtFixed(v, dp) { if (v == null || !Number.isFinite(Number(v))) return ''; return roundTo(Number(v), dp).toFixed(dp); }
+  // A result is rounded to the decimals its limit was typed with, then compared:
+  // 0.1004 meets 0.10 and 0.105 does not. A limit of 0 flags anything above it.
+  function overLimit(pct, smp) {
+    if (smp.specLimit == null || !Number.isFinite(smp.specLimit) || !Number.isFinite(pct)) return false;
+    return (smp.specLimit === 0 ? pct : roundTo(pct, smp.specDp)) > smp.specLimit;
+  }
+  // How far apart two RRTs may be and still count as one peak: 0.01 at 2 dp. The
+  // small allowance keeps an exact 0.01 inside when the subtraction leaves a tail.
+  function groupWidth(places) { return Math.pow(10, -places) + 1e-9; }
+
+  // Sorts the peaks of all samples into rows, one row per impurity. The closest
+  // neighbours join first, a row never spans more than the width, and it never takes
+  // two peaks from one sample: peaks the column separated are different impurities.
+  // Rounding each RRT instead put 0.954 and 0.956 in different rows.
+  function clusterByRrt(items, width) {
+    var rows = items.slice().sort(function (a, b) { return a.rrt - b.rrt; })
+      .map(function (it) { return { lo: it.rrt, hi: it.rrt, bySample: new Map([[it.sampleId, it]]) }; });
+    for (;;) {
+      var best = -1, bestSpan = Infinity;
+      for (var i = 0; i + 1 < rows.length; i++) {
+        var span = rows[i + 1].hi - rows[i].lo;
+        if (span > width || span >= bestSpan - 1e-12) continue;
+        var clash = false;
+        rows[i + 1].bySample.forEach(function (_, id) { if (rows[i].bySample.has(id)) clash = true; });
+        if (!clash) { best = i; bestSpan = span; }
+      }
+      if (best < 0) return rows;
+      rows[best + 1].bySample.forEach(function (it, id) { rows[best].bySample.set(id, it); });
+      rows[best].hi = rows[best + 1].hi;
+      rows.splice(best + 1, 1);
+    }
+  }
   function fmtRaw(v) { if (v == null || !Number.isFinite(Number(v))) return ''; return String(Number(v)); }
   function formatAreaLocale(a) { if (a == null || !Number.isFinite(Number(a))) return ''; return Math.round(Number(a)).toLocaleString(); }
 
@@ -1831,6 +1867,17 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
       if (!blank || !blank.peaks.length) return;
 
       var sAdj = new Map();
+      // Nearest pair first, and each peak is used once.
+      var takeNearest = function (pairs) {
+        pairs.sort(function (a, b) { return a.dist - b.dist; });
+        var usedS = new Set(), usedB = new Set();
+        for (var k = 0; k < pairs.length; k++) {
+          if (usedS.has(pairs[k].si) || usedB.has(pairs[k].bi)) continue;
+          usedS.add(pairs[k].si);
+          usedB.add(pairs[k].bi);
+          sAdj.set(pairs[k].si, { blankArea: blank.peaks[pairs[k].bi].area });
+        }
+      };
 
       if (settings.subMode === 'mode1') {
         var pairs = [];
@@ -1840,52 +1887,19 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
             if (dist <= settings.rtTolerance) pairs.push({ si: si, bi: bi, dist: dist });
           }
         }
-        pairs.sort(function (a, b) { return a.dist - b.dist; });
-        var usedS = new Set(), usedB = new Set();
-        for (var k = 0; k < pairs.length; k++) {
-          if (usedS.has(pairs[k].si) || usedB.has(pairs[k].bi)) continue;
-          usedS.add(pairs[k].si);
-          usedB.add(pairs[k].bi);
-          sAdj.set(pairs[k].si, { blankArea: blank.peaks[pairs[k].bi].area });
-        }
+        takeNearest(pairs);
       } else if (settings.subMode === 'mode2') {
         var sRef = sample.peaks.find(function (p) { return p.rt === sample.refRt; });
         if (!sRef || sRef.rt === 0 || !blank.blankRefRt || blank.blankRefRt === 0) return;
 
-        var blankByGrp = new Map();
-        for (var bi = 0; bi < blank.peaks.length; bi++) {
-          var bRrt = blank.peaks[bi].rt / blank.blankRefRt;
-          var bKey = roundRRT(bRrt, settings.groupDp);
-          if (!blankByGrp.has(bKey)) blankByGrp.set(bKey, []);
-          blankByGrp.get(bKey).push({ idx: bi, rrt: bRrt });
-        }
-
-        var sampleByGrp = new Map();
+        var width = groupWidth(settings.groupDp), pairs = [];
         for (var si = 0; si < sample.peaks.length; si++) {
-          var sRrt = sample.peaks[si].rt / sRef.rt;
-          var sKey = roundRRT(sRrt, settings.groupDp);
-          if (!sampleByGrp.has(sKey)) sampleByGrp.set(sKey, []);
-          sampleByGrp.get(sKey).push({ idx: si, rrt: sRrt });
+          for (var bi = 0; bi < blank.peaks.length; bi++) {
+            var dist = Math.abs(sample.peaks[si].rt / sRef.rt - blank.peaks[bi].rt / blank.blankRefRt);
+            if (dist <= width) pairs.push({ si: si, bi: bi, dist: dist });
+          }
         }
-
-        sampleByGrp.forEach(function (sEntries, grp) {
-          var bEntries = blankByGrp.get(grp);
-          if (!bEntries || !bEntries.length) return;
-          var pairs = [];
-          for (var a = 0; a < sEntries.length; a++) {
-            for (var b = 0; b < bEntries.length; b++) {
-              pairs.push({ si: sEntries[a].idx, bi: bEntries[b].idx, dist: Math.abs(sEntries[a].rrt - bEntries[b].rrt) });
-            }
-          }
-          pairs.sort(function (a, b) { return a.dist - b.dist; });
-          var usedS = new Set(), usedB = new Set();
-          for (var k = 0; k < pairs.length; k++) {
-            if (usedS.has(pairs[k].si) || usedB.has(pairs[k].bi)) continue;
-            usedS.add(pairs[k].si);
-            usedB.add(pairs[k].bi);
-            sAdj.set(pairs[k].si, { blankArea: blank.peaks[pairs[k].bi].area });
-          }
-        });
+        takeNearest(pairs);
       }
 
       if (sAdj.size > 0) adjustments.set(sample.id, sAdj);
@@ -1900,7 +1914,7 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
 
   function computeGroupedRows(sampleList, settings, adjustments) {
     lastRefWarnings = [];
-    var byRounded = new Map();
+    var items = [];
 
     for (var fi = 0; fi < sampleList.length; fi++) {
       var s = sampleList[fi];
@@ -1931,93 +1945,69 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
       for (var ci = 0; ci < corrPeaks.length; ci++) {
         var cp = corrPeaks[ci];
         var rrt = cp.rt / refPeak.rt;
-        var rounded = roundRRT(rrt, settings.groupDp);
         var pctTotal = sumCorr > 0 ? (cp.corrected / sumCorr) * 100 : NaN;
         var pctRef = refCorr > 0 ? (cp.corrected / refCorr) * 100 : NaN;
 
-        if (!byRounded.has(rounded)) byRounded.set(rounded, []);
-        byRounded.get(rounded).push({
-          sampleId: s.id, rt: cp.rt, rrt: rrt, rounded: rounded,
+        var isNeg = cp.corrected <= 0 && cp.wasAdj;
+        if (isNeg && settings.negHandling === 'eliminate') continue;
+        items.push({
+          sampleId: s.id, rt: cp.rt, rrt: rrt,
           correctedArea: cp.corrected, pctTotal: pctTotal, pctRef: pctRef,
-          isRef: cp.isRef, wasAdj: cp.wasAdj, isNeg: cp.corrected <= 0 && cp.wasAdj
+          isRef: cp.isRef, wasAdj: cp.wasAdj, isNeg: isNeg
         });
       }
     }
 
-    var sortedKeys = Array.from(byRounded.keys()).sort(function (a, b) { return a - b; });
+    // Each row is named by the mean RRT of its peaks. Neighbours that come out with
+    // the same name stand under one label, as separate rows.
     var groups = [];
+    clusterByRrt(items, groupWidth(settings.groupDp)).forEach(function (row) {
+      var sum = 0;
+      row.bySample.forEach(function (it) { sum += it.rrt; });
+      var groupLabel = fmtFixed(sum / row.bySample.size, settings.groupDp);
+      var grp = groups[groups.length - 1];
+      if (!grp || grp.group !== groupLabel) groups.push(grp = { group: groupLabel, cells: [], rowColors: [], rowHighlights: [] });
 
-    for (var gi = 0; gi < sortedKeys.length; gi++) {
-      var g = sortedKeys[gi];
-      var list = byRounded.get(g) || [];
+      var rowCells = [grp.cells.length === 0 ? groupLabel : ''];
+      var rowClr = ['black'];
+      var rowHl = [false];
 
-      var perSample = new Map();
-      sampleList.forEach(function (s) { perSample.set(s.id, []); });
-      list.forEach(function (item) { var arr = perSample.get(item.sampleId); if (arr) arr.push(item); });
+      for (var si = 0; si < sampleList.length; si++) {
+        var smp = sampleList[si];
+        var item = row.bySample.get(smp.id);
+        if (item) {
+          var clr = item.isNeg ? 'red' : (item.wasAdj ? 'blue' : 'black');
+          var rtDisp = fmtRaw(item.rt);
+          if (item.isRef) rtDisp += ' (Ref)';
 
-      // Apply negative handling per sample
-      perSample.forEach(function (arr, sid) {
-        if (settings.negHandling === 'eliminate') {
-          perSample.set(sid, arr.filter(function (x) { return !x.isNeg; }));
-        } else {
-          var pos = arr.filter(function (x) { return !x.isNeg; }).sort(function (a, b) { return a.rrt - b.rrt; });
-          var neg = arr.filter(function (x) { return x.isNeg; }).sort(function (a, b) { return a.rrt - b.rrt; });
-          perSample.set(sid, pos.concat(neg));
-        }
-      });
-
-      var maxRows = 0;
-      sampleList.forEach(function (s) { var n = (perSample.get(s.id) || []).length; if (n > maxRows) maxRows = n; });
-      if (maxRows === 0) continue;
-
-      var cells = [], rowColors = [], rowHls = [];
-      var groupLabel = formatGroupLabel(g, settings.groupDp);
-
-      for (var r = 0; r < maxRows; r++) {
-        var rowCells = [r === 0 ? groupLabel : ''];
-        var rowClr = ['black'];
-        var rowHl = [false];
-
-        for (var si = 0; si < sampleList.length; si++) {
-          var smp = sampleList[si];
-          var arr = perSample.get(smp.id) || [];
-          var item = arr[r];
-          if (item) {
-            var clr = item.isNeg ? 'red' : (item.wasAdj ? 'blue' : 'black');
-            var rtDisp = fmtRaw(item.rt);
-            if (item.isRef) rtDisp += ' (Ref)';
-
-            // v4 column order: RRT, RT, Area, Area%...
-            var pc = [fmtFixed(item.rrt, settings.rrtDp), rtDisp, fmtRaw(item.correctedArea)];
-            var hl = [false, false, false];
-            var spec = (smp.specLimit != null && Number.isFinite(smp.specLimit)) ? smp.specLimit : null;
-            if (item.isNeg) {
-              if (settings.areaPctMode === 'both' || settings.areaPctMode === 'total') { pc.push(''); hl.push(false); }
-              if (settings.areaPctMode === 'both' || settings.areaPctMode === 'ref') { pc.push(''); hl.push(false); }
-            } else {
-              if (settings.areaPctMode === 'both' || settings.areaPctMode === 'total') {
-                pc.push(fmtFixed(item.pctTotal, settings.areaPctDp));
-                hl.push(spec != null && !item.isRef && Number.isFinite(item.pctTotal) && item.pctTotal > spec);
-              }
-              if (settings.areaPctMode === 'both' || settings.areaPctMode === 'ref') {
-                pc.push(fmtFixed(item.pctRef, settings.areaPctDp));
-                // Spec flag rides the vs-Ref column only when Total is not shown.
-                hl.push(settings.areaPctMode === 'ref' && spec != null && !item.isRef && Number.isFinite(item.pctRef) && item.pctRef > spec);
-              }
-            }
-            rowCells.push.apply(rowCells, pc);
-            for (var c = 0; c < pc.length; c++) { rowClr.push(clr); rowHl.push(hl[c]); }
+          // v4 column order: RRT, RT, Area, Area%...
+          var pc = [fmtFixed(item.rrt, settings.rrtDp), rtDisp, fmtRaw(item.correctedArea)];
+          var hl = [false, false, false];
+          if (item.isNeg) {
+            if (settings.areaPctMode === 'both' || settings.areaPctMode === 'total') { pc.push(''); hl.push(false); }
+            if (settings.areaPctMode === 'both' || settings.areaPctMode === 'ref') { pc.push(''); hl.push(false); }
           } else {
-            var nC = getColLabels(settings.areaPctMode).length;
-            for (var c = 0; c < nC; c++) { rowCells.push(''); rowClr.push('black'); rowHl.push(false); }
+            if (settings.areaPctMode === 'both' || settings.areaPctMode === 'total') {
+              pc.push(fmtFixed(item.pctTotal, settings.areaPctDp));
+              hl.push(!item.isRef && overLimit(item.pctTotal, smp));
+            }
+            if (settings.areaPctMode === 'both' || settings.areaPctMode === 'ref') {
+              pc.push(fmtFixed(item.pctRef, settings.areaPctDp));
+              // Spec flag rides the vs-Ref column only when Total is not shown.
+              hl.push(settings.areaPctMode === 'ref' && !item.isRef && overLimit(item.pctRef, smp));
+            }
           }
+          rowCells.push.apply(rowCells, pc);
+          for (var c = 0; c < pc.length; c++) { rowClr.push(clr); rowHl.push(hl[c]); }
+        } else {
+          var nC = getColLabels(settings.areaPctMode).length;
+          for (var c = 0; c < nC; c++) { rowCells.push(''); rowClr.push('black'); rowHl.push(false); }
         }
-        cells.push(rowCells);
-        rowColors.push(rowClr);
-        rowHls.push(rowHl);
       }
-      if (cells.length > 0) groups.push({ group: g, cells: cells, rowColors: rowColors, rowHighlights: rowHls });
-    }
+      grp.cells.push(rowCells);
+      grp.rowColors.push(rowClr);
+      grp.rowHighlights.push(rowHl);
+    });
     return groups;
   }
 
@@ -2188,12 +2178,14 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
         specInp.id = 'spec-' + s.id; specLab.htmlFor = specInp.id;
         specInp.type = 'number'; specInp.min = '0'; specInp.step = '0.01';
         specInp.style.width = '5rem'; specInp.placeholder = 'none';
-        specInp.value = (s.specLimit != null && Number.isFinite(s.specLimit)) ? String(s.specLimit) : '';
-        specInp.title = 'Peaks whose Area% exceeds this value are flagged in yellow. Leave blank for no limit.';
+        specInp.value = s.specLimit != null ? s.specText : '';// as typed: 0.10 and 0.1 round differently
+        specInp.title = 'Area% is rounded to the decimals of this limit, then flagged in yellow if it is higher. Leave blank for no limit.';
         specInp.addEventListener('change', function () {
           var v = parseFloat(specInp.value);
           s.specLimit = (Number.isFinite(v) && v >= 0) ? v : null;
-          if (specInp.value.trim() === '') s.specLimit = null;
+          s.specText = specInp.value.trim();
+          s.specDp = (s.specText.match(/\.(\d+)$/) || ['', ''])[1].length;
+          if (s.specText === '') s.specLimit = null;
         });
 
         row.appendChild(lab); row.appendChild(sel);
@@ -2260,7 +2252,7 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
     var negLab = document.createElement('label'); negLab.textContent = 'Negative/zero corrected area:'; negLab.htmlFor = 'negHandling';
     var negSel = document.createElement('select'); negSel.id = 'negHandling';
     var oElim = document.createElement('option'); oElim.value = 'eliminate'; oElim.textContent = 'Eliminate from results';
-    var oShow = document.createElement('option'); oShow.value = 'show'; oShow.textContent = 'Show after positives (red)';
+    var oShow = document.createElement('option'); oShow.value = 'show'; oShow.textContent = 'Show in red';
     negSel.appendChild(oElim); negSel.appendChild(oShow);
     negSel.value = subPrefs.negHandling;
     negSel.addEventListener('change', function () { subPrefs.negHandling = negSel.value; });

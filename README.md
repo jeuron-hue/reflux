@@ -45,15 +45,21 @@ Reads exported peak tables and produces a grouped, cross-sample impurity table.
   is left out, and the page says how many.
 - **Reference peak:** chosen per sample from a dropdown listing every peak by
   number, retention time and area. Defaults to the largest-area peak.
-- **RRT grouping:** peaks are grouped by RRT rounded to a selectable number of
-  decimal places, so the same impurity lines up across samples.
+- **RRT grouping:** one row per impurity. The closest peaks of different samples
+  join first, and a row never spans more than the chosen width (0.1, 0.01 or
+  0.001). Two peaks of one sample never share a row, since the column separated
+  them. A row is named by the mean RRT of its peaks. A peak that drifts by more
+  than the width between samples still gets a second row; choose a wider width.
 - **Blank subtraction:** off, Mode 1 (RT matching, with a tolerance), or Mode 2
   (RRT matching, which needs the blank's own reference RT). Negative or zero
-  corrected areas are either eliminated or shown in red beneath the positives.
+  corrected areas are either eliminated or shown in red. Mode 2 matches within the
+  same RRT group width.
   A blank that is loaded but not used, or a sample with no blank assigned, gives
   a warning above the table.
 - **Spec flagging:** an optional Area% limit per sample highlights peaks that
-  exceed it, on screen and in the XLSX export.
+  exceed it, on screen and in the XLSX export. The result is first rounded, half
+  up, to the decimals the limit was typed with: 0.104 meets 0.10 and 0.105 does
+  not, while 0.149 meets 0.1. A limit of 0 flags every impurity.
 - **Output:** CSV, TSV, XLSX, or the whole table to clipboard as TSV for direct
   paste into a sheet.
 - **Results are tied to their files and settings:** adding, removing, reordering
@@ -334,7 +340,7 @@ results and every export path go quiet until Calculate is pressed again. It
 asserts the invariant the old defect broke, that every exported row is the
 width of its header row, and that a rename still leaves the results standing.
 
-`reflux_mutate.sh` injects a hundred and seventy-six deliberate defects and
+`reflux_mutate.sh` injects a hundred and eighty-eight deliberate defects and
 confirms each one turns a suite red. Some of them mutate the files around
 `reflux.html` instead (`index.html`, `.gitattributes`, `licences/`,
 `CHANGELOG.md` and the tag workflow), so the cross-file assertions are proven
