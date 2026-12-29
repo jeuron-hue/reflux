@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!--
-  Reflux v3.1.1 - Process Chemistry Toolbox
+  Reflux v3.2.0 - Process Chemistry Toolbox
   (c) Gary Chan
 
   VENDORED ENGINE (Structure Editor tab)
@@ -149,11 +149,12 @@
   .footer{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:40px 20px 14px;border-radius:0 0 12px 12px;background:linear-gradient(var(--red-hi),var(--red) 8px);color:#fff;box-shadow:0 8px 0 var(--red-lo),0 22px 24px rgba(0,0,0,0.35);}
   .footer::before{content:"";position:absolute;left:20px;right:20px;top:14px;height:14px;border-radius:7px;background:linear-gradient(var(--steel-hi),var(--steel-lo));box-shadow:0 4px 4px rgba(0,0,0,0.45);}
   .footer a{color:#fff;}
+  #footer-keep{flex:1;text-align:center;}
   .mc-solved{background-color:var(--accent-dim)!important;border-width:2px!important;}
   /* Below 900px the drawers go to one scrolling row and the trays tighten.
      Declared before the 600px block so the narrower one still wins. */
   @media(max-width:900px){.content{padding:22px 14px 20px;}.tab-bar{display:flex;overflow-x:auto;scrollbar-width:none;padding:14px 8px 12px;-webkit-overflow-scrolling:touch;}.tab-btn{flex:0 0 max(176px,22%);}}
-  @media(max-width:600px){body{padding:12px 8px 32px;}.header{padding:14px 12px 18px;gap:12px;}.header h1 small{font-size:14px;}.tab-btn{flex-basis:158px;}.tab-btn .tape{font-size:12.5px;padding:3px 6px;}.content{padding:22px 8px 18px;border-width:0 5px;}.card{padding:16px 14px;}.result-box{padding:8px 12px;}
+  @media(max-width:600px){.footer{flex-wrap:wrap;}#footer-keep{flex:1 0 100%;order:-1;text-align:left;}body{padding:12px 8px 32px;}.header{padding:14px 12px 18px;gap:12px;}.header h1 small{font-size:14px;}.tab-btn{flex-basis:158px;}.tab-btn .tape{font-size:12.5px;padding:3px 6px;}.content{padding:22px 8px 18px;border-width:0 5px;}.card{padding:16px 14px;}.result-box{padding:8px 12px;}
     .field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}.field{min-width:0;max-width:none!important;}.field:only-child,.field:has(.eq-input),.field:has(.title-input),.field:has(#agi-type),.field:has(#agi-crit){grid-column:1/-1;}.mode-btn,.block-mode-btn{flex:1 1 auto;padding:6px 10px;}.pres-sync-row{flex-direction:column;align-items:stretch;}.agi-table th,.agi-table td{padding:6px 5px;font-size:14px;}}
   /* Touch input, keyed off the pointer rather than the width so a large tablet
      gets it too. 44px is the smallest reliably hittable target. */
@@ -550,7 +551,7 @@
     </div>
     <div class="card"><div class="card-label">Reagents</div><div id="ch-reagents"></div><div class="btn-row"><button class="btn" onclick="addChReagent()">+ Add Reagent</button></div></div>
     <div class="card"><div class="card-label">Results</div><div id="ch-results" class="result-box" aria-live="polite"><div class="soft">Enter basis material and at least one reagent.</div></div></div>
-    <div class="btn-row"><button class="btn btn-accent" onclick="exportCharge()">Export to Excel</button></div>
+    <div class="btn-row"><button class="btn btn-accent" onclick="exportCharge()">Export to Excel</button><button class="btn" onclick="clearInputs('charge')">Clear inputs</button></div>
   </div>
 
   <!-- SOLUTION PREP -->
@@ -604,7 +605,7 @@
       <div class="btn-row"><button class="btn" onclick="molCalcSolve()">Calculate</button><button class="btn" onclick="molCalcReset()">Clear</button></div>
     </div>
     <div class="card"><div class="card-label">Result</div><div id="sol-results" class="result-box" aria-live="polite"><div class="soft">Enter values above.</div></div></div>
-    <div class="btn-row"><button class="btn btn-accent" onclick="exportSolution()">Export to Excel</button></div>
+    <div class="btn-row"><button class="btn btn-accent" onclick="exportSolution()">Export to Excel</button><button class="btn" onclick="clearInputs('solution')">Clear inputs</button></div>
   </div>
 
   <!-- YIELD & MASS BALANCE -->
@@ -619,6 +620,7 @@
     <div class="btn-row">
       <button class="btn" onclick="addYmbStep()">+ Add Block</button>
       <button class="btn btn-accent" onclick="exportYmb()">Export to Excel</button>
+      <button class="btn" onclick="clearInputs('ymb')">Clear inputs</button>
     </div>
     <div class="card" style="margin-top:16px;"><div class="card-label">Summary</div><div id="ymb-summary" class="result-box" aria-live="polite"><div class="soft">Add at least one block.</div></div></div>
   </div>
@@ -647,7 +649,7 @@
       </div>
     </div>
     <div class="card"><div class="card-label">Result</div><div id="unit-results" class="result-box" aria-live="polite"><div class="soft">Select units and enter a value.</div></div></div>
-    <div class="btn-row"><button class="btn btn-accent" onclick="exportUnits()">Export to Excel</button></div>
+    <div class="btn-row"><button class="btn btn-accent" onclick="exportUnits()">Export to Excel</button><button class="btn" onclick="clearInputs('units')">Clear inputs</button></div>
   </div>
 
   <!-- AGITATION SCALE-UP -->
@@ -695,7 +697,7 @@
       </div>
     </div>
     <div class="card"><div class="card-label">Results</div><div id="agi-results"><div class="soft">Enter values above.</div></div></div>
-    <div class="btn-row"><button class="btn btn-accent" onclick="exportAgi()">Export to Excel</button></div>
+    <div class="btn-row"><button class="btn btn-accent" onclick="exportAgi()">Export to Excel</button><button class="btn" onclick="clearInputs('agiscale')">Clear inputs</button></div>
     <div id="agi-source"></div>
   </div>
 
@@ -707,7 +709,7 @@
     <div class="card"><div class="card-label">Equations</div><div id="eq-equations"></div><div class="btn-row"><button class="btn" onclick="addEqEquation()">+ Add Equation</button><button class="btn" onclick="evalEquations()">Evaluate</button></div></div>
     <div class="card"><div class="card-label">Results</div><div id="eq-results" class="result-box" aria-live="polite"><div class="soft">Define variables and equations, then click Evaluate.</div></div></div>
     <div class="card" style="margin-top:0;"><div class="card-label">Available Functions</div><div class="fn-ref">sqrt(x) &nbsp; abs(x) &nbsp; log(x) <small>[base 10]</small> &nbsp; ln(x) <small>[natural]</small> &nbsp; exp(x) &nbsp; round(x, n) &nbsp; min(a,b) &nbsp; max(a,b) &nbsp; pow(x,n) &nbsp; pi &nbsp; e</div></div>
-    <div class="btn-row"><button class="btn btn-accent" onclick="exportEquation()">Export to Excel</button></div>
+    <div class="btn-row"><button class="btn btn-accent" onclick="exportEquation()">Export to Excel</button><button class="btn" onclick="clearInputs('equation')">Clear inputs</button></div>
   </div>
 
   <!-- IMPURITY PROFILE -->
@@ -853,12 +855,13 @@
 
 <div class="footer">
   <span id="footer-copy"></span>
+  <span id="footer-keep"></span>
   <a id="footer-bug" href="#">Report Bug</a>
 </div>
 </div><!-- end .chest -->
 
 <script>
-const APP_NAME="Reflux", APP_SUB="Process Chemistry Toolbox", APP_VER="v3.1.1";
+const APP_NAME="Reflux", APP_SUB="Process Chemistry Toolbox", APP_VER="v3.2.0";
 const CONTACT="jeuron@gmail.com";
 document.getElementById("app-title").innerHTML=APP_NAME+' <small>'+APP_SUB+' '+APP_VER+'</small>';
 document.getElementById("footer-copy").textContent="\u00a9 Gary Chan";
@@ -1059,7 +1062,8 @@ function calcAgiPure(T1,Z1,N1,imp,dt,critID,den,visc,sUp,nq,userNp){
 
 // ========== CHARGE AMOUNT (UI) ==========
 let chReagents=[];
-function addChReagent(){chReagents.push({id:nextId(),name:'',ratioType:'wt/wt',ratio:'',purity:100,mw:'',density:''});renderChReagents();}
+function newReagent(){return{id:nextId(),name:'',ratioType:'wt/wt',ratio:'',purity:100,mw:'',density:''};}
+function addChReagent(){chReagents.push(newReagent());renderChReagents();}
 function removeChReagent(id){chReagents=chReagents.filter(r=>r.id!==id);renderChReagents();calcCharge();}
 function updCR(id,key,val){const r=chReagents.find(x=>x.id===id);if(r)r[key]=val;if(key==='ratioType')renderChReagents();calcCharge();}
 function renderChReagents(){
@@ -1188,7 +1192,7 @@ function molCalcSolve(){
 }
 function molCalcReset(){['mc-mass','mc-conc','mc-vol','mc-mw'].forEach(id=>{const el=document.getElementById(id);el.value='';el.classList.remove('mc-solved');});document.getElementById('sol-results').innerHTML='<div class="soft">Fill 3 of 4 fields and click Calculate.</div>';}
 // Enter key support for molarity
-['mc-mass','mc-conc','mc-vol','mc-mw'].forEach(id=>{const el=document.getElementById(id);el.addEventListener('keyup',e=>{if(e.key==='Enter')molCalcSolve();});el.addEventListener('input',()=>{document.getElementById('sol-results').innerHTML=msgHtml('Fill 3 of 4 fields and click Calculate.');});});
+['mc-mass','mc-conc','mc-vol','mc-mw'].forEach(id=>{const el=document.getElementById(id);el.addEventListener('keyup',e=>{if(e.key==='Enter')molCalcSolve();});el.addEventListener('input',()=>{el.classList.remove('mc-solved');document.getElementById('sol-results').innerHTML=msgHtml('Fill 3 of 4 fields and click Calculate.');});});
 
 function exportSolution(){
   if(!xlsxReady())return;
@@ -1216,7 +1220,8 @@ function exportSolution(){
 // ========== YIELD & MASS BALANCE (UI — unchanged from v1) ==========
 let ymbSteps=[];
 function newOutput(first){return{id:nextId(),name:'',mode:'masscont',net:'',mass:'',cont:'',vol:'',dens:'',isProduct:first};}
-function addYmbStep(){ymbSteps.push({id:nextId(),title:'',blockMode:'yield',inName:'',inMode:'masscont',inNet:'',inMass:'',inCont:'',inVol:'',inDens:'',inMW:'',outMW:'',outputs:[newOutput(true)]});renderYmb();}
+function newYmbStep(){return{id:nextId(),title:'',blockMode:'yield',inName:'',inMode:'masscont',inNet:'',inMass:'',inCont:'',inVol:'',inDens:'',inMW:'',outMW:'',outputs:[newOutput(true)]};}
+function addYmbStep(){ymbSteps.push(newYmbStep());renderYmb();}
 function removeYmbStep(id){ymbSteps=ymbSteps.filter(s=>s.id!==id);renderYmb();calcYmb();}
 function setBlockMode(stepId,mode){const s=ymbSteps.find(x=>x.id===stepId);if(s){s.blockMode=mode;renderYmb();}}
 // Yield mode works on the product alone. The other outputs are kept, not thrown
@@ -1327,7 +1332,9 @@ function updateUnitOptions(){
   calcUnits();
 }
 
+let presSource='';// the field typed in last; the other two are worked out from it
 function syncPressure(source){
+  presSource=source;
   const val=v('pres-'+source.replace('kgf','kgf'));
   const others=['kgf','mmhg','hpa'].filter(k=>k!==source),r=isNaN(val)?null:calcPressureSyncPure(source,val);
   if(!r||r.hpa<0){
@@ -1443,26 +1450,35 @@ calcAgi();
 
 // ========== EQUATION BUILDER (UI — with scope display) ==========
 let eqVars=[],eqEqs=[];
-function addEqVariable(){eqVars.push({id:nextId(),name:'',value:''});renderEqVars();}
+function newEqVar(){return{id:nextId(),name:'',value:''};}
+function newEqEq(){return{id:nextId(),name:'',expr:''};}
+function addEqVariable(){eqVars.push(newEqVar());renderEqVars();}
 // Results belong to the values they were worked out from.
 function eqStale(){document.getElementById('eq-results').innerHTML=msgHtml('Click Evaluate to calculate.');}
 function removeEqVar(id){eqVars=eqVars.filter(v=>v.id!==id);renderEqVars();eqStale();}
 function renderEqVars(){document.getElementById('eq-variables').innerHTML=eqVars.map(v=>'<div class="dynamic-row" data-id="'+v.id+'"><div class="field"><label>Name</label><input type="text" value="'+esc(v.name)+'" onchange="updEqVar('+v.id+',\'name\',this.value)" placeholder="e.g. mass_in"></div><div class="field"><label>Value</label><input type="number" step="any" value="'+v.value+'" onchange="updEqVar('+v.id+',\'value\',this.value)"></div><button class="btn btn-danger" onclick="removeEqVar('+v.id+')">✕</button></div>').join('');linkLabels();}
 function updEqVar(id,key,val){const v=eqVars.find(x=>x.id===id);if(v)v[key]=val;eqStale();}
-function addEqEquation(){eqEqs.push({id:nextId(),name:'',expr:''});renderEqEqs();}
+function addEqEquation(){eqEqs.push(newEqEq());renderEqEqs();}
 function removeEqEq(id){eqEqs=eqEqs.filter(e=>e.id!==id);renderEqEqs();eqStale();}
-function renderEqEqs(){
-  // Build scope display showing available variables before each equation
+// The bar above each equation: the variables that equation can use.
+function eqScopes(){
   const baseVars=eqVars.filter(v=>v.name&&v.value!=='').map(v=>v.name);
   let runningScope=[...baseVars];
-  document.getElementById('eq-equations').innerHTML=eqEqs.map((e,i)=>{
-    const scopeHtml=runningScope.length?'<div class="scope-bar"><div class="scope-bar-label">Available variables</div>'+runningScope.map(n=>'<span class="scope-pill">'+esc(n)+'</span>').join('')+'</div>':'<div class="scope-bar"><div class="scope-bar-label">No variables defined yet</div></div>';
+  return eqEqs.map(e=>{
+    const bar=runningScope.length?'<div class="scope-bar"><div class="scope-bar-label">Available variables</div>'+runningScope.map(n=>'<span class="scope-pill">'+esc(n)+'</span>').join('')+'</div>':'<div class="scope-bar"><div class="scope-bar-label">No variables defined yet</div></div>';
     if(e.name)runningScope=[...runningScope,e.name];
-    return'<div class="eq-step" data-id="'+e.id+'">'+scopeHtml+'<div class="field-row"><div class="field" style="max-width:160px;"><label>Result Name</label><input type="text" value="'+esc(e.name)+'" onchange="updEqEq('+e.id+',\'name\',this.value)" placeholder="e.g. yield"></div><div class="field"><label>Equation (Step '+(i+1)+')</label><input type="text" class="eq-input" value="'+esc(e.expr)+'" onchange="updEqEq('+e.id+',\'expr\',this.value)" placeholder="e.g. (mass * purity) / (area * volume * 100)"></div><button class="btn btn-danger" onclick="removeEqEq('+e.id+')" style="align-self:flex-end;">✕</button></div></div>';
+    return bar;
+  });
+}
+function renderEqEqs(){
+  const scopes=eqScopes();
+  document.getElementById('eq-equations').innerHTML=eqEqs.map((e,i)=>{
+    return'<div class="eq-step" data-id="'+e.id+'">'+scopes[i]+'<div class="field-row"><div class="field" style="max-width:160px;"><label>Result Name</label><input type="text" value="'+esc(e.name)+'" onchange="updEqEq('+e.id+',\'name\',this.value)" placeholder="e.g. yield"></div><div class="field"><label>Equation (Step '+(i+1)+')</label><input type="text" class="eq-input" value="'+esc(e.expr)+'" onchange="updEqEq('+e.id+',\'expr\',this.value)" placeholder="e.g. (mass * purity) / (area * volume * 100)"></div><button class="btn btn-danger" onclick="removeEqEq('+e.id+')" style="align-self:flex-end;">✕</button></div></div>';
   }).join('');
   linkLabels();
 }
-function updEqEq(id,key,val){const e=eqEqs.find(x=>x.id===id);if(e)e[key]=val;if(key==='name')renderEqEqs();eqStale();}
+function updEqEq(id,key,val){const e=eqEqs.find(x=>x.id===id);if(e)e[key]=val;if(key==='name'){const scopes=eqScopes();// the bars only: a full render takes the field being moved to away
+  document.querySelectorAll('#eq-equations .scope-bar').forEach((b,i)=>{b.outerHTML=scopes[i];});}eqStale();}
 // Rewrites an expression so user variables reach math.js under names that
 // cannot collide with anything, and evaluates it.
 //
@@ -1542,6 +1558,91 @@ function exportEquation(){
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'EquationBuilder');downloadXlsx(wb,'EquationBuilder');
 }
 addEqVariable();addEqEquation();
+
+// ========== KEPT INPUTS ==========
+// What is typed in the calculators survives a refresh. sessionStorage, not
+// localStorage: it belongs to this one tab and goes when the tab closes, so
+// batch figures do not stay on a shared computer or turn up in tomorrow's work.
+// Only inputs are kept, never a result: every result is worked out again.
+// Impurity Profile files and drawn structures are not kept.
+const KEEP_KEY='reflux-inputs';
+const ROW_TEXT=['name','title','inName','expr'];
+const ENTRY_MODES=['net','masscont','voldenscont'];
+const ROW_CHOICE={ratioType:['wt/wt','mol/mol','vol/wt','wt/vol','vol/vol'],blockMode:['yield','massbal','mixed'],mode:ENTRY_MODES,inMode:ENTRY_MODES};
+// A new row takes only the keys it knows, and a number only if it is one: the
+// row builders write numbers into the page without esc().
+function keptRow(fresh,kept){
+  const row=fresh();
+  Object.keys(row).forEach(k=>{
+    const x=kept[k];
+    if(k==='id'||x===undefined)return;
+    if(k==='outputs')row.outputs=keptRows(x,()=>newOutput(false));
+    else if(k==='isProduct')row[k]=x===true;
+    else if(ROW_TEXT.includes(k))row[k]=String(x);
+    else if(ROW_CHOICE[k]){if(ROW_CHOICE[k].includes(x))row[k]=x;}
+    else row[k]=x===''||!Number.isFinite(Number(x))?'':String(x);
+  });
+  return row;
+}
+function keptRows(kept,fresh){return kept.map(k=>keptRow(fresh,k));}
+// The fields written in the page itself. Those in rows built at run time have no
+// id of their own (linkLabels numbers them) and are kept with their row.
+function ownFields(key){return[...document.querySelectorAll('#panel-'+key+' input[id],#panel-'+key+' select[id]')].filter(e=>!e.id.startsWith('fld-'));}
+// One entry per calculator. get: what it holds besides its own fields. set: puts
+// that back and works out the result; fill() writes the fields once more, for a
+// list whose choices depend on another field.
+const KEEP={
+  charge:{get:()=>({rows:chReagents}),set:s=>{chReagents=keptRows(s.rows,newReagent);renderChReagents();calcCharge();}},
+  solution:{get:()=>({mode:solMode}),set:s=>{const i=Math.max(0,['solid','dilution','molarity'].indexOf(s.mode));setSolMode(['solid','dilution','molarity'][i],document.querySelectorAll('#panel-solution .mode-btn')[i]);}},
+  ymb:{get:()=>({rows:ymbSteps}),set:s=>{ymbSteps=keptRows(s.rows,newYmbStep);renderYmb();calcYmb();}},
+  units:{get:()=>({typed:presSource}),set:(s,fill)=>{updateUnitOptions();fill();presSource=['kgf','mmhg','hpa'].includes(s.typed)?s.typed:'';if(sv('unit-cat')!=='pressure')calcUnits();else if(presSource)syncPressure(presSource);}},
+  agiscale:{get:()=>({}),set:()=>calcAgi()},
+  equation:{get:()=>({vars:eqVars,eqs:eqEqs}),set:s=>{eqVars=keptRows(s.vars,newEqVar);eqEqs=keptRows(s.eqs,newEqEq);renderEqVars();renderEqEqs();eqStale();}}
+};
+function saveInputs(){
+  const all={};
+  Object.keys(KEEP).forEach(key=>{
+    const fields={};
+    // A solved molarity field holds an answer, not an input.
+    ownFields(key).forEach(e=>{fields[e.id]=e.classList.contains('mc-solved')?'':e.value;});
+    all[key]={fields,...KEEP[key].get()};
+  });
+  try{sessionStorage.setItem(KEEP_KEY,JSON.stringify(all));return true;}catch(e){return false;}
+}
+function restoreInputs(){
+  let all=null;
+  try{all=JSON.parse(sessionStorage.getItem(KEEP_KEY));}catch(e){}
+  if(!all)return;
+  Object.keys(KEEP).forEach(key=>{
+    const s=all[key];if(!s||!s.fields)return;
+    const fill=()=>ownFields(key).forEach(e=>{
+      const x=s.fields[e.id];
+      if(typeof x==='string'&&(e.tagName!=='SELECT'||[...e.options].some(o=>o.value===x)))e.value=x;
+    });
+    // Anything unreadable in there: that calculator opens empty, not half filled.
+    try{fill();KEEP[key].set(s,fill);}catch(e){resetInputs(key);}
+  });
+}
+// Back to how the page opens, except that the mode or category in use stays.
+function resetInputs(key){
+  ownFields(key).forEach(e=>{
+    e.classList.remove('mc-solved');
+    if(e.id==='unit-cat')return;
+    if(e.tagName==='SELECT')e.selectedIndex=Math.max(0,[...e.options].findIndex(o=>o.defaultSelected));
+    else e.value=e.defaultValue;
+  });
+  KEEP[key].set({rows:[{}],vars:[{}],eqs:[{}],mode:solMode},()=>{});
+}
+function clearInputs(key){
+  if(!confirm('Clear everything typed in this calculator?'))return;
+  resetInputs(key);saveInputs();
+}
+restoreInputs();
+// The handlers written in the page run first, so these see the new values.
+['input','change','click'].forEach(t=>document.addEventListener(t,saveInputs));
+// Some row fields report only when they are left. Leaving the page counts.
+window.addEventListener('pagehide',()=>{const e=document.activeElement;if(e&&e.matches('.dynamic-row input,.eq-step input'))e.dispatchEvent(new Event('change',{bubbles:true}));saveInputs();});
+document.getElementById('footer-keep').textContent=saveInputs()?'Calculator inputs stay until you close this tab. Impurity Profile files and drawn structures are lost on a refresh.':'This browser does not let the page keep inputs: a refresh clears them.';
 linkLabels();
 
 // Init theme icon

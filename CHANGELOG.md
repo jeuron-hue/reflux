@@ -5,6 +5,15 @@ changes". Releases up to v3 used a single number; their text is moved here from
 the header comment of reflux.html, and their times are those of the commits
 that set each version.
 
+## v3.2.0, 29/12/26 0953 hrs
+
+- What you type in the six calculators now survives a refresh. It stays in that
+  browser tab only and goes when the tab is closed. Impurity Profile files and drawn
+  structures are still lost on a refresh; the page says so at the bottom.
+- New "Clear inputs" button in each calculator. It asks first.
+- Fixed: in the Equation Builder, naming a result and then moving to the equation
+  lost the cursor, so the first thing typed went nowhere.
+
 ## v3.1.1, 29/12/26 0933 hrs
 
 Two rounding faults in the Impurity Profile. Results that change are marked

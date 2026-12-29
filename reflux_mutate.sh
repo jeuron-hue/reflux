@@ -102,7 +102,7 @@ run "structure-editor CSS unscoped" "#panel-chem .chem-bar {" ".chem-bar {" refl
 run "structure-editor var collides with shell" "--chem-chip: var(--bg-input);" "--bg: var(--bg-input);" reflux_checks.cjs
 run "former-employer word in the rendered page" "<span class=\"tape\">Structure Editor" "<span class=\"tape\">$BANNED Structure Editor" reflux_behave.cjs
 run "structure-editor IIFE signature broken" "<script id=\"chem-app\">\n(function(){" "<script id=\"chem-app\">\n(async function(){" reflux_checks.cjs
-run "header version drifts from the rendered version" "APP_VER=\"v3.1.1\"" "APP_VER=\"v3.1.0\"" reflux_checks.cjs
+run "header version drifts from the rendered version" "APP_VER=\"v3.2.0\"" "APP_VER=\"v3.1.1\"" reflux_checks.cjs
 run "structure-editor global renamed" "window.refluxChem = {" "window.otherChem = {" reflux_checks.cjs
 run "vendored engine payload altered" "<style id=\"chem-theme-css\">" "<style id=\"chem-theme-css\">/*x*/" reflux_checks.cjs
 run "dead colour-swatch rule reintroduced" "span.K-StyleSheet-Detector{" ".K-Res-Icon-Color-NotSet{color:red}span.K-StyleSheet-Detector{" reflux_checks.cjs
@@ -123,7 +123,7 @@ run "Hammer.js copyright notice missing beside the engine" "Copyright (c) 2016 J
 runfile "licence wording altered in licences/" "licences/Kekule.js-1.0.4.txt" "free of charge" "for a fee"
 echo "--- versions and tags ---"
 runfile "CHANGELOG.md missing" CHANGELOG.md "" ""
-runfile "newest changelog entry is not the current version" CHANGELOG.md "## v3.1.1," "## v3.1.2,"
+runfile "newest changelog entry is not the current version" CHANGELOG.md "## v3.2.0," "## v3.2.1,"
 runfile "changelog heading loses its time" CHANGELOG.md " hrs" ""
 runfile "tag workflow missing" .github/workflows/tag-releases.yml "" ""
 runfile "tag workflow told to move tags" .github/workflows/tag-releases.yml "git tag \"" "git tag -f \""
@@ -324,6 +324,41 @@ run "exact width falls outside" "Math.pow(10, -places) + 1e-9" "Math.pow(10, -pl
 run "row named by its lowest RRT" "sum / row.bySample.size, settings.groupDp" "row.lo, settings.groupDp" reflux_e2e.cjs
 run "Mode 2 subtracts any blank peak" "if (dist <= width) pairs.push" "pairs.push" reflux_e2e.cjs
 run "Mode 2 misses across a rounding edge" "if (dist <= width) pairs.push" "if (roundTo(sample.peaks[si].rt / sRef.rt, settings.groupDp) === roundTo(blank.peaks[bi].rt / blank.blankRefRt, settings.groupDp)) pairs.push" reflux_e2e.cjs
+echo "--- v3.2.0: kept inputs ---"
+run "inputs not put back" "
+restoreInputs();
+" "
+" reflux_behave.cjs
+run "inputs outlive the tab" "sessionStorage.setItem(KEEP_KEY" "localStorage.setItem(KEEP_KEY,'x');sessionStorage.setItem(KEEP_KEY" reflux_behave.cjs
+run "a click is not saved" "'input','change','click'].forEach(t=>document" "'input','change'].forEach(t=>document" reflux_behave.cjs
+run "typing is not saved until the field is left" "['input','change','click'].forEach(t=>document" "['change','click'].forEach(t=>document" reflux_behave.cjs
+run "a name being typed is lost on a refresh" "if(e&&e.matches('.dynamic-row input,.eq-step input'))" "if(false)" reflux_view.cjs
+run "a solved answer is kept as an input" "e.classList.contains('mc-solved')?'':e.value" "e.value" reflux_behave.cjs
+run "a value typed over the answer is lost" "el.classList.remove('mc-solved');document" "document" reflux_behave.cjs
+run "pressure not worked out again" "else if(presSource)syncPressure(presSource);" "" reflux_behave.cjs
+run "pressure forgets which field was typed" "let presSource='';// the field typed in last; the other two are worked out from it
+function syncPressure(source){
+  presSource=source;" "let presSource='';
+function syncPressure(source){
+  presSource='hpa';" reflux_behave.cjs
+run "from and to units lost on a refresh" "updateUnitOptions();fill();presSource" "updateUnitOptions();presSource" reflux_behave.cjs
+run "kept text reaches the page as markup" "!Number.isFinite(Number(x))?" "false?" reflux_behave.cjs
+run "unknown choice accepted" "if(ROW_CHOICE[k].includes(x))row[k]=x;" "row[k]=x;" reflux_behave.cjs
+run "unknown unit accepted" "(e.tagName!=='SELECT'||[...e.options].some(o=>o.value===x))" "true" reflux_behave.cjs
+run "one bad calculator stops the rest" "catch(e){resetInputs(key);}" "catch(e){return resetInputs('charge')||all.x.y;}" reflux_behave.cjs
+run "bad calculator left half filled" "catch(e){resetInputs(key);}" "catch(e){}" reflux_behave.cjs
+run "product mark lost on a refresh" "row[k]=x===true;" "row[k]=false;" reflux_behave.cjs
+run "clear does not ask" "if(!confirm('Clear everything typed in this calculator?'))return;" "" reflux_behave.cjs
+run "clear comes back after a refresh" "const s=all[key];if(!s||!s.fields)return;" "const s=all[key];if(!s||!s.fields)return;if(!s.fields['ch-basis-wt'])s.fields['ch-basis-wt']='1';" reflux_behave.cjs
+run "clear leaves the fields" "else e.value=e.defaultValue;" "" reflux_behave.cjs
+run "clear leaves a unit as it was" "e.selectedIndex=Math.max(0," "Math.max(0," reflux_behave.cjs
+run "clear changes the category" "if(e.id==='unit-cat')return;" "" reflux_behave.cjs
+run "clear changes the solution mode" "eqs:[{}],mode:solMode}" "eqs:[{}]}" reflux_behave.cjs
+run "clear button missing on one tab" "<button class=\"btn\" onclick=\"clearInputs('units')\">Clear inputs</button>" "" reflux_checks.cjs
+run "calculator left out of KEEP" "  agiscale:{get:()=>({}),set:()=>calcAgi()}," "" reflux_checks.cjs
+run "page promises to keep what it cannot" "return true;}catch(e){return false;}" "return true;}catch(e){return true;}" reflux_behave.cjs
+run "naming a result takes the next field away" "document.querySelectorAll('#eq-equations .scope-bar').forEach((b,i)=>{b.outerHTML=scopes[i];});" "renderEqEqs();" reflux_behave.cjs
+run "new result name not offered further down" "forEach((b,i)=>{b.outerHTML=scopes[i];})" "forEach(()=>{})" reflux_behave.cjs
 echo
 echo "caught $pass, missed $fail, stale $stale"
 rm -f mut.html

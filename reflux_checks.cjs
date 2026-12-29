@@ -199,6 +199,9 @@ const bar=(app.match(/<div class="tab-bar">([\s\S]*?)<\/div>/)||[])[1]||'';
 const btns=[...bar.matchAll(/switchTab\('([a-z]+)'\)/g)].map(m=>m[1]);
 const arr=app.match(/const TABS=\[(.*?)\];/)[1].split(',').map(x=>x.trim().replace(/"/g,''));
 chk(JSON.stringify(btns)===JSON.stringify(arr),'tab button order matches TABS');
+const calcs=arr.filter(k=>k!=='ipcal'&&k!=='chem'),keepSrc=(app.match(/const KEEP=\{([\s\S]*?)\n\};/)||['',''])[1];
+chk(JSON.stringify([...keepSrc.matchAll(/^  (\w+):\{get:/gm)].map(m=>m[1]))===JSON.stringify(calcs),'every calculator has its entry in KEEP');
+chk(calcs.every(k=>app.includes('onclick="clearInputs(\''+k+'\')">Clear inputs</button>')),'every calculator has a Clear inputs button');
 chk(arr.length===8,'eight tabs (got '+arr.length+')');
 arr.forEach(t=>chk((app.match(new RegExp('id="panel-'+t+'"','g'))||[]).length===1,'panel-'+t+' declared once'));
 
