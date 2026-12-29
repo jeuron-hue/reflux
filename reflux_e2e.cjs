@@ -190,6 +190,8 @@ async function settingsPhase(){
   const loose=[...d.querySelectorAll('#refContainer select, #refContainer input, #subSettingsContainer select, #subSettingsContainer input')].filter(e=>!e.id||!d.querySelector('label[for="'+e.id+'"]'));
   chk(loose.length===0,'reference, spec and blank fields all have labels tied to them');
 
+  await limitsAndRows();
+
   // Exports: numbers as numbers, and names that cannot run as formulas.
   await load([['f.txt',mk('=1+1','-5',[['5.00',60],['10.00',900000]])]]);
   run();sheets.length=0;d.getElementById('exportXlsx').click();
@@ -204,6 +206,79 @@ async function settingsPhase(){
   const ver=fs.readFileSync(process.argv[2]||'reflux.html','utf8').match(/APP_VER="([^"]+)"/)[1];
   chk(decodeURIComponent(d.getElementById('bugReport').href).includes('Reflux version: '+ver),'the bug report carries the current version');
   chk(errs.length===0,'no uncaught errors in the settings phase ('+errs.slice(0,2)+')');
+}
+
+// ---- limits compared as rounded, and one row per impurity ------------------
+const table=()=>{const t=[...d.querySelectorAll('#resultTable tbody tr')];
+  return t.map(r=>[...r.children].map(c=>c.textContent));};
+const flagged=()=>[...d.querySelectorAll('#resultTable td.spec-exceed')].map(c=>c.textContent);
+async function limitsAndRows(){
+  change(d.getElementById('subMode'),'none');change(d.getElementById('groupDp'),'2');
+  const specs=()=>[...d.querySelectorAll('#refContainer input')];
+  // Areas add up to 1,000,000, so an area of 1004 is 0.1004 %.
+  const small=[['8.00',1004],['8.50',1049],['9.00',1050],['11.00',1490],['12.00',1500]];
+  const big=1000000-small.reduce((a,p)=>a+p[1],0);
+  await load([['lim.txt',mk('LIM','1',[...small,['10.00',big]])]]);
+  const over=lim=>{change(specs()[0],lim);run();return flagged().join(' ');};
+  chk(over('0.10')==='0.105 0.149 0.150','a limit of 0.10 compares at two decimals: 0.1004 and 0.1049 meet it, 0.105 does not (flagged '+flagged()+')');
+  chk(over('0.1')==='0.150','a limit of 0.1 compares at one decimal: 0.149 meets it, 0.150 does not (flagged '+flagged()+')');
+  chk(over('0.100')==='0.105 0.105 0.149 0.150','a limit of 0.100 compares at three decimals (flagged '+flagged()+')');
+  chk(over('0')===['0.100','0.105','0.105','0.149','0.150'].join(' '),'a limit of 0 flags every impurity (flagged '+flagged()+')');
+  chk(over('')==='','no limit, no flag');
+  change(d.getElementById('areaPctMode'),'ref');
+  chk(over('0.10')==='0.106 0.106 0.150 0.151','the limit is rounded the same way against the reference (flagged '+flagged()+')');
+  change(d.getElementById('areaPctMode'),'both');
+  // The field keeps 0.10 as typed when a rename rebuilds it; 0.1 would loosen it.
+  change(specs()[0],'0.10');
+  change(d.querySelector('#filesContainer > .sample-card input[type=text]'),'LIM2');
+  chk(specs()[0].value==='0.10','a rename keeps the limit as typed (got '+specs()[0].value+')');
+  // The shown figure rounds the same way as the compared one: 0.105 is 0.11.
+  change(d.getElementById('areaPctDp'),'2');run();
+  chk(flagged()[0]==='0.11','a half rounds up on screen too (got '+flagged()[0]+')');
+  change(d.getElementById('areaPctDp'),'3');
+
+  const ref=['10.00',900000];
+  const labels=()=>table().map(r=>r[0]);
+  // Columns: label, then RRT, RT, Area, Area%Total, Area%vsRef per sample.
+  const rrts=()=>table().map(r=>r.filter((_,i)=>i%5===1).join('/'));
+  const five=async(...sets)=>{await load(sets.map((p,i)=>['g'+i+'.txt',mk('G'+i,'1',[...p,ref])]));run();return rrts().join(' ');};
+  let got=await five([['9.54',500]],[['9.56',500]]);
+  chk(got==='0.9540/0.9560 1.0000/1.0000','0.954 and 0.956 are one row (got '+got+')');
+  got=await five([['9.53',500]],[['9.59',500]]);
+  chk(labels().join()==='0.96,1.00','a row is named by the mean of its RRTs, 0.956 here (got '+labels()+')');
+  got=await five([['9.51',500]],[['9.61',500]]);
+  chk(got==='0.9510/0.9610 1.0000/1.0000','exactly 0.01 apart still counts as one row (got '+got+')');
+  got=await five([['9.50',500]],[['9.62',500]]);
+  chk(got==='0.9500/ /0.9620 1.0000/1.0000','0.012 apart is two rows (got '+got+')');
+  got=await five([['9.50',500]],[['9.56',500]],[['9.62',500]]);
+  chk(got==='0.9500/0.9560/ //0.9620 1.0000/1.0000/1.0000','a row never spans more than the width, however many samples (got '+got+')');
+  // Two peaks the column separated in one run are two impurities. The other sample
+  // holds only the later one, which must not land beside the earlier.
+  got=await five([['9.51',500],['9.54',700]],[['9.54',600]]);
+  chk(got==='0.9510/ 0.9540/0.9540 1.0000/1.0000','two peaks in one sample stay in two rows, each beside its match (got '+got+')');
+  chk(labels().join()==='0.95,,1.00','rows with the same label show it once (got '+labels()+')');
+  got=await five([['9.50',500]],[['9.59',500]],[['9.61',500]]);
+  chk(got==='0.9500// /0.9590/0.9610 1.0000/1.0000/1.0000','the closest peaks join first (got '+got+')');
+  got=await five([['9.541',500]],[['9.549',500]]);
+  change(d.getElementById('groupDp'),'3');run();
+  chk(rrts().join(' ')==='0.9541/0.9549 1.0000/1.0000','0.0008 apart is one row at a width of 0.001 (got '+rrts()+')');
+  change(d.getElementById('groupDp'),'2');
+
+  // Mode 2 matches the blank by RRT and had the same fault at the edges.
+  await load([['s.txt',mk('S','1',[['9.54',5000],ref])],['b.txt',mk('B','1',[['9.56',1000],['9.80',10]])]]);
+  change(d.querySelectorAll('#filesContainer .role-select')[1],'blank');
+  change(d.getElementById('subMode'),'mode2');
+  change(d.querySelector('#subSettingsContainer input[type=text]'),'10');
+  [...d.querySelectorAll('#subSettingsContainer button')].find(b=>/^Apply/.test(b.textContent)).click();
+  run();
+  chk(table()[0][3]==='4000','a blank peak at 0.956 is taken off the sample peak at 0.954 (area '+table()[0][3]+')');
+  await load([['s.txt',mk('S','1',[['9.54',5000],ref])],['b.txt',mk('B','1',[['9.66',1000]])]]);
+  change(d.querySelectorAll('#filesContainer .role-select')[1],'blank');
+  change(d.querySelector('#subSettingsContainer input[type=text]'),'10');
+  [...d.querySelectorAll('#subSettingsContainer button')].find(b=>/^Apply/.test(b.textContent)).click();
+  run();
+  chk(table()[0][3]==='5000','a blank peak further off than the width is not (area '+table()[0][3]+')');
+  change(d.getElementById('subMode'),'none');
 }
 
 // drive the real file-input path

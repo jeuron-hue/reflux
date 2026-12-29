@@ -51,6 +51,9 @@ build step, no server, no bundler, no npm dependencies at runtime.
   one: taking headers from one and data from the other files every number under
   the wrong sample name, silently. Renaming a sample is deliberately exempt —
   it relabels a column, it does not move one.
+- Impurity Profile limits: `overLimit()` is the only comparison. It rounds the
+  result to the decimals of the limit as typed (`specText`), so keep the text and
+  never rebuild it from the number: 0.10 and 0.1 are different limits.
 - In the calculator panels one function works out a result and both the screen
   and the Excel export read it (`chargeResults`, `solutionResult`, `ymbSummary`,
   `convertUnits`, `evalOne`, `agiReport`). Do not calculate again inside an export.

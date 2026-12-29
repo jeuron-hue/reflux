@@ -5,6 +5,27 @@ changes". Releases up to v3 used a single number; their text is moved here from
 the header comment of reflux.html, and their times are those of the commits
 that set each version.
 
+## v3.1.1, 29/12/26 0933 hrs
+
+Two rounding faults in the Impurity Profile. Results that change are marked
+"Number changes".
+
+- Flags change: a result is rounded to the decimals of its limit before the two are
+  compared, so 0.1004 no longer fails a limit of 0.10, and 0.105 does. Type 0.10,
+  not 0.1, to compare at two decimals: a result of 0.149 meets a limit of 0.1. A
+  limit of 0 still flags every impurity.
+- Rows change: peaks line up by how close their RRTs are. 0.954 and 0.956 used to
+  land in two rows because they round to 0.95 and 0.96. Two peaks of one sample now
+  always have a row each, beside their matches in the other samples.
+- "RRT Group rounding" is now "RRT group width": 0.1, 0.01 or 0.001. The setting is
+  the same size as before, and 0.01 is still the default.
+- Number changes: Mode 2 blank subtraction had the same fault. A blank peak at 0.956
+  is now taken off a sample peak at 0.954.
+- Number changes: a figure that ends exactly on a half always rounds up. 0.105 to
+  two decimals is 0.11; it could show as 0.10.
+- "Show after positives (red)" is now "Show in red", and the peak stays in its row.
+- Tests: new checks for each of these.
+
 ## v3.1.0, 29/12/26 0921 hrs
 
 A new look: Reflux is now a mechanic's toolbox. Looks only. No calculation, setting

@@ -102,7 +102,7 @@ run "structure-editor CSS unscoped" "#panel-chem .chem-bar {" ".chem-bar {" refl
 run "structure-editor var collides with shell" "--chem-chip: var(--bg-input);" "--bg: var(--bg-input);" reflux_checks.cjs
 run "former-employer word in the rendered page" "<span class=\"tape\">Structure Editor" "<span class=\"tape\">$BANNED Structure Editor" reflux_behave.cjs
 run "structure-editor IIFE signature broken" "<script id=\"chem-app\">\n(function(){" "<script id=\"chem-app\">\n(async function(){" reflux_checks.cjs
-run "header version drifts from the rendered version" "APP_VER=\"v3.1.0\"" "APP_VER=\"v3.0.3\"" reflux_checks.cjs
+run "header version drifts from the rendered version" "APP_VER=\"v3.1.1\"" "APP_VER=\"v3.1.0\"" reflux_checks.cjs
 run "structure-editor global renamed" "window.refluxChem = {" "window.otherChem = {" reflux_checks.cjs
 run "vendored engine payload altered" "<style id=\"chem-theme-css\">" "<style id=\"chem-theme-css\">/*x*/" reflux_checks.cjs
 run "dead colour-swatch rule reintroduced" "span.K-StyleSheet-Detector{" ".K-Res-Icon-Color-NotSet{color:red}span.K-StyleSheet-Detector{" reflux_checks.cjs
@@ -123,7 +123,7 @@ run "Hammer.js copyright notice missing beside the engine" "Copyright (c) 2016 J
 runfile "licence wording altered in licences/" "licences/Kekule.js-1.0.4.txt" "free of charge" "for a fee"
 echo "--- versions and tags ---"
 runfile "CHANGELOG.md missing" CHANGELOG.md "" ""
-runfile "newest changelog entry is not the current version" CHANGELOG.md "## v3.1.0," "## v3.1.1,"
+runfile "newest changelog entry is not the current version" CHANGELOG.md "## v3.1.1," "## v3.1.2,"
 runfile "changelog heading loses its time" CHANGELOG.md " hrs" ""
 runfile "tag workflow missing" .github/workflows/tag-releases.yml "" ""
 runfile "tag workflow told to move tags" .github/workflows/tag-releases.yml "git tag \"" "git tag -f \""
@@ -187,7 +187,8 @@ run "text on the dark liner takes the card colour" ".panel-title{font-size:28px;
 run "impurity setting pokes out of its tray on a phone" "      flex-wrap: wrap;
       align-items: center;
       gap: 0.35rem;" "      align-items: center;
-      gap: 0.35rem;" reflux_view.cjs
+      gap: 0.35rem;
+      min-width: 24rem;" reflux_view.cjs
 runsplash "splash drawer text unreadable" "var(--red) 6px);color:#fff;text-decoration:none;" "var(--red) 6px);color:#C9804A;text-decoration:none;" reflux_view.cjs
 runsplash "splash footer link loses its touch sizing" ".footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;}" ".footer a{padding:0 4px;}" reflux_view.cjs
 # The bar must really scroll: the wait in this suite ends on a settled tab in
@@ -310,6 +311,19 @@ run "blank colour spreads to the whole row" "if (clrs[c] === 'red' || clrs[c] ==
 run "Excel export writes numbers as text" "cell.value = num;" "" reflux_e2e.cjs
 run "sample name exported as a formula" "s = \"'\" + s;" "" reflux_e2e.cjs
 run "bug report carries an old version" " 'Reflux version: ' + APP_VER +" " 'Reflux version: v1' +" reflux_e2e.cjs
+echo "--- v3.1.1: limits and rows ---"
+run "limit compared before rounding" "(smp.specLimit === 0 ? pct : roundTo(pct, smp.specDp)) > smp.specLimit" "pct > smp.specLimit" reflux_e2e.cjs
+run "decimals of the limit ignored" "s.specDp = (s.specText.match(/\\\\.(\\\\d+)\$/) || ['', ''])[1].length;" "s.specDp = 2;" reflux_e2e.cjs
+run "a limit of 0 lets small peaks through" "smp.specLimit === 0 ? pct : roundTo" "false ? pct : roundTo" reflux_e2e.cjs
+run "limit shown without its last zero" "s.specLimit != null ? s.specText : " "s.specLimit != null ? String(s.specLimit) : " reflux_e2e.cjs
+run "a half held just below itself rounds down" "Math.round(Number((Math.abs(v) * f).toPrecision(14))) / f" "Number(Math.abs(v).toFixed(places))" reflux_e2e.cjs
+run "two peaks of one sample share a row" "if (rows[i].bySample.has(id)) clash = true;" "" reflux_e2e.cjs
+run "row spans more than the width" "if (span > width ||" "if (rows[i + 1].lo - rows[i].hi > width ||" reflux_e2e.cjs
+run "first neighbours join, not the closest" "|| span >= bestSpan - 1e-12) continue;" "|| best >= 0) continue;" reflux_e2e.cjs
+run "exact width falls outside" "Math.pow(10, -places) + 1e-9" "Math.pow(10, -places) - 1e-9" reflux_e2e.cjs
+run "row named by its lowest RRT" "sum / row.bySample.size, settings.groupDp" "row.lo, settings.groupDp" reflux_e2e.cjs
+run "Mode 2 subtracts any blank peak" "if (dist <= width) pairs.push" "pairs.push" reflux_e2e.cjs
+run "Mode 2 misses across a rounding edge" "if (dist <= width) pairs.push" "if (roundTo(sample.peaks[si].rt / sRef.rt, settings.groupDp) === roundTo(blank.peaks[bi].rt / blank.blankRefRt, settings.groupDp)) pairs.push" reflux_e2e.cjs
 echo
 echo "caught $pass, missed $fail, stale $stale"
 rm -f mut.html
