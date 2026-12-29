@@ -458,6 +458,114 @@ const tick=()=>new Promise(r=>setTimeout(r,0));
   chk(boot('#nosuchtab').getElementById('panel-charge').classList.contains('active'),'unknown hash on load falls back to the default tab');
   chk(boot('').getElementById('panel-charge').classList.contains('active'),'no hash on load opens the default tab');
 
+  // ---- kept inputs ------------------------------------------------------
+  // open() is a refresh: a new page given what the last one left in the tab's
+  // store. A string that is not passed in is a new tab.
+  const open=(kept,blocked)=>{
+    const p=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://localhost/',
+      beforeParse(w){
+        w.ExcelJS={};w.XLSX={utils:{},writeFile(){}};w.confirm=()=>w.sayYes!==false;
+        w.math={evaluate:(e,s)=>Function('s','with(Math){with(s){return '+e+'}}')(s||{})};
+        w.bad=[];w.addEventListener('error',e=>w.bad.push(e.message));
+        if(blocked)w.Storage.prototype.setItem=()=>{throw new Error('blocked');};
+        else if(kept)w.sessionStorage.setItem('reflux-inputs',kept);
+      }}).window;
+    const D=p.document,q=x=>typeof x==='string'?D.querySelector(x):x;
+    const put=(x,val,type)=>{const e=q(x);e.value=val;e.dispatchEvent(new p.Event('input',{bubbles:true}));if(type!=='input')e.dispatchEvent(new p.Event('change',{bubbles:true}));};
+    const press=(panel,text)=>[...D.querySelectorAll('#panel-'+panel+' button')].find(b=>b.textContent===text).click();
+    const all=s=>[...D.querySelectorAll(s)];
+    // Every field and result of one calculator, in order.
+    const see=k=>JSON.stringify([all('#panel-'+k+' input,#panel-'+k+' select').map(e=>e.type==='radio'?e.checked:e.value),
+      all('#panel-'+k+' .mode-btn.active,#panel-'+k+' .block-mode-btn.active').map(b=>b.textContent),
+      all('#panel-'+k+' .result-box,#panel-'+k+' #agi-results').map(e=>e.innerHTML.replace(/data-id="\d+"/g,''))]);
+    return{p,D,q,put,press,all,see,kept:()=>p.sessionStorage.getItem('reflux-inputs')};
+  };
+  const same=(a,b,m)=>{chk(a===b,m);if(a!==b)console.log('      got  '+a+'\n      want '+b);};
+  const CALC=['charge','solution','ymb','units','agiscale','equation'];
+  const one=open(),fresh={};
+  CALC.forEach(k=>{fresh[k]=one.see(k);});
+  one.put('#ch-basis-name','A "wet" <b>');one.put('#ch-basis-wt','12.50');one.put('#ch-mass-unit','kg');one.put('#ch-basis-mw','200');
+  one.press('charge','+ Add Reagent');
+  one.put(one.all('#ch-reagents select')[0],'mol/mol');
+  one.all('#ch-reagents .dynamic-row')[0].querySelectorAll('input').forEach((e,i,row)=>one.put(one.all('#ch-reagents .dynamic-row')[0].querySelectorAll('input')[i],['Et3N','1.2','99','101.19','0.726'][i]));
+  one.press('solution','Dilution');
+  [['#sol-stock-conc','50'],['#sol-target-conc','10'],['#sol-dil-unit','wt%'],['#sol-target-vol','1000'],['#sol-stock-dens','1.525'],['#sol-target-dens','1.109']].forEach(a=>one.put(...a));
+  one.put('#ymb-mass-unit','kg');one.press('ymb','Mixed');one.press('ymb','+ Add Output');one.press('ymb','Net Mass');
+  one.all('#ymb-steps input[type=number]').forEach((e,i)=>one.put(one.all('#ymb-steps input[type=number]')[i],String(90-i)));
+  one.all('#ymb-steps input[type=radio]')[1].click();
+  one.put('#unit-cat','concentration');one.put('#unit-value','3');one.put('#unit-from','mol/L');one.put('#unit-to','wt%');one.put('#unit-mw','58.44');
+  one.put('#agi-type','D6');one.put('#agi-den','');
+  one.press('equation','+ Add Variable');
+  ['m','4','k','5'].forEach((x,i)=>one.put(one.all('#eq-variables input')[i],x));
+  one.put(one.all('#eq-equations input')[1],'m*k');
+  const two=open(one.kept());
+  CALC.forEach(k=>{
+    chk(one.see(k)!==fresh[k],k+': the test really filled it in');
+    chk(two.see(k)===one.see(k),k+': inputs, modes and results are the same after a refresh');
+  });
+  chk(two.p.bad.length===0,'a refresh with kept inputs throws nothing ('+two.p.bad+')');
+  chk(open().see('charge')===fresh.charge,'a new tab opens empty');
+  chk(one.p.localStorage.length===0,'typed values never reach localStorage, which outlives the tab');
+  chk(new Set(two.all('#ch-reagents .btn-danger').map(b=>b.getAttribute('onclick'))).size===2,'restored rows have an id each');
+  two.all('#ch-reagents .btn-danger')[0].click();
+  chk(two.all('#ch-reagents .dynamic-row').length===1&&open(two.kept()).all('#ch-reagents .dynamic-row').length===1,'a removed row stays removed');
+
+  // Pressure: the field typed in is the input, the others are rounded from it.
+  one.put('#unit-cat','pressure');one.put('#pres-kgf','0.12','input');one.put('#pres-mmhg','37.123','input');
+  const pr=open(one.kept());
+  const pres=w=>['kgf','mmhg','hpa'].map(k=>w.q('#pres-'+k).value).join()+w.q('#unit-results').textContent;
+  same(pres(pr),pres(one),'pressure is worked out again from the field that was typed in');
+
+  // Molarity: a solved field is an answer. Kept as an input it would make four.
+  one.press('solution','Molarity');
+  one.put('#mc-conc','2','input');one.put('#mc-vol','0.5','input');one.put('#mc-mw','40','input');one.press('solution','Calculate');
+  chk(one.q('#mc-mass').value==='40','molarity solved for the mass');
+  one.q('#mc-mw').click();
+  const mc=open(one.kept());
+  chk(mc.q('#mc-mass').value===''&&mc.q('#mc-mw').value==='40','a solved field comes back blank, the typed ones as they were');
+  one.put('#mc-mass','7','input');
+  chk(open(one.kept()).q('#mc-mass').value==='7','a value typed over the solved one is kept');
+
+  // A name in a row reports only when it is left. Leaving the page counts.
+  one.p.switchTab('equation');one.q('#eq-variables input').value='typing';one.q('#eq-variables input').focus();
+  one.p.dispatchEvent(new one.p.Event('pagehide'));
+  same(open(one.kept()).q('#eq-variables input').value,'typing','a name being typed when the page goes is kept');
+
+  // Clear inputs
+  one.p.sayYes=false;const full=one.see('charge');one.press('charge','Clear inputs');
+  chk(one.see('charge')===full,'Clear inputs asks first, and No changes nothing');
+  one.p.sayYes=true;
+  const others=one.see('ymb');one.press('charge','Clear inputs');
+  same(one.see('charge'),fresh.charge,'Clear inputs puts the calculator back as it opens');
+  chk(one.see('ymb')===others,'and leaves the other calculators alone');
+  one.press('solution','Clear inputs');one.press('units','Clear inputs');
+  chk(one.q('#sol-molarity').style.display==='block'&&one.q('#unit-cat').value==='pressure','the mode and the category in use stay');
+  chk(['#mc-conc','#sol-stock-conc','#pres-kgf','#pres-mmhg','#unit-value'].every(s=>one.q(s).value===''),'every mode of the calculator is cleared');
+  ['ymb','agiscale','equation'].forEach(k=>{one.press(k,'Clear inputs');if(k!=='equation')same(one.see(k),fresh[k],k+' clears to how it opens');});
+  chk(one.all('#eq-variables input,#eq-equations input').every(e=>e.value===''),'equation clears to one empty row each');
+  chk(open(one.kept()).see('charge')===fresh.charge,'cleared stays cleared after a refresh');
+
+  // What comes back is checked, because rows are written into the page as text.
+  const odd=JSON.parse(two.kept());
+  odd.charge.rows[0].ratio='1"><img id="hack">';odd.charge.rows[0].ratioType='kg/kg';odd.charge.fields['ch-mass-unit']='tonne';odd.ymb.rows='nonsense';
+  const od=open(JSON.stringify(odd));
+  chk(!od.q('#hack')&&od.all('#ch-reagents input')[1].value===''&&JSON.parse(od.kept()).charge.rows[0].ratioType==='wt/wt','a kept number that is not a number, or an unknown choice, is not used');
+  chk(od.q('#ch-mass-unit').value==='g','an unknown unit falls back to the first');
+  same(od.see('ymb'),fresh.ymb,'an unreadable calculator opens empty');
+  chk(od.see('agiscale')===two.see('agiscale')&&od.p.bad.length===0,'and the rest still come back');
+  chk(open('{broken').see('charge')===fresh.charge,'an unreadable store is ignored');
+  chk(/stay until you close this tab/.test(two.q('#footer-keep').textContent),'the page says how long inputs stay');
+  chk(/does not let the page keep/.test(open(null,true).q('#footer-keep').textContent),'and says so when the browser refuses');
+
+  // Naming a result used to rebuild the equation rows, so the field being moved
+  // to was replaced and the next thing typed went nowhere.
+  const eq=open(),expr=eq.all('#eq-equations input')[1];
+  eq.press('equation','+ Add Equation');
+  const next=eq.all('#eq-equations input')[1];
+  eq.put(eq.all('#eq-equations input')[0],'dry');
+  chk(next.isConnected,'naming a result leaves the equation field in place');
+  chk(eq.all('#eq-equations .scope-bar').map(b=>/dry/.test(b.textContent)).join()==='false,true','and the name is offered to the next equation');
+
   console.log('\n'+(fails.length?fails.length+' FAILURES':'ALL GREEN'));
   process.exit(fails.length?1:0);
 })();

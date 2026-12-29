@@ -38,6 +38,11 @@ build step, no server, no bundler, no npm dependencies at runtime.
 - Dynamic rows in the calculator panels key on `nextId()`, never a timestamp.
   Two rows built in the same millisecond used to share an id, and the update
   helpers then edit the wrong row while the remove helpers delete both.
+- Calculator inputs are kept over a refresh in `sessionStorage` under
+  `reflux-inputs`, never `localStorage`: they go when the tab closes. A field with
+  an id in the page is kept by itself; anything else a calculator holds goes in its
+  `KEEP` entry, and rows come back through `keptRow()`, which checks every value.
+  Never keep a result, Impurity Profile data or a drawn structure.
 - The calculator panels build markup as strings, so every value that came from
   a text field goes through `esc()` on the way in. The Impurity Profile half
   builds its DOM with createElement and textContent; do not mix the two styles

@@ -27,6 +27,19 @@ opened from disk it works the same way, as long as it sits next to
 | Impurity Profile | Chromatography peak table parser and impurity profile calculator. Detail below. |
 | Structure Editor | Offline 2D chemical structure editor. Draw, then copy the structure into Word or PowerPoint as an image. Detail below. |
 
+### Kept inputs
+
+What is typed in the six calculators survives a refresh and a visit to the front
+page. It is held in the browser's `sessionStorage` under `reflux-inputs`, which
+belongs to one tab and goes when that tab is closed, so nothing stays behind on a
+shared computer and yesterday's figures do not turn up in today's work. Two tabs
+do not affect each other. A browser that reopens a closed tab brings its inputs back
+with it. Only inputs are held; every result is worked out again.
+**Clear inputs** empties one calculator, after asking. Results that wait for a
+button (molarity, Equation Builder) wait for it again.
+
+Impurity Profile files, its results and drawn structures are not kept.
+
 ### Impurity Profile
 
 Reads exported peak tables and produces a grouped, cross-sample impurity table.
@@ -340,7 +353,7 @@ results and every export path go quiet until Calculate is pressed again. It
 asserts the invariant the old defect broke, that every exported row is the
 width of its header row, and that a rename still leaves the results standing.
 
-`reflux_mutate.sh` injects a hundred and eighty-eight deliberate defects and
+`reflux_mutate.sh` injects two hundred and fifteen deliberate defects and
 confirms each one turns a suite red. Some of them mutate the files around
 `reflux.html` instead (`index.html`, `.gitattributes`, `licences/`,
 `CHANGELOG.md` and the tag workflow), so the cross-file assertions are proven

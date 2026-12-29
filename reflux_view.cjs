@@ -291,6 +291,21 @@ const ESCAPED = `(() => [...document.querySelectorAll('.calc-panel.active :is(in
       'editor sheet is no longer 1350px wide on a phone (got ' +
       (chemPhone ? chemPhone.canvas + 'px' : '?') + ')');
 
+    // A real refresh, with the focus still in a name field. Browsers put form
+    // values back by themselves too, so this is the layer that sees the two meet.
+    await goto(url(path.basename(FILE)) + '#equation');
+    const TYPED = `[document.querySelector('#ch-basis-wt').value, document.querySelector('#ch-results').textContent,
+      document.querySelector('#eq-variables input').value].join('|')`;
+    const sum = await evaluate(cdp, sessionId, `(() => { const e=document.querySelector('#ch-basis-wt'); e.value='12.34';
+      e.dispatchEvent(new Event('input',{bubbles:true}));
+      if (!chReagents.length) addChReagent(); updCR(chReagents[0].id,'ratio','1'); document.querySelector('#eq-variables input').select();
+      return document.querySelector('#ch-results').textContent; })()`);
+    await cdp.send('Input.insertText', { text: 'half' }, sessionId);
+    await cdp.send('Page.reload', {}, sessionId);
+    await sleep(1200);
+    const back = await evaluate(cdp, sessionId, TYPED);
+    chk(/Net target wt/.test(sum) && back === '12.34|' + sum + '|half', 'inputs are back after a real refresh, with their result (got ' + back + ')');
+
     // ---- desktop --------------------------------------------------------------
     goto = await open(cdp, sessionId, { width: 1440, height: 900, touch: false });
     await goto(url(path.basename(FILE)) + '#charge');
