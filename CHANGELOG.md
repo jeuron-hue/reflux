@@ -5,6 +5,23 @@ changes". Releases up to v3 used a single number; their text is moved here from
 the header comment of reflux.html, and their times are those of the commits
 that set each version.
 
+## v3.1.0, 29/12/26 0921 hrs
+
+A new look: Reflux is now a mechanic's toolbox. Looks only. No calculation, setting
+or export changed.
+
+- Red box with a carry handle. The eight tools are drawers with label tape, in the
+  same order as before. The open drawer has a yellow label.
+- On a computer the drawers sit in two rows of four, so none is hidden. On a phone
+  they are one row that slides sideways.
+- Charge Amount: answers for each reagent sit side by side, with the amount to
+  charge in large figures.
+- Warnings are black on yellow. Red now means the box and the main buttons only.
+- Larger text and clearer contrast, in both the light and the dark theme.
+- The browser tab and a pinned page now show an icon, a white toolbox on red.
+- Tests: new checks for text contrast on every tab in both themes, for the drawer
+  layout, for the icon, and for anything running off its card on a phone.
+
 ## v3.0.3, 29/12/26 0759 hrs
 
 Agitation Scale-up, rebuilt on measured data. The old power and flow number

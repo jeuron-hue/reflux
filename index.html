@@ -25,128 +25,137 @@
   In CHANGELOG.md, with the toolbox. This page carries no version of its own.
 -->
 <title>Reflux</title>
+<meta name="theme-color" content="#C5141B">
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23D0111B'/%3E%3Cpath d='M172 196v-52a28 28 0 0 1 28-28h112a28 28 0 0 1 28 28v52' fill='none' stroke='%23F4F6F6' stroke-width='36'/%3E%3Cpath d='M104 184h304a32 32 0 0 1 32 32v44H72v-44a32 32 0 0 1 32-32z' fill='%23F4F6F6'/%3E%3Crect x='72' y='278' width='368' height='58' fill='%23F4F6F6'/%3E%3Cpath d='M72 354h368v36a24 24 0 0 1-24 24H96a24 24 0 0 1-24-24z' fill='%23F4F6F6'/%3E%3Crect x='186' y='295' width='140' height='24' rx='12' fill='%23D0111B'/%3E%3Crect x='186' y='372' width='140' height='24' rx='12' fill='%23D0111B'/%3E%3Crect x='226' y='206' width='60' height='54' rx='10' fill='%23D0111B'/%3E%3C/svg%3E">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;500;600&display=swap');
-  /* Lab Book palette. Dark is a lifted slate, never black; each layer up is a
-     step lighter and borders do the separating that shadows would. */
+  @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Overpass+Mono:wght@700&display=swap');
+  /* The page is a mechanic's toolbox: red enamel, steel pulls, label tape, and a
+     dark ribbed liner that the trays (cards) lie on. Red is the box and the main
+     button, so it never marks a fault: warnings are black on yellow (--tag). */
   :root, [data-theme="dark"] {
-    --bg-primary:#182026;--bg-secondary:#222C33;--bg-card:#222C33;--bg-input:#182026;
-    --border:#34414A;--border-strong:#6E7D87;--border-focus:#66BAD6;--text-primary:#E8EDF0;--text-secondary:#9BAAB3;
-    --text-muted:#9BAAB3;--accent:#66BAD6;--accent-dim:#1E3A45;--on-accent:#0E1B1F;
-    --warning:#E57373;--warning-bg:rgba(229,115,115,0.12);--success:#5BBF85;--watch:#E0A84A;
-    --font-body:"Source Sans 3",system-ui,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,monospace;
+    --bg-primary:#1B1F21;--bg-secondary:#343A3E;--bg-card:#24282B;--bg-input:#14171A;
+    --border:#3B4247;--border-strong:#7F8A91;--border-focus:#8AB8FF;--text-primary:#F1F3F2;--text-secondary:#B4BCC1;
+    --text-muted:#B4BCC1;--accent:#F1F3F2;--accent-dim:#343A3E;--success:#7AD9A0;
+    --tag:#FFD21A;--on-tag:#14171A;--red:#A11016;--red-hi:#C4262C;--red-lo:#57060A;
+    --wall:#1D2022;--hole:#0E1011;--liner:#101213;--rib:#181B1D;--on-liner:#F5F6F5;--on-liner-soft:#C9CFD1;
+    --steel-hi:#A9B2B7;--steel-lo:#7F8A91;--plate-hi:#343A3E;--plate-lo:#2A2F33;--grip:#4B5358;--grip-hi:#7D878D;
+    --font-body:"Barlow",system-ui,sans-serif;--font-mono:"Overpass Mono",ui-monospace,monospace;
   }
   [data-theme="light"] {
-    --bg-primary:#F7F8F6;--bg-secondary:#FFFFFF;--bg-card:#FFFFFF;--bg-input:#F7F8F6;
-    --border:#DDE3E6;--border-strong:#7A8A94;--border-focus:#1F6F8B;--text-primary:#1E2A33;--text-secondary:#5B6B75;
-    --text-muted:#5B6B75;--accent:#1F6F8B;--accent-dim:#E3EEF2;--on-accent:#FFFFFF;
-    --warning:#B23A3A;--warning-bg:rgba(178,58,58,0.08);--success:#2E7D4F;--watch:#B7791F;
+    --bg-primary:#ECEFEF;--bg-secondary:#E1E5E7;--bg-card:#F7F8F6;--bg-input:#FFFFFF;
+    --border:#CDD3D6;--border-strong:#747E85;--border-focus:#0B57D0;--text-primary:#14171A;--text-secondary:#4C545A;
+    --text-muted:#4C545A;--accent:#14171A;--accent-dim:#E1E5E7;--success:#17603A;
+    --red:#C5141B;--red-hi:#D4262C;--red-lo:#86090E;
+    --wall:#D3D7D6;--hole:#B4BAB9;--liner:#2A2D30;--rib:#33373A;
+    --steel-hi:#F1F4F5;--steel-lo:#B9C1C6;--plate-hi:#E9EDEF;--plate-lo:#D5DBDF;--grip:#1A1C1E;--grip-hi:#4A4F53;
   }
   *{margin:0;padding:0;box-sizing:border-box;}
-  body{font-family:var(--font-body);background:var(--bg-primary);color:var(--text-primary);font-size:14px;line-height:1.5;min-height:100vh;font-variant-ligatures:none;display:flex;flex-direction:column;}
+  body{font-family:var(--font-body);font-weight:500;font-variant-numeric:tabular-nums;background:radial-gradient(circle,var(--hole) 2.5px,transparent 3px) 0 0/28px 28px var(--wall);color:var(--text-primary);font-size:16px;line-height:1.45;min-height:100vh;padding:20px 16px 48px;font-variant-ligatures:none;}
+  :focus-visible{outline:3px solid var(--border-focus);outline-offset:2px;}
 
-  .header{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;border-bottom:1px solid var(--border);background:var(--bg-secondary);background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:12px 12px;gap:16px;}
-  .header-left{display:flex;flex-direction:column;gap:1px;}
-  .header h1{font-family:var(--font-body);font-size:16px;font-weight:600;letter-spacing:0;}
-  .header h1 span{color:var(--accent);}
-  .header-sub{font-size:10px;color:var(--text-muted);font-family:var(--font-mono);letter-spacing:0.2px;}
-  .header-right{display:flex;align-items:center;gap:12px;}
-  .theme-toggle{font-family:var(--font-mono);font-size:18px;background:none;border:none;cursor:pointer;padding:4px;color:var(--text-secondary);transition:color 0.2s;}
-  .theme-toggle:hover{color:var(--text-primary);}
+  /* The box: carry handle, lid (header), drawer fronts, open drawer, front lip (footer). */
+  .chest{max-width:1008px;margin:0 auto;}
+  .grip{width:min(300px,56%);height:40px;margin:0 auto -4px;border:13px solid var(--grip);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:inset 0 2px 0 var(--grip-hi);}
+  .header{display:flex;align-items:center;gap:14px;padding:16px 20px 20px;border-radius:14px 14px 0 0;background:linear-gradient(var(--red-hi),var(--red) 14px);color:#fff;box-shadow:inset 0 -5px 0 var(--red-lo);}
+  .badge{flex:none;width:56px;height:48px;}
+  .header h1{font-size:30px;line-height:1;font-weight:700;}
+  .header h1 small{display:block;margin-top:5px;font-size:16px;line-height:1.3;font-weight:500;}
+  .theme-toggle{margin-left:auto;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--red-lo);color:#fff;font:500 20px/1 var(--font-body);cursor:pointer;}
+  .header :focus-visible,.tab-bar :focus-visible,.footer :focus-visible{outline-color:#fff;}
+  .tape{display:inline-block;padding:3px 9px;border-radius:2px;background:#141414;color:#fff;font:700 14px/1.45 var(--font-mono);text-transform:uppercase;white-space:nowrap;text-shadow:0 0 1px #fff;}
+  .footer{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:40px 20px 14px;border-radius:0 0 12px 12px;background:linear-gradient(var(--red-hi),var(--red) 8px);color:#fff;box-shadow:0 8px 0 var(--red-lo),0 22px 24px rgba(0,0,0,0.35);}
+  .footer::before{content:"";position:absolute;left:20px;right:20px;top:14px;height:14px;border-radius:7px;background:linear-gradient(var(--steel-hi),var(--steel-lo));box-shadow:0 4px 4px rgba(0,0,0,0.45);}
+  .footer a{color:#fff;}
 
-  .content{flex:1 1 auto;width:100%;max-width:1100px;margin:0 auto;padding:32px 24px 40px;}
-  .lede{margin-bottom:28px;}
-  .lede h2{font-size:22px;line-height:28px;font-weight:600;letter-spacing:0;margin-bottom:6px;}
-  .lede p{color:var(--text-secondary);max-width:70ch;}
-  .lede .open-all{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-family:var(--font-body);font-size:14px;font-weight:600;text-decoration:none;padding:9px 16px;border-radius:4px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);transition:filter 0.2s;}
-  .lede .open-all:hover{filter:brightness(1.08);}
+  .lede{padding:20px;background:var(--red);color:#fff;box-shadow:inset 0 -5px 0 var(--red-lo);}
+  .lede p{max-width:70ch;font-size:18px;}
+  .lede .open-all{display:inline-flex;align-items:center;min-height:48px;margin:16px 0 8px;padding:0 24px;border-radius:5px;border:1px solid var(--red-lo);background:linear-gradient(var(--steel-hi),var(--steel-lo));color:#14171A;font-size:18px;font-weight:700;text-decoration:none;}
+  .lede .open-all:hover{filter:brightness(1.07);}
+  .lede .open-all:focus-visible,.tool:focus-visible{outline-color:#fff;}
 
-  .grid-label{font-family:var(--font-body);font-size:13px;font-weight:600;letter-spacing:0;color:var(--text-muted);margin-bottom:10px;}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;}
-  .tool{display:flex;flex-direction:column;gap:6px;padding:18px;border:1px solid var(--border);border-radius:6px;background:var(--bg-card);text-decoration:none;color:inherit;transition:border-color 0.2s,transform 0.2s;}
-  .tool:hover{border-color:var(--accent);transform:translateY(-2px);}
-  .tool:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px;}
-  .tool .name{font-family:var(--font-body);font-size:15px;font-weight:600;color:var(--accent);letter-spacing:0;}
-  .tool .desc{font-size:14px;color:var(--text-secondary);line-height:1.55;}
-
-  .footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 24px;border-top:1px solid var(--border);background:var(--bg-secondary);font-family:var(--font-body);font-size:12px;color:var(--text-muted);}
-  .footer a{color:var(--text-muted);text-decoration:none;}
-  .footer a:hover{color:var(--accent);}
+  /* The splash is the shut toolbox: one drawer front per tool. */
+  .content{padding:14px 8px 8px;background:var(--red-lo);color:#fff;}
+  .grid-label{font-size:16px;font-weight:600;margin:0 12px 12px;}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .tool{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:36px 18px 20px;border-radius:4px;background:linear-gradient(var(--red-hi),var(--red) 6px);color:#fff;text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,0.35);transition:transform 0.16s;}
+  .tool::before{content:"";position:absolute;left:18px;right:18px;top:12px;height:12px;border-radius:6px;background:linear-gradient(var(--steel-hi),var(--steel-lo));box-shadow:0 3px 3px rgba(0,0,0,0.45);}
+  .tool:hover{transform:translateY(4px);}
+  .tool:hover .name,.tool:focus-visible .name{background:var(--tag);color:var(--on-tag);text-shadow:none;}
+  .tool .name{font-size:16px;}
 
   /* Same breakpoint stack as reflux.html: widest query first, so the narrower
      one still wins where the two collide. */
-  @media(max-width:900px){.content{padding:24px 16px 32px;}}
-  @media(max-width:600px){.content{padding:20px 12px 28px;}.grid{grid-template-columns:1fr;}.lede h2{font-size:19px;}.header{padding:10px 12px;}.header h1{font-size:13px;}}
+  @media(max-width:900px){.tool{padding:34px 14px 18px;}}
+  @media(max-width:600px){body{padding:12px 8px 32px;}.header{padding:14px 12px 18px;gap:12px;}.header h1 small{font-size:14px;}.lede{padding:16px 12px;}.lede p{font-size:17px;}.grid{grid-template-columns:1fr;}}
   /* Touch input, keyed off the pointer rather than the width. */
   @media(pointer:coarse){
-    .theme-toggle{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0;}
-    .lede .open-all{min-height:44px;}
+    .theme-toggle{min-width:44px;min-height:44px;padding:0;}
+    .lede .open-all{min-height:48px;}
     .footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;}
   }
+  @media(prefers-reduced-motion:reduce){.tool{transition:none;}}
 </style>
 </head>
 <body>
 
+<div class="chest">
+<div class="grip"></div>
 <div class="header">
-  <div class="header-left">
-    <h1 id="app-title"></h1>
-    <div class="header-sub" id="app-sub"></div>
-  </div>
-  <div class="header-right">
-    <button class="theme-toggle" title="Toggle light/dark mode">&#9728;</button>
-  </div>
+  <svg class="badge" viewBox="56 84 400 344" aria-hidden="true"><path d="M172 196v-52a28 28 0 0 1 28-28h112a28 28 0 0 1 28 28v52" fill="none" stroke="#fff" stroke-width="36"/><path d="M104 184h304a32 32 0 0 1 32 32v44H72v-44a32 32 0 0 1 32-32z" fill="#fff"/><rect x="72" y="278" width="368" height="58" fill="#fff"/><path d="M72 354h368v36a24 24 0 0 1-24 24H96a24 24 0 0 1-24-24z" fill="#fff"/><rect x="186" y="295" width="140" height="24" rx="12" fill="#C5141B"/><rect x="186" y="372" width="140" height="24" rx="12" fill="#C5141B"/><rect x="226" y="206" width="60" height="54" rx="10" fill="#C5141B"/></svg>
+  <h1 id="app-title"></h1>
+  <button class="theme-toggle" title="Toggle light/dark mode">&#9728;</button>
 </div>
 
-<div class="content">
-
-  <div class="lede">
-    <h2>Process chemistry toolbox</h2>
+<div class="lede">
     <p>Eight tools in one page. Calculators for charging, solution prep, yield and mass balance,
        units and agitation scale-up; a chromatography impurity profile parser; and an offline 2D
        structure editor.</p>
-    <a class="open-all" href="reflux.html">Open the toolbox &rarr;</a>
-  </div>
+    <a class="open-all" href="reflux.html">Open the toolbox</a>
+</div>
+
+<div class="content">
 
   <div class="grid-label">Jump straight to a tool</div>
   <div class="grid">
 
     <a class="tool" href="reflux.html#charge">
-      <span class="name">Charge Amount</span>
+      <span class="name tape">Charge Amount</span>
       <span class="desc">Charge quantities from a ratio basis. wt/wt, mol/mol, vol/wt, wt/vol and vol/vol.</span>
     </a>
 
     <a class="tool" href="reflux.html#solution">
-      <span class="name">Solution Prep</span>
+      <span class="name tape">Solution Prep</span>
       <span class="desc">Prepare from solid, dilute from stock, or solve a molarity relation with any three of four terms.</span>
     </a>
 
     <a class="tool" href="reflux.html#ymb">
-      <span class="name">Yield &amp; Mass Balance</span>
+      <span class="name tape">Yield &amp; Mass Balance</span>
       <span class="desc">Molar yield, mass balance across splits, or both. Mode is selected per block.</span>
     </a>
 
     <a class="tool" href="reflux.html#units">
-      <span class="name">Unit Converter</span>
+      <span class="name tape">Unit Converter</span>
       <span class="desc">Common chemistry and engineering units. The pressure converter live-syncs kgf/cm&sup2; gauge, mmHg absolute and hPa absolute.</span>
     </a>
 
     <a class="tool" href="reflux.html#agiscale">
-      <span class="name">Agitation Scale-up</span>
+      <span class="name tape">Agitation Scale-up</span>
       <span class="desc">Geometric scale-up of agitated vessels. Assumes similar vessel geometry between scales.</span>
     </a>
 
     <a class="tool" href="reflux.html#equation">
-      <span class="name">Equation Builder</span>
+      <span class="name tape">Equation Builder</span>
       <span class="desc">Your own variables and equations. Results chain forward, so each result is available to later equations.</span>
     </a>
 
     <a class="tool" href="reflux.html#ipcal">
-      <span class="name">Impurity Profile</span>
+      <span class="name tape">Impurity Profile</span>
       <span class="desc">LC/GC peak table parser. Shimadzu LabSolutions ASCII and Agilent GC CSV, vendor auto-detected. RRT grouping, blank subtraction, spec flagging, CSV/TSV/XLSX export.</span>
     </a>
 
     <a class="tool" href="reflux.html#chem">
-      <span class="name">Structure Editor</span>
+      <span class="name tape">Structure Editor</span>
       <span class="desc">Draw a 2D structure and copy it straight into Word or PowerPoint. Bonds, rings, charges, stereo wedges and ten ring templates.</span>
     </a>
 
@@ -158,6 +167,7 @@
   <span id="footer-copy"></span>
   <a id="footer-bug" href="#">Report Bug</a>
 </div>
+</div><!-- end .chest -->
 
 <script>
 (function () {
@@ -166,8 +176,7 @@
   var APP_SUB = 'Process Chemistry Toolbox';
   var CONTACT = 'jeuron@gmail.com';
 
-  document.getElementById('app-title').innerHTML = 'Re<span>flux</span> — ' + APP_SUB;
-  document.getElementById('app-sub').textContent = '© Gary Chan';
+  document.getElementById('app-title').innerHTML = 'Reflux <small>' + APP_SUB + '</small>';
   document.getElementById('footer-copy').textContent = '© Gary Chan';
   document.getElementById('footer-bug').href = 'mailto:' + CONTACT
     + '?subject=' + encodeURIComponent('Reflux Bug Report')

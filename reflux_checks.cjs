@@ -49,10 +49,13 @@ chk(residue.length===0,'no former-employer or former-tool words in any file ('+r
 chk(!/IPCal/.test(s),'no residue: IPCal (lowercase tab key "ipcal" is an internal id and allowed)');
 chk(!/[\u200b-\u200f\u202a-\u202e\ufeff]/.test(s),'no invisible/bidi control characters');
 chk((app.match(/jeuron@gmail\.com/g)||[]).length===2,'contact address on both bug links');
-// Lab Book typefaces: Source Sans 3 for words, JetBrains Mono for numbers,
-// ligatures off. IBM Plex (the pre-v3 pair) and Inter are gone for good.
-chk(/--font-body:"Source Sans 3",/.test(s)&&/--font-mono:"JetBrains Mono",/.test(s),'Lab Book typefaces set as the font tokens');
-chk(!/IBM Plex|'Inter'/.test(app),'dropped typefaces not referenced');
+// Toolbox typefaces: Barlow for words and figures, Overpass Mono for the label
+// tape and equations, ligatures off. The earlier faces are gone for good.
+chk(/--font-body:"Barlow",/.test(s)&&/--font-mono:"Overpass Mono",/.test(s),'toolbox typefaces set as the font tokens');
+chk(!/IBM Plex|'Inter'|Source Sans|JetBrains/.test(app),'dropped typefaces not referenced');
+// A colour name that is used but never set renders as nothing, silently.
+const undef=[...new Set([...app.matchAll(/var\((--[a-z-]+)\)/g)].map(m=>m[1]))].filter(v=>!app.includes(v+':'));
+chk(undef.length===0,'every colour name used is set somewhere ('+undef+')');
 chk(/\bbody\{[^}]*font-variant-ligatures:none/.test(app),'ligatures off across the page');
 chk(!/service_role|eyJ[A-Za-z0-9_-]{20,}/.test(s),'no key-shaped strings');
 
@@ -222,6 +225,13 @@ if(fs.existsSync(SPLASH)){
   // not the other shows up here rather than as a colour jump between pages.
   const palette=t=>(t.match(/:root, \[data-theme="dark"\] \{[\s\S]*?\[data-theme="light"\] \{[\s\S]*?\}/)||[''])[0];
   chk(palette(idx)!==''&&palette(idx)===palette(app),'splash palette and typefaces identical to the toolbox');
+  // The icon sits inside both pages, as a picture for the browser tab and a sharp
+  // drawing for browsers that take one. One edited alone would split the app's face.
+  const face=t=>(t.match(/<meta name="theme-color"[^>]*>|<link rel="icon"[^>]*>/g)||[]).join('\n');
+  chk(/image\/png/.test(face(app))&&/image\/svg/.test(face(app))&&/theme-color/.test(face(app)),'icon and browser bar colour present');
+  chk(face(idx)===face(app),'both pages carry the same icon');
+  const badge=t=>(t.match(/<svg class="badge"[\s\S]*?<\/svg>/)||[''])[0];
+  chk(badge(app)!==''&&badge(idx)===badge(app),'both pages carry the same toolbox mark in the header');
   chk(/href="reflux\.html"/.test(idx),'splash offers a plain link to the toolbox');
   chk(!/on(?:click|change|input)="/.test(idx),'splash binds no inline handlers');
   chk(/@media\(pointer:coarse\)/.test(idx),'splash carries the same touch-pointer block');
