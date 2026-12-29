@@ -39,7 +39,10 @@ chk(d.getElementById('panel-charge').classList.contains('active'),'charge tab ac
 
 // header / footer strings
 chk(d.getElementById('app-title').textContent.includes('Reflux'),'title renders Reflux');
-chk(d.getElementById('app-sub').textContent.trim()==='\u00a9 Gary Chan','header sub is bare copyright');
+chk(/ v\d+\.\d+\.\d+$/.test(d.getElementById('app-title').textContent),'title carries the version');
+chk(d.getElementById('footer-copy').textContent.trim()==='\u00a9 Gary Chan','footer carries the bare copyright');
+const tapes=[...d.querySelectorAll('.tab-btn')].map(b=>b.querySelector('.tape')?b.querySelector('.tape').textContent:'');
+chk(tapes.length===8&&tapes.every(Boolean),'every drawer has its label tape ('+tapes+')');
 chk(d.getElementById('footer-bug').href.includes('jeuron@gmail.com'),'footer bug link retargeted');
 chk(d.getElementById('bugReport').href.includes('jeuron@gmail.com'),'profiler bug link retargeted');
 chk(bannedIn(d.body.innerHTML).length===0,'no former-employer or former-tool word in the rendered body');

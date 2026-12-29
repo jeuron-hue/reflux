@@ -90,7 +90,7 @@ run "former-employer word reintroduced" "Gary Chan" "Gary Chan, $BANNED" reflux_
 runfile "former-employer word in another file" README.md "# Reflux" "# Reflux $BANNED"
 run "profiler CSS unscoped" "#panel-ipcal .sample-card {" ".sample-card {" reflux_checks.cjs
 run "colliding var leaks to root" "#panel-ipcal {\n      --bg:" ":root {\n      --bg:" reflux_checks.cjs
-run "tab added to bar but not TABS" "switchTab('ipcal')\">Impurity Profile</button>" "switchTab('ipcal')\">Impurity Profile</button><button class=\"tab-btn\" onclick=\"switchTab('bogus')\">X</button>" reflux_checks.cjs
+run "tab added to bar but not TABS" "Impurity Profile</span></button>" "Impurity Profile</span></button><button class=\"tab-btn\" onclick=\"switchTab('bogus')\">X</button>" reflux_checks.cjs
 run "second theme key reintroduced" "reflux-theme\",next" "ipcal-theme\",next" reflux_checks.cjs
 run "IIFE opened around profiler removed" "(function () {
   'use strict';" "'use strict';" reflux_checks.cjs
@@ -100,9 +100,9 @@ run "contact address changed" "CONTACT=\"jeuron@gmail.com\"" "CONTACT=\"someone@
 echo "--- structure editor: static ---"
 run "structure-editor CSS unscoped" "#panel-chem .chem-bar {" ".chem-bar {" reflux_checks.cjs
 run "structure-editor var collides with shell" "--chem-chip: var(--bg-input);" "--bg: var(--bg-input);" reflux_checks.cjs
-run "former-employer word in the rendered page" "switchTab('chem')\">Structure Editor</button>" "switchTab('chem')\">$BANNED Structure Editor</button>" reflux_behave.cjs
+run "former-employer word in the rendered page" "<span class=\"tape\">Structure Editor" "<span class=\"tape\">$BANNED Structure Editor" reflux_behave.cjs
 run "structure-editor IIFE signature broken" "<script id=\"chem-app\">\n(function(){" "<script id=\"chem-app\">\n(async function(){" reflux_checks.cjs
-run "header version drifts from the rendered version" "APP_VER=\"v3.0.3\"" "APP_VER=\"v3.0.2\"" reflux_checks.cjs
+run "header version drifts from the rendered version" "APP_VER=\"v3.1.0\"" "APP_VER=\"v3.0.3\"" reflux_checks.cjs
 run "structure-editor global renamed" "window.refluxChem = {" "window.otherChem = {" reflux_checks.cjs
 run "vendored engine payload altered" "<style id=\"chem-theme-css\">" "<style id=\"chem-theme-css\">/*x*/" reflux_checks.cjs
 run "dead colour-swatch rule reintroduced" "span.K-StyleSheet-Detector{" ".K-Res-Icon-Color-NotSet{color:red}span.K-StyleSheet-Detector{" reflux_checks.cjs
@@ -123,7 +123,7 @@ run "Hammer.js copyright notice missing beside the engine" "Copyright (c) 2016 J
 runfile "licence wording altered in licences/" "licences/Kekule.js-1.0.4.txt" "free of charge" "for a fee"
 echo "--- versions and tags ---"
 runfile "CHANGELOG.md missing" CHANGELOG.md "" ""
-runfile "newest changelog entry is not the current version" CHANGELOG.md "## v3.0.3," "## v3.0.4,"
+runfile "newest changelog entry is not the current version" CHANGELOG.md "## v3.1.0," "## v3.1.1,"
 runfile "changelog heading loses its time" CHANGELOG.md " hrs" ""
 runfile "tag workflow missing" .github/workflows/tag-releases.yml "" ""
 runfile "tag workflow told to move tags" .github/workflows/tag-releases.yml "git tag \"" "git tag -f \""
@@ -133,7 +133,7 @@ echo "--- behavioural ---"
 run "wide-layout toggle dropped" "document.body.classList.toggle(\"wide\",id===\"ipcal\"||id===\"chem\");" "" reflux_behave.cjs
 run "panel not registered active" "document.getElementById(\"panel-\"+id).classList.add(\"active\");" "" reflux_behave.cjs
 run "theme default flipped to dark" "data-theme=\"light\">" "data-theme=\"dark\">" reflux_behave.cjs
-run "structure-editor tab dropped from the bar" "<button class=\"tab-btn\" onclick=\"switchTab('chem')\">Structure Editor</button>" "" reflux_behave.cjs
+run "structure-editor tab dropped from the bar" "<button class=\"tab-btn\" onclick=\"switchTab('chem')\"><span class=\"tape\">Structure Editor</span></button>" "" reflux_behave.cjs
 run "missing-engine guard removed" "if (typeof Kekule === 'undefined' ||" "if (false && typeof Kekule === 'undefined' ||" reflux_behave.cjs
 run "static UI no longer built at load" "    buildElementPicker();\n    buildTemplateButtons();" "    buildElementPicker();" reflux_behave.cjs
 run "activation no longer boots the editor" "if (panel.classList.contains('active')){ obs.disconnect(); bootEditor(); }" "if (false){ obs.disconnect(); bootEditor(); }" reflux_behave.cjs
@@ -152,24 +152,43 @@ run "tab buttons drop below a 44px touch target" ".tab-btn{min-height:44px;}" ".
 run "theme toggle reverts to a 18x32 target" ".theme-toggle{min-width:44px;min-height:44px;" ".theme-toggle{min-width:18px;min-height:32px;" reflux_checks.cjs
 run "inputs lose their touch sizing" ".field input,.field select,.field .title-input{min-height:44px;}" "" reflux_checks.cjs
 run "footer link loses its touch sizing" ".footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;}" ".footer a{display:inline-flex;align-items:center;padding:0 4px;}" reflux_checks.cjs
-run "tablet breakpoint removed" "@media(max-width:900px){.content{padding:16px;}.tab-bar{padding:0 12px;}.tab-btn{padding:12px 14px;}}" "" reflux_checks.cjs
+run "tablet breakpoint removed" "@media(max-width:900px){.content{padding:22px 14px 20px;}" "@media(max-width:60px){.content{padding:22px 14px 20px;}" reflux_checks.cjs
 run "field cap lifted so inputs balloon again" "max-width:240px" "max-width:none" reflux_checks.cjs
 run "free-text fields lose their opt-out from the cap" ".field:has(.eq-input),.field:has(.title-input){max-width:none;}" "" reflux_checks.cjs
 run "active tab no longer scrolled into view" "if(ab.scrollIntoView)try{ab.scrollIntoView({block:\"nearest\",inline:\"center\"});}catch(e){}" "" reflux_checks.cjs
 runsplash "splash loses its touch-pointer block" "@media(pointer:coarse)" "@media(pointer:fine)"
-echo "--- Lab Book design system ---"
-run "body typeface reverts to IBM Plex" "--font-body:\"Source Sans 3\"," "--font-body:\"IBM Plex Sans\"," reflux_checks.cjs
-run "mono ligatures switched back on" "min-height:100vh;font-variant-ligatures:none;" "min-height:100vh;" reflux_checks.cjs
-runsplash "splash palette drifts from the toolbox" "--accent:#1F6F8B;" "--accent:#3a6aee;"
+echo "--- toolbox look ---"
+run "body typeface reverts to IBM Plex" "--font-body:\"Barlow\"," "--font-body:\"IBM Plex Sans\"," reflux_checks.cjs
+run "mono ligatures switched back on" "font-variant-ligatures:none;" "" reflux_checks.cjs
+runsplash "splash palette drifts from the toolbox" "--red:#C5141B;" "--red:#3a6aee;"
+runsplash "splash icon drifts from the toolbox" "content=\"#C5141B\"" "content=\"#1F6F8B\""
+runsplash "splash toolbox mark drifts from the toolbox" "<svg class=\"badge\"" "<svg class=\"badge\" opacity=\"0.5\""
+run "icon missing" "<link rel=\"icon\"" "<link rel=\"other\"" reflux_checks.cjs
+run "a colour name that is never set" "background:var(--red-lo)" "background:var(--red-low)" reflux_checks.cjs
+run "a drawer loses its label tape" "<span class=\"tape\">Unit Converter</span>" "Unit Converter" reflux_behave.cjs
+run "copyright missing from the footer" "<span id=\"footer-copy\"" "<span id=\"footer-none\"" reflux_behave.cjs
 echo "--- structure editor chips ---"
 run "element chips lose their panel classes" "b.className = 'chem-chip chem-el';" "b.className = 'chip el';" reflux_checks.cjs
 run "template chips lose their panel class" "b.className = 'chem-chip';" "b.className = 'chip';" reflux_behave.cjs
-runsplash "splash loses its tablet breakpoint" "@media(max-width:900px){.content{padding:24px 16px 32px;}}" ""
+runsplash "splash loses its tablet breakpoint" "@media(max-width:900px){.tool{padding:34px 14px 18px;}}" ""
 # The point of reflux_view.cjs: reflux_checks.cjs asserts that a rule was written, so a
 # defect that leaves every rule intact and breaks only the rendered result is
 # invisible to it. Neither of these two turns the static checker red.
 echo "--- rendered layout (browser) ---"
-run "content forced wider than a phone viewport" ".content{padding:24px;max-width:960px;" ".content{padding:24px;min-width:1200px;max-width:960px;" reflux_view.cjs
+run "content forced wider than a phone viewport" ".content{padding:28px 20px 24px;" ".content{min-width:1200px;padding:28px 20px 24px;" reflux_view.cjs
+run "drawers fall out of their two rows of four" "grid-template-columns:repeat(4,minmax(0,1fr));gap:6px" "grid-template-columns:repeat(8,minmax(0,1fr));gap:6px" reflux_view.cjs
+run "reagent answers go back to one long column" "#ch-results{display:grid;" "#ch-results{display:block;" reflux_view.cjs
+run "amount to charge no longer set large" ".result-value.key{font-size:26px;" ".result-value.key{" reflux_view.cjs
+run "warnings turn red" ".warn-tag{padding:4px 10px;border-radius:3px;background:var(--tag)" ".warn-tag{padding:4px 10px;border-radius:3px;background:var(--red)" reflux_view.cjs
+run "open drawer loses its yellow label" ".tab-btn.active .tape{background:var(--tag);color:var(--on-tag);" ".tab-btn.active .tape{" reflux_view.cjs
+run "light text too pale to read" "--text-muted:#4C545A;" "--text-muted:#8C949A;" reflux_view.cjs
+run "dark text too dim to read" "--text-muted:#B4BCC1;" "--text-muted:#6C747A;" reflux_view.cjs
+run "text on the dark liner takes the card colour" ".panel-title{font-size:28px;line-height:1.15;font-weight:700;color:var(--on-liner);}" ".panel-title{font-size:28px;line-height:1.15;font-weight:700;color:var(--text-primary);}" reflux_view.cjs
+run "impurity setting pokes out of its tray on a phone" "      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;" "      align-items: center;
+      gap: 0.35rem;" reflux_view.cjs
+runsplash "splash drawer text unreadable" "var(--red) 6px);color:#fff;text-decoration:none;" "var(--red) 6px);color:#C9804A;text-decoration:none;" reflux_view.cjs
 runsplash "splash footer link loses its touch sizing" ".footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;}" ".footer a{padding:0 4px;}" reflux_view.cjs
 # The bar must really scroll: the wait in this suite ends on a settled tab in
 # view, so a tab left off-screen has to run it out and fail.

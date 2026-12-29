@@ -156,6 +156,49 @@ async function measureChem(cdp, target, goto) {
   return m;
 }
 
+// Fills the page enough to show every kind of text: answers, the large figure, a
+// warning, and the parts of the impurity tab that only exist once a mode is set.
+const FILL = `(() => {
+  const set=(id,v)=>{const e=document.getElementById(id);e.value=v;
+    for(const t of ['input','change'])e.dispatchEvent(new Event(t,{bubbles:true}));};
+  set('ch-basis-wt','100');set('ch-basis-pur','98');
+  while(chReagents.length<3)addChReagent();
+  Object.assign(chReagents[0],{name:'Reagent A',ratioType:'wt/wt',ratio:'0.5',purity:'99'});
+  Object.assign(chReagents[1],{name:'Reagent B',ratioType:'wt/wt',ratio:'1.25',purity:'100'});
+  Object.assign(chReagents[2],{name:'Reagent C',ratioType:'mol/mol',ratio:'1.1',purity:'100'});
+  renderChReagents();calcCharge();
+  set('subMode','mode1');
+})()`;
+
+// Text against what is behind it, as rendered. A gradient counts at its worst
+// colour. The editor's own controls are the engine's and are left out.
+const CONTRAST = `(() => {
+  const rgb=s=>[...s.matchAll(/rgba?\\(([^)]+)\\)/g)].map(m=>m[1].split(',').map(Number)).filter(c=>c.length<4||c[3]>=0.99);
+  const lum=c=>{const f=c.slice(0,3).map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
+    return 0.2126*f[0]+0.7152*f[1]+0.0722*f[2];};
+  const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);};
+  const behind=e=>{for(;e;e=e.parentElement){const s=getComputedStyle(e),g=rgb(s.backgroundImage);
+    if(g.length)return g;const c=rgb(s.backgroundColor);if(c.length)return c;}return [[255,255,255]];};
+  const low=[];let seen=0;
+  for(const e of document.querySelectorAll('body *')){
+    if(e.closest('#chem-composer-host,script,style,svg'))continue;
+    const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+    if(!r.width||!r.height||s.visibility==='hidden')continue;
+    const field=e.matches('select,input:not([type=radio],[type=checkbox],[type=file])');
+    if(!field&&![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;
+    const c=rgb(s.color)[0];if(!c)continue;seen++;
+    const w=Math.min(...behind(e).map(b=>ratio(c,b)));
+    if(w<4.5)low.push((e.id||e.className||e.tagName)+' '+w.toFixed(2));
+  }
+  return {seen,low:[...new Set(low)].slice(0,4)};
+})()`;
+
+// Anything drawn past the right-hand edge of the tray it lies in.
+const ESCAPED = `(() => [...document.querySelectorAll('.calc-panel.active :is(input,select,button,table,.result-value)')]
+  .filter(e=>{const t=e.closest('.card,.step,.chem-card'),r=e.getBoundingClientRect();
+    return t&&r.width&&!e.closest('.scroll-x,#chem-composer-host')&&r.right>t.getBoundingClientRect().right;})
+  .map(e=>e.id||e.className||e.tagName).slice(0,4))()`;
+
 (async () => {
   const bin = findBrowser();
   if (!bin) {
@@ -210,6 +253,16 @@ async function measureChem(cdp, target, goto) {
       chk(over <= 0, 'no sideways scroll on #' + t + ' at 375px (overflow ' + over + 'px)');
     }
 
+    // The same for the trays inside the page: a wide control can poke out of its
+    // tray and still not widen the document.
+    await evaluate(cdp, sessionId, FILL);
+    const out = [];
+    for (const t of TABS) {
+      await evaluate(cdp, sessionId, `switchTab('${t}')`);
+      out.push(...await evaluate(cdp, sessionId, ESCAPED));
+    }
+    chk(out.length === 0, 'nothing pokes out of its tray at 375px (' + out + ')');
+
     // Deep-linking to a late tab has to bring it into the scrolling bar, or the
     // page opens with no visible active state at all.
     // The bar scrolls smoothly, so the tab glides in over some 300ms, later on a
@@ -247,6 +300,43 @@ async function measureChem(cdp, target, goto) {
     chk(fields.length > 0 && Math.max(...fields) <= 240,
       'no field is wider than its 240px cap at 1440px (widest ' + Math.max(...fields) + 'px)');
 
+    // The toolbox itself: two rows of four drawers, the open one marked in yellow,
+    // answers side by side, and the figure to charge the largest thing among them.
+    await evaluate(cdp, sessionId, FILL);
+    const look = await evaluate(cdp, sessionId, `(() => {
+      const at=(s,k)=>[...document.querySelectorAll(s)].map(e=>Math.round(e.getBoundingClientRect()[k]));
+      const paint=s=>{const e=document.querySelector(s);return e?getComputedStyle(e).backgroundColor:'missing';};
+      const size=s=>parseFloat(getComputedStyle(document.querySelector(s)).fontSize);
+      return {rows:new Set([...document.querySelectorAll('.tab-btn')].map(e=>e.offsetTop)).size,
+              cols:new Set(at('.tab-btn','left')).size,
+              res:at('#ch-results .res:not(.res-basis)','top'),
+              open:paint('.tab-btn.active .tape'),shut:paint('.tab-btn:not(.active) .tape'),
+              warn:paint('#ch-results .warn-tag'),
+              key:size('#ch-results .result-value.key'),plain:size('#ch-results .result-value:not(.key)')};
+    })()`);
+    chk(look.rows === 2 && look.cols === 4, 'eight drawers in two rows of four (got ' + look.rows + ' rows, ' + look.cols + ' across)');
+    chk(look.res.length === 3 && look.res[0] === look.res[1], 'reagent answers sit side by side (tops ' + look.res + ')');
+    chk(look.key >= look.plain * 1.5, 'amount to charge is set large (' + look.key + ' vs ' + look.plain + 'px)');
+    const yellow = 'rgb(255, 210, 26)';
+    chk(look.open === yellow && look.shut !== yellow, 'the open drawer, and only that, has the yellow label');
+    chk(look.warn === yellow, 'a warning is a yellow tag, never red (got ' + look.warn + ')');
+
+    // Text must be readable on whatever it lies on, on every tab in both themes.
+    for (const theme of ['light', 'dark']) {
+      await evaluate(cdp, sessionId, `document.documentElement.setAttribute('data-theme','${theme}')`);
+      await sleep(250);                     // colours that fade settle first
+      const low = [];
+      let seen = 0;
+      for (const t of TABS) {
+        await evaluate(cdp, sessionId, `switchTab('${t}')`);
+        const r = await evaluate(cdp, sessionId, CONTRAST);
+        seen += r.seen;
+        low.push(...r.low.map(x => t + ': ' + x));
+      }
+      chk(seen > 200 && low.length === 0, theme + ' text stands out from its background at 4.5:1 or better (' +
+        seen + ' pieces; ' + low.slice(0, 4) + ')');
+    }
+
     // The equation field opts out of that cap through :has(). If :has() ever stops
     // matching, this is what notices - the cap would silently shrink the editor.
     await goto(url(path.basename(FILE)) + '#equation');
@@ -281,6 +371,12 @@ async function measureChem(cdp, target, goto) {
     big(splash.open, 'splash open-toolbox button');
     big(splash.footer, 'splash footer link');
     chk(splash.columns === 1, 'splash cards collapse to one column at 375px (got ' + splash.columns + ')');
+    for (const theme of ['light', 'dark']) {
+      await evaluate(cdp, sessionId, `document.documentElement.setAttribute('data-theme','${theme}')`);
+      await sleep(250);
+      const r = await evaluate(cdp, sessionId, CONTRAST);
+      chk(r.seen > 15 && r.low.length === 0, 'splash ' + theme + ' text stands out from its background (' + r.low + ')');
+    }
     chk(splash.cards === TABS.length, 'splash still shows one card per tab (got ' + splash.cards + ')');
 
     cdp.close();

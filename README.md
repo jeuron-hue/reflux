@@ -238,8 +238,14 @@ separate job.
 
 Two pages. `index.html` is the splash page: one stylesheet, one script in an
 IIFE, no inline handlers, and no dependency on `reflux.html` beyond the links.
-It shares the toolbox palette, typefaces and theme key deliberately, so a theme
-chosen on either page is the one the other opens with.
+It shares the toolbox palette, typefaces, icon and theme key deliberately, so a
+theme chosen on either page is the one the other opens with.
+
+Both pages are drawn as a mechanic's toolbox: a red box, one drawer per tool with
+its name on label tape, and a dark liner inside that the cards lie on. Red is the
+box and the main buttons only. A warning is black on yellow, and yellow also marks
+the open drawer and the chosen mode. The icon is a PNG and an SVG written into the
+head of each page, so there is no image file to go missing.
 
 `reflux.html` is the toolbox itself: three authored scripts, plus two vendored
 engine blocks.
@@ -313,7 +319,8 @@ The three see different things, and the difference is the point.
 written but not that it rendered. `reflux_behave.cjs` drives the page under
 jsdom, which does no layout, so every box there measures zero and no size can
 be asserted. `reflux_view.cjs` is the only one that catches a layout defect
-that leaves every rule intact.
+that leaves every rule intact. It also measures the contrast of the text on every
+tab, in both themes, against what is really behind it.
 
 `reflux_e2e.cjs` builds LabSolutions-shaped fixtures in memory, drives the real
 file input, and checks computed RRT and Area% values against hand arithmetic.
@@ -327,7 +334,7 @@ results and every export path go quiet until Calculate is pressed again. It
 asserts the invariant the old defect broke, that every exported row is the
 width of its header row, and that a rename still leaves the results standing.
 
-`reflux_mutate.sh` injects a hundred and forty-two deliberate defects and
+`reflux_mutate.sh` injects a hundred and seventy-six deliberate defects and
 confirms each one turns a suite red. Some of them mutate the files around
 `reflux.html` instead (`index.html`, `.gitattributes`, `licences/`,
 `CHANGELOG.md` and the tag workflow), so the cross-file assertions are proven

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!--
-  Reflux v3.0.3 - Process Chemistry Toolbox
+  Reflux v3.1.0 - Process Chemistry Toolbox
   (c) Gary Chan
 
   VENDORED ENGINE (Structure Editor tab)
@@ -21,234 +21,243 @@
   In CHANGELOG.md, newest first.
 -->
 <title>Reflux</title>
+<meta name="theme-color" content="#C5141B">
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23D0111B'/%3E%3Cpath d='M172 196v-52a28 28 0 0 1 28-28h112a28 28 0 0 1 28 28v52' fill='none' stroke='%23F4F6F6' stroke-width='36'/%3E%3Cpath d='M104 184h304a32 32 0 0 1 32 32v44H72v-44a32 32 0 0 1 32-32z' fill='%23F4F6F6'/%3E%3Crect x='72' y='278' width='368' height='58' fill='%23F4F6F6'/%3E%3Cpath d='M72 354h368v36a24 24 0 0 1-24 24H96a24 24 0 0 1-24-24z' fill='%23F4F6F6'/%3E%3Crect x='186' y='295' width='140' height='24' rx='12' fill='%23D0111B'/%3E%3Crect x='186' y='372' width='140' height='24' rx='12' fill='%23D0111B'/%3E%3Crect x='226' y='206' width='60' height='54' rx='10' fill='%23D0111B'/%3E%3C/svg%3E">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha512-AXreDm/maQt99+BKeuV5VUY8x0xBAZPX6OYenHRlRwG/C35PKcZ7GQXITTR8Zf3cLHeTfwVDLEMBBPf7laKtAA==" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.1/math.min.js" integrity="sha512-W5AfHbUHszM62m+dBEoG7SkMXrOW++rJVHqPQlilh2BiXtxjsEB2taHXCV8qW7WnTnX9xBMuyfmFLYCWkOgi2A==" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" integrity="sha512-dlPw+ytv/6JyepmelABrgeYgHI0O+frEwgfnPdXDTOIZz+eDgfW07QXG02/O8COfivBdGNINy+Vex+lYmJ5rxw==" crossorigin="anonymous"></script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;500;600&display=swap');
-  /* Lab Book palette. Dark is a lifted slate, never black; each layer up is a
-     step lighter and borders do the separating that shadows would. */
+  @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Overpass+Mono:wght@700&display=swap');
+  /* The page is a mechanic's toolbox: red enamel, steel pulls, label tape, and a
+     dark ribbed liner that the trays (cards) lie on. Red is the box and the main
+     button, so it never marks a fault: warnings are black on yellow (--tag). */
   :root, [data-theme="dark"] {
-    --bg-primary:#182026;--bg-secondary:#222C33;--bg-card:#222C33;--bg-input:#182026;
-    --border:#34414A;--border-strong:#6E7D87;--border-focus:#66BAD6;--text-primary:#E8EDF0;--text-secondary:#9BAAB3;
-    --text-muted:#9BAAB3;--accent:#66BAD6;--accent-dim:#1E3A45;--on-accent:#0E1B1F;
-    --warning:#E57373;--warning-bg:rgba(229,115,115,0.12);--success:#5BBF85;--watch:#E0A84A;
-    --font-body:"Source Sans 3",system-ui,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,monospace;
+    --bg-primary:#1B1F21;--bg-secondary:#343A3E;--bg-card:#24282B;--bg-input:#14171A;
+    --border:#3B4247;--border-strong:#7F8A91;--border-focus:#8AB8FF;--text-primary:#F1F3F2;--text-secondary:#B4BCC1;
+    --text-muted:#B4BCC1;--accent:#F1F3F2;--accent-dim:#343A3E;--success:#7AD9A0;
+    --tag:#FFD21A;--on-tag:#14171A;--red:#A11016;--red-hi:#C4262C;--red-lo:#57060A;
+    --wall:#1D2022;--hole:#0E1011;--liner:#101213;--rib:#181B1D;--on-liner:#F5F6F5;--on-liner-soft:#C9CFD1;
+    --steel-hi:#A9B2B7;--steel-lo:#7F8A91;--plate-hi:#343A3E;--plate-lo:#2A2F33;--grip:#4B5358;--grip-hi:#7D878D;
+    --font-body:"Barlow",system-ui,sans-serif;--font-mono:"Overpass Mono",ui-monospace,monospace;
   }
   [data-theme="light"] {
-    --bg-primary:#F7F8F6;--bg-secondary:#FFFFFF;--bg-card:#FFFFFF;--bg-input:#F7F8F6;
-    --border:#DDE3E6;--border-strong:#7A8A94;--border-focus:#1F6F8B;--text-primary:#1E2A33;--text-secondary:#5B6B75;
-    --text-muted:#5B6B75;--accent:#1F6F8B;--accent-dim:#E3EEF2;--on-accent:#FFFFFF;
-    --warning:#B23A3A;--warning-bg:rgba(178,58,58,0.08);--success:#2E7D4F;--watch:#B7791F;
+    --bg-primary:#ECEFEF;--bg-secondary:#E1E5E7;--bg-card:#F7F8F6;--bg-input:#FFFFFF;
+    --border:#CDD3D6;--border-strong:#747E85;--border-focus:#0B57D0;--text-primary:#14171A;--text-secondary:#4C545A;
+    --text-muted:#4C545A;--accent:#14171A;--accent-dim:#E1E5E7;--success:#17603A;
+    --red:#C5141B;--red-hi:#D4262C;--red-lo:#86090E;
+    --wall:#D3D7D6;--hole:#B4BAB9;--liner:#2A2D30;--rib:#33373A;
+    --steel-hi:#F1F4F5;--steel-lo:#B9C1C6;--plate-hi:#E9EDEF;--plate-lo:#D5DBDF;--grip:#1A1C1E;--grip-hi:#4A4F53;
   }
   *{margin:0;padding:0;box-sizing:border-box;}
-  body{font-family:var(--font-body);background:var(--bg-primary);color:var(--text-primary);font-size:14px;line-height:1.5;min-height:100vh;font-variant-ligatures:none;}
-  .header{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;border-bottom:1px solid var(--border);background:var(--bg-secondary);background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:12px 12px;gap:16px;}
-  .header-left{display:flex;flex-direction:column;gap:1px;}
-  .header h1{font-family:var(--font-body);font-size:16px;font-weight:600;letter-spacing:0;}
-  .header h1 span{color:var(--accent);}
-  .header-sub{font-size:10px;color:var(--text-muted);font-family:var(--font-mono);letter-spacing:0.2px;}
-  .header-right{display:flex;align-items:center;gap:12px;}
-  .theme-toggle{font-family:var(--font-mono);font-size:18px;background:none;border:none;cursor:pointer;padding:4px;color:var(--text-secondary);transition:color 0.2s;}
-  .theme-toggle:hover{color:var(--text-primary);}
-  /* Eight tabs overflow a phone-width bar. The paired local/scroll gradients are
-     the standard scroll-shadow trick: the local layers ride the content and mask
-     the shadow at whichever end is already reached, so a shadow shows only where
-     there is more tab to scroll to. Without it the bar reads as four tabs. */
-  .tab-bar{display:flex;gap:0;padding:0 24px;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:thin;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;
-    background:linear-gradient(to right,var(--bg-secondary) 40%,transparent) left center/28px 100% no-repeat local,
-               linear-gradient(to left,var(--bg-secondary) 40%,transparent) right center/28px 100% no-repeat local,
-               radial-gradient(farthest-side at 0 50%,rgba(0,0,0,0.16),transparent) left center/10px 100% no-repeat scroll,
-               radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,0.16),transparent) right center/10px 100% no-repeat scroll,
-               var(--bg-secondary);}
-  .tab-btn{font-family:var(--font-body);font-size:13px;font-weight:600;padding:12px 20px;background:none;border:none;color:var(--text-secondary);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all 0.2s;}
-  .tab-btn:hover{color:var(--text-primary);background:var(--accent-dim);}
-  .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
-  .content{padding:24px;max-width:960px;margin:0 auto;}
-  body.wide .content{max-width:1400px;}
+  body{font-family:var(--font-body);font-weight:500;font-variant-numeric:tabular-nums;background:radial-gradient(circle,var(--hole) 2.5px,transparent 3px) 0 0/28px 28px var(--wall);color:var(--text-primary);font-size:16px;line-height:1.45;min-height:100vh;padding:20px 16px 48px;font-variant-ligatures:none;}
+  :focus-visible{outline:3px solid var(--border-focus);outline-offset:2px;}
+
+  /* The box: carry handle, lid (header), drawer fronts, open drawer, front lip (footer). */
+  .chest{max-width:1008px;margin:0 auto;}
+  .grip{width:min(300px,56%);height:40px;margin:0 auto -4px;border:13px solid var(--grip);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:inset 0 2px 0 var(--grip-hi);}
+  .header{display:flex;align-items:center;gap:14px;padding:16px 20px 20px;border-radius:14px 14px 0 0;background:linear-gradient(var(--red-hi),var(--red) 14px);color:#fff;box-shadow:inset 0 -5px 0 var(--red-lo);}
+  .badge{flex:none;width:56px;height:48px;}
+  .header h1{font-size:30px;line-height:1;font-weight:700;}
+  .header h1 small{display:block;margin-top:5px;font-size:16px;line-height:1.3;font-weight:500;}
+  .theme-toggle{margin-left:auto;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--red-lo);color:#fff;font:500 20px/1 var(--font-body);cursor:pointer;}
+  .header :focus-visible,.tab-bar :focus-visible,.footer :focus-visible{outline-color:#fff;}
+  .tape{display:inline-block;padding:3px 9px;border-radius:2px;background:#141414;color:#fff;font:700 14px/1.45 var(--font-mono);text-transform:uppercase;white-space:nowrap;text-shadow:0 0 1px #fff;}
+  /* Eight drawers, two rows of four. Too narrow for that and they become one row
+     that scrolls, sized so that a drawer always shows cut off at the edge: that
+     is what says there are more. */
+  .tab-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;background:var(--red-lo);scroll-behavior:smooth;}
+  .tab-btn{position:relative;height:64px;padding:23px 4px 0;border:0;border-radius:4px;background:linear-gradient(var(--red-hi),var(--red) 5px);box-shadow:0 2px 0 rgba(0,0,0,0.35);cursor:pointer;transition:transform 0.16s;}
+  .tab-btn::before{content:"";position:absolute;left:10px;right:10px;top:8px;height:8px;border-radius:4px;background:linear-gradient(var(--steel-hi),var(--steel-lo));box-shadow:0 2px 2px rgba(0,0,0,0.45);}
+  .tab-btn:hover .tape{background:#3A3F43;}
+  .tab-btn.active{transform:translateY(6px);box-shadow:0 -6px 0 #000,0 10px 12px rgba(0,0,0,0.5);z-index:1;}
+  .tab-btn.active .tape{background:var(--tag);color:var(--on-tag);text-shadow:none;}
+  .content{padding:28px 20px 24px;border:solid;border-width:0 10px;border-image:linear-gradient(90deg,var(--steel-lo),var(--steel-hi)) 1;background:repeating-linear-gradient(90deg,var(--liner) 0 7px,var(--rib) 7px 9px);}
+  body.wide .chest{max-width:1448px;}
   .calc-panel{display:none;}.calc-panel.active{display:block;}
-  .panel-title{font-size:18px;font-weight:600;margin-bottom:4px;}
-  .panel-desc{font-size:12px;color:var(--text-secondary);margin-bottom:20px;}
-  .card{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:20px;margin-bottom:16px;}
-  .card-label{font-family:var(--font-body);font-size:15px;font-weight:600;color:var(--text-primary);letter-spacing:0;margin-bottom:12px;}
-  .field-row{display:flex;gap:12px;align-items:flex-end;margin-bottom:10px;flex-wrap:wrap;}
+  /* Straight on the liner, which is dark in both themes. */
+  .panel-title{font-size:28px;line-height:1.15;font-weight:700;color:var(--on-liner);}
+  .panel-desc{color:var(--text-secondary);}
+  .calc-panel>.panel-desc{margin:6px 0 16px;max-width:80ch;color:var(--on-liner-soft);}
+  .calc-panel>.field-row label{color:var(--on-liner-soft);}
+  #agi-source{margin-top:14px;font-size:14px;max-width:90ch;color:var(--on-liner-soft);}
+  .card{background:var(--bg-card);border-radius:8px;padding:20px;margin-bottom:16px;box-shadow:0 3px 0 rgba(0,0,0,0.45);}
+  .card-label{font-size:20px;line-height:1.2;font-weight:700;color:var(--text-primary);margin-bottom:14px;}
+  .field-row{display:flex;gap:12px;align-items:flex-end;margin-bottom:12px;flex-wrap:wrap;}
+  .card>.field-row:last-child,.dynamic-row .field-row:last-child{margin-bottom:0;}
   /* flex:1 alone sized a field by how many shared its row, so a two-field row
      stretched 6-character numbers to ~290px. The cap evens the rows out; the
      free-text fields that genuinely want the width opt back out below. */
-  .field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:110px;max-width:240px;}
+  .field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:110px;max-width:240px;}
   .field:has(.eq-input),.field:has(.title-input){max-width:none;}
-  .field label{font-size:11px;color:var(--text-secondary);font-weight:500;}
-  .field input,.field select{font-family:var(--font-mono);font-size:13px;padding:8px 10px;background:var(--bg-input);border:1px solid var(--border-strong);border-radius:4px;color:var(--text-primary);outline:none;transition:border-color 0.2s;}
-  .field input:focus,.field select:focus{border-color:var(--border-focus);box-shadow:0 0 0 2px var(--accent-dim);}
-  .field select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%238a8d9a' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;}
-  .field .title-input{font-family:var(--font-body);font-size:14px;font-weight:600;background:var(--bg-input);border:1px solid var(--border-strong);border-radius:4px;padding:8px 10px;color:var(--text-primary);}
-  .field .title-input:focus{border-color:var(--border-focus);box-shadow:0 0 0 2px var(--accent-dim);}
-  .btn{font-family:var(--font-body);font-size:13px;font-weight:600;padding:8px 16px;border:1px solid var(--border-strong);border-radius:4px;cursor:pointer;transition:all 0.2s;background:var(--bg-card);color:var(--text-secondary);}
-  .btn:hover{border-color:var(--accent);color:var(--text-primary);}
-  .btn-accent{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
-  .btn-accent:hover{background:var(--accent);color:var(--on-accent);filter:brightness(1.08);}
-  .btn-sm{padding:4px 10px;font-size:11px;}
-  .btn-danger{color:var(--warning);border-color:transparent;background:none;padding:4px 8px;}
-  .btn-danger:hover{background:var(--warning-bg);}
-  .btn-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
-  .result-box{background:var(--bg-input);border:1px solid var(--border);border-radius:4px;padding:12px 16px;margin-top:8px;}
-  .result-line{display:flex;justify-content:space-between;align-items:center;padding:4px 0;}
-  .result-label{font-size:12px;color:var(--text-secondary);}
-  .result-value{font-family:var(--font-mono);font-size:14px;font-weight:600;color:var(--accent);}
-  .result-value.warning{color:var(--warning);}.result-value.success{color:var(--success);}
-  .dynamic-row{display:flex;gap:8px;align-items:flex-end;margin-bottom:8px;padding:12px;background:var(--bg-input);border-radius:4px;border:1px solid var(--border);flex-wrap:wrap;}
-  .dynamic-row .field{min-width:100px;}
-  .sep{height:1px;background:var(--border);margin:12px 0;}
-  .mode-toggle{display:inline-flex;gap:0;border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:8px;}
-  .mode-btn{font-family:var(--font-body);font-size:12px;padding:6px 14px;background:var(--bg-input);border:none;color:var(--text-secondary);cursor:pointer;transition:all 0.2s;}
-  .mode-btn.active{background:var(--accent);color:var(--on-accent);}
-  .eq-input{font-family:var(--font-mono)!important;font-size:14px!important;width:100%;}
-  .eq-step{padding:12px;background:var(--bg-input);border:1px solid var(--border);border-radius:4px;margin-bottom:8px;}
-  .fn-ref{font-family:var(--font-mono);font-size:11px;color:var(--text-muted);padding:8px 12px;background:var(--bg-input);border-radius:4px;margin-top:8px;line-height:1.8;}
-  .reagent-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
-  .reagent-header span{font-family:var(--font-body);font-size:12px;color:var(--text-muted);}
-  .note-text{font-size:11px;color:var(--text-muted);font-style:italic;margin-top:4px;}
-  .step-card{border-left:3px solid var(--accent);}
-  .step-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
-  .section-label{font-family:var(--font-mono);font-size:11px;font-weight:500;color:var(--accent);letter-spacing:0.04em;margin-bottom:8px;margin-top:12px;}
-  .output-block{padding:10px;background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;margin-bottom:8px;}
-  .output-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
-  .output-header span{font-family:var(--font-body);font-size:12px;color:var(--text-muted);}
-  .product-radio{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text-muted);cursor:pointer;margin-top:4px;}
-  .product-radio input{cursor:pointer;}
-  .block-mode-bar{display:flex;gap:0;border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:16px;width:fit-content;}
-  .block-mode-btn{font-family:var(--font-body);font-size:12px;padding:7px 18px;background:var(--bg-input);border:none;color:var(--text-secondary);cursor:pointer;transition:all 0.2s;border-right:1px solid var(--border);}
-  .block-mode-btn:last-child{border-right:none;}
-  .block-mode-btn.active{background:var(--accent);color:var(--on-accent);}
-  .scope-pill{display:inline-block;font-family:var(--font-body);font-size:12px;padding:2px 8px;background:var(--accent-dim);color:var(--accent);border-radius:4px;margin:2px 4px 2px 0;}
-  .scope-bar{margin:4px 0 8px 0;min-height:20px;}
-  .scope-bar-label{font-family:var(--font-body);font-size:12px;color:var(--text-muted);margin-bottom:4px;}
+  .field label{font-size:14px;line-height:1.25;color:var(--text-secondary);}
+  .field input,.field select{width:100%;height:44px;padding:0 11px;font-family:var(--font-body);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;background-color:var(--bg-input);border:1px solid var(--border-strong);border-radius:4px;color:var(--text-primary);box-shadow:inset 0 2px 2px rgba(0,0,0,0.1);}
+  ::placeholder{color:var(--text-muted);opacity:1;font-size:14px;font-weight:500;}
+  .field select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23747E85' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:26px;}
+  .btn{font-family:var(--font-body);font-size:16px;font-weight:700;min-height:44px;padding:0 20px;border:1px solid var(--border-strong);border-radius:5px;cursor:pointer;background:linear-gradient(var(--steel-hi),var(--steel-lo));color:#14171A;}
+  .btn:hover,.btn-accent:hover{filter:brightness(1.07);}
+  .btn-accent{border-color:var(--red-lo);background:linear-gradient(var(--red-hi),var(--red) 6px);color:#fff;}
+  .btn-danger{min-width:44px;padding:0 8px;border-color:transparent;background:none;color:var(--text-primary);}
+  .btn-danger:hover{background:var(--bg-secondary);filter:none;}
+  .btn-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+  /* Results read off a steel plate. The line that says what to charge is ruled
+     off and set large (.key); a fault or a doubt is a yellow tag. */
+  .result-box{background:linear-gradient(var(--plate-hi),var(--plate-lo));border-radius:6px;padding:12px 16px;margin-top:8px;}
+  .result-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 0;max-width:560px;}
+  .result-value{font-weight:600;text-align:right;}
+  .result-line:has(.key){margin:6px 0;padding:6px 0;border:solid var(--text-primary);border-width:2px 0;font-weight:700;}
+  .result-value.key{font-size:26px;line-height:1.15;font-weight:700;white-space:nowrap;}
+  .result-value.warning,.warn-tag{padding:4px 10px;border-radius:3px;background:var(--tag);color:var(--on-tag);font-weight:600;}
+  .result-value.success{color:var(--success);}
+  .warn-tag{width:fit-content;}
+  .soft{color:var(--text-muted);}
+  #ch-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:4px 36px;}
+  .res{padding:8px 0;}
+  .res .result-line{max-width:none;}
+  .res-name{font-size:17px;font-weight:700;margin-bottom:4px;overflow-wrap:anywhere;}
+  .res-basis{grid-column:1/-1;display:grid;grid-template-columns:subgrid;gap:0 36px;border-bottom:1px solid var(--border-strong);}
+  .res-basis .res-name{grid-column:1/-1;}
+  .dynamic-row,.eq-step{display:flex;gap:12px;align-items:flex-end;padding:14px 0;border-top:2px solid var(--border);flex-wrap:wrap;}
+  .eq-step{display:block;}
+  .sep{height:1px;max-width:560px;background:var(--border-strong);margin:10px 0;}
+  .mode-toggle,.block-mode-bar{display:flex;flex-wrap:wrap;width:fit-content;max-width:100%;border:1px solid var(--border-strong);border-radius:5px;overflow:hidden;margin-bottom:14px;}
+  .field-row+.mode-toggle,.step-header+.block-mode-bar{margin-top:12px;}
+  .mode-btn,.block-mode-btn{font-family:var(--font-body);font-size:15px;font-weight:600;min-height:40px;padding:6px 16px;border:0;cursor:pointer;background:var(--bg-input);color:var(--text-primary);}
+  .mode-btn:hover,.block-mode-btn:hover{background:var(--bg-secondary);}
+  .mode-btn.active,.block-mode-btn.active{background:var(--tag);color:var(--on-tag);}
+  .eq-input,.fn-ref,.card code{font-family:var(--font-mono)!important;}
+  .eq-input{font-size:15px!important;}
+  .fn-ref small{font-size:13px;}
+  .fn-ref{font-size:14px;line-height:1.9;color:var(--text-secondary);}
+  .reagent-header,.output-header,.step-header{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-bottom:4px;font-weight:600;}
+  .note-text{font-size:14px;color:var(--text-muted);margin-top:4px;}
+  .section-label{font-size:16px;font-weight:700;margin:14px 0 8px;}
+  .output-block{padding:10px 14px;background:var(--bg-primary);border-radius:6px;margin-bottom:10px;}
+  .product-radio{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text-secondary);cursor:pointer;margin-top:4px;}
+  .product-radio input{cursor:pointer;width:18px;height:18px;accent-color:var(--red);}
+  .scope-pill{display:inline-block;font-size:14px;font-weight:600;padding:2px 9px;background:var(--accent-dim);border-radius:3px;margin:2px 4px 2px 0;}
+  .scope-bar{margin:0 0 10px;min-height:20px;}
+  .scope-bar-label{font-size:14px;color:var(--text-muted);margin-bottom:4px;}
   .pres-sync-row{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;}
   .pres-sync-row .field{min-width:140px;}
-  .pres-sync-row .field label .pres-ref{font-size:11px;color:var(--text-muted);}
-  .agi-table{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:12px;}
-  .agi-table th,.agi-table td{padding:6px 10px;border:1px solid var(--border);text-align:right;}
-  .agi-table th{background:var(--bg-input);color:var(--text-secondary);font-weight:500;text-align:center;font-size:11px;}
-  .agi-table td:first-child{text-align:left;color:var(--text-secondary);font-size:11px;}
-  .agi-table td.agi-val{color:var(--accent);font-weight:600;}
-  .agi-table .agi-unit{color:var(--text-muted);font-size:10px;font-weight:400;}
-  .footer{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;border-top:1px solid var(--border);background:var(--bg-secondary);font-family:var(--font-body);font-size:12px;color:var(--text-muted);}
-  .footer a{color:var(--accent);text-decoration:none;}
-  .footer a:hover{text-decoration:underline;}
-  .mc-solved{background:var(--accent-dim);border-color:var(--accent)!important;}
-  /* Tablet and small-laptop band. Below 900px the desktop rules used to apply
-     verbatim, so a 700px window kept 24px padding and a content column it could
-     not fill. Declared before the 600px block so the narrower one still wins. */
-  @media(max-width:900px){.content{padding:16px;}.tab-bar{padding:0 12px;}.tab-btn{padding:12px 14px;}}
-  @media(max-width:600px){.content{padding:12px;}.field-row{flex-direction:column;gap:8px;}.field{min-width:100%;max-width:none;}.tab-bar{padding:0 8px;}.tab-btn{padding:10px 12px;font-size:11px;}.pres-sync-row{flex-direction:column;}.header{padding:10px 12px;}.header h1{font-size:13px;}}
+  .agi-table{width:100%;border-collapse:collapse;}
+  .agi-table th,.agi-table td{padding:7px 10px;border:1px solid var(--border);text-align:right;}
+  .agi-table th{background:var(--bg-secondary);font-size:14px;font-weight:600;text-align:center;}
+  .agi-table td:first-child{text-align:left;}
+  .agi-table td.agi-val{font-weight:600;}
+  .agi-table .agi-unit{color:var(--text-muted);font-size:14px;}
+  .footer{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:40px 20px 14px;border-radius:0 0 12px 12px;background:linear-gradient(var(--red-hi),var(--red) 8px);color:#fff;box-shadow:0 8px 0 var(--red-lo),0 22px 24px rgba(0,0,0,0.35);}
+  .footer::before{content:"";position:absolute;left:20px;right:20px;top:14px;height:14px;border-radius:7px;background:linear-gradient(var(--steel-hi),var(--steel-lo));box-shadow:0 4px 4px rgba(0,0,0,0.45);}
+  .footer a{color:#fff;}
+  .mc-solved{background-color:var(--accent-dim)!important;border-width:2px!important;}
+  /* Below 900px the drawers go to one scrolling row and the trays tighten.
+     Declared before the 600px block so the narrower one still wins. */
+  @media(max-width:900px){.content{padding:22px 14px 20px;}.tab-bar{display:flex;overflow-x:auto;scrollbar-width:none;padding:14px 8px 12px;-webkit-overflow-scrolling:touch;}.tab-btn{flex:0 0 max(176px,22%);}}
+  @media(max-width:600px){body{padding:12px 8px 32px;}.header{padding:14px 12px 18px;gap:12px;}.header h1 small{font-size:14px;}.tab-btn{flex-basis:158px;}.tab-btn .tape{font-size:12.5px;padding:3px 6px;}.content{padding:22px 8px 18px;border-width:0 5px;}.card{padding:16px 14px;}.result-box{padding:8px 12px;}
+    .field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}.field{min-width:0;max-width:none!important;}.field:only-child,.field:has(.eq-input),.field:has(.title-input),.field:has(#agi-type),.field:has(#agi-crit){grid-column:1/-1;}.mode-btn,.block-mode-btn{flex:1 1 auto;padding:6px 10px;}.pres-sync-row{flex-direction:column;align-items:stretch;}.agi-table th,.agi-table td{padding:6px 5px;font-size:14px;}}
   /* Touch input, keyed off the pointer rather than the width so a large tablet
-     gets it too. The toggle measured 18x32 and the row-remove control 28x26;
-     44px is the smallest reliably hittable target. */
+     gets it too. 44px is the smallest reliably hittable target. */
   @media(pointer:coarse){
-    .theme-toggle{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0;}
+    .theme-toggle{min-width:44px;min-height:44px;padding:0;}
     .tab-btn{min-height:44px;}
     .field input,.field select,.field .title-input{min-height:44px;}
     .btn{min-height:44px;}
-    .btn-sm,.btn-danger{min-width:44px;min-height:44px;}
+    .btn-danger{min-width:44px;min-height:44px;}
     .mode-btn,.block-mode-btn{min-height:44px;}
     .footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;}
   }
+  @media(prefers-reduced-motion:reduce){.tab-bar{scroll-behavior:auto;}.tab-btn{transition:none;}}
 
   /* ==================== IMPURITY PROFILE (scoped) ==================== */
 #panel-ipcal {
-      --bg: #222C33;
-      --bg-card: #222C33;
-      --bg-card-blank: #1E3A45;
-      --bg-input: #182026;
-      --bg-btn: #222C33;
-      --bg-btn-hover: #1E3A45;
-      --border: #34414A;
-      --border-light: #6E7D87;
-      --text: #E8EDF0;
-      --text-muted: #9BAAB3;
-      --text-heading: #E8EDF0;
-      --accent: #66BAD6;
-      --accent-dim: #6E7D87;
-      --danger: #E57373;
-      --danger-dim: #E57373;
-      --row-blue: #66BAD6;
-      --row-red: #E57373;
-      --group-border: #6E7D87;
-      --sticky-bg: #222C33;
-      --highlight: #E57373;
-      --highlight-text: #182026;
-      font-family: var(--font-body);
+      --bg: #24282B;
+      --bg-card: #1B1F21;
+      --bg-card-blank: #343A3E;
+      --bg-input: #14171A;
+      --border: #3B4247;
+      --border-light: #7F8A91;
+      --text: #F1F3F2;
+      --text-muted: #B4BCC1;
+      --text-heading: #F1F3F2;
+      --accent: #F1F3F2;
+      --accent-dim: #7F8A91;
+      --row-blue: #8AB8FF;
+      --row-red: #FF9A9A;
+      --group-border: #7F8A91;
+      --sticky-bg: #343A3E;
       line-height: 1.45;
       color: var(--text);
     }
 [data-theme="light"] #panel-ipcal {
-      --bg: #FFFFFF;
-      --bg-card: #FFFFFF;
-      --bg-card-blank: #E3EEF2;
+      --bg: #F7F8F6;
+      --bg-card: #ECEFEF;
+      --bg-card-blank: #D5DBDF;
       --bg-input: #FFFFFF;
-      --bg-btn: #F7F8F6;
-      --bg-btn-hover: #E3EEF2;
-      --border: #DDE3E6;
-      --border-light: #7A8A94;
-      --text: #1E2A33;
-      --text-muted: #5B6B75;
-      --text-heading: #1E2A33;
-      --accent: #1F6F8B;
-      --accent-dim: #7A8A94;
-      --danger: #B23A3A;
-      --danger-dim: #B23A3A;
-      --row-blue: #1F6F8B;
-      --row-red: #B23A3A;
-      --group-border: #7A8A94;
-      --sticky-bg: #F7F8F6;
-      --highlight: #B23A3A;
-      --highlight-text: #FFFFFF;
+      --border: #CDD3D6;
+      --border-light: #747E85;
+      --text: #14171A;
+      --text-muted: #4C545A;
+      --text-heading: #14171A;
+      --accent: #14171A;
+      --accent-dim: #747E85;
+      --row-blue: #0B4DB8;
+      --row-red: #B3121A;
+      --group-border: #747E85;
+      --sticky-bg: #E1E5E7;
     }
 #panel-ipcal table.data td.spec-exceed {
-      background: var(--highlight);
-      color: var(--highlight-text) !important;
-      font-weight: 600;
+      background: var(--tag);
+      color: var(--on-tag) !important;
+      font-weight: 700;
     }
 #panel-ipcal { background: transparent; }
-#panel-ipcal h2 { font-size: 1.05rem; margin: 1.25rem 0 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; color: var(--text-heading); font-weight: 500; }
-#panel-ipcal p.muted { color: var(--text-muted); font-size: 0.9rem; margin: 0 0 1rem; }
+#panel-ipcal h2 { font-size: 1.25rem; line-height: 1.2; margin: 0 0 0.75rem; color: var(--text-heading); font-weight: 700; }
+#panel-ipcal p.muted { color: var(--text-muted); font-size: 0.9375rem; margin: 0 0 1rem; }
+#panel-ipcal > p.muted, #panel-ipcal > p.muted a { color: var(--on-liner-soft); }
 #panel-ipcal label { display: inline-block; margin-right: 0.5rem; color: var(--text); }
 #panel-ipcal input[type="number"], #panel-ipcal input[type="text"] {
       background: var(--bg-input);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 0.2rem 0.4rem;
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
+      border: 1px solid var(--accent-dim);
+      border-radius: 4px;
+      min-height: 40px;
+      padding: 0 0.5rem;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
-#panel-ipcal input[type="number"] { width: 4rem; }
+#panel-ipcal input[type="number"] { width: 4.5rem; }
 #panel-ipcal select {
       background: var(--bg-input);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 0.2rem 0.4rem;
+      border: 1px solid var(--accent-dim);
+      border-radius: 4px;
+      min-height: 40px;
+      padding: 0 0.5rem;
       font-family: var(--font-body);
-      font-size: 0.85rem;
+      font-size: 1rem;
+      font-weight: 600;
       max-width: 100%;
       min-width: 6rem;
     }
 #panel-ipcal button {
       cursor: pointer;
-      padding: 0.35rem 0.75rem;
-      margin: 0.25rem 0.25rem 0.25rem 0;
+      min-height: 44px;
+      padding: 0 1.1rem;
+      margin: 0.25rem 0.35rem 0.25rem 0;
       border: 1px solid var(--accent-dim);
-      background: var(--bg-btn);
-      color: var(--accent);
-      border-radius: 4px;
+      background: linear-gradient(var(--steel-hi), var(--steel-lo));
+      color: #14171A;
+      border-radius: 5px;
       font-family: var(--font-body);
-      font-size: 0.85rem;
-      font-weight: 500;
+      font-size: 1rem;
+      font-weight: 700;
     }
-#panel-ipcal button:hover { background: var(--bg-btn-hover); border-color: var(--accent); }
-#panel-ipcal button.danger { border-color: var(--danger-dim); color: var(--danger); }
-#panel-ipcal button.danger:hover { border-color: var(--danger); background: var(--warning-bg); }
+#panel-ipcal button:hover { filter: brightness(1.07); }
+#panel-ipcal button.danger { background: none; color: var(--text); }
+#panel-ipcal button.danger:hover { background: var(--sticky-bg); filter: none; }
+#panel-ipcal #runBtn { border-color: var(--red-lo); background: linear-gradient(var(--red-hi), var(--red) 6px); color: #fff; }
 #panel-ipcal .sample-card {
       border: 1px solid var(--border);
       border-radius: 6px;
@@ -256,11 +265,10 @@
       margin: 0.5rem 0;
       background: var(--bg-card);
     }
-#panel-ipcal .sample-card h3 { margin: 0 0 0.5rem; font-size: 1rem; color: var(--text-heading); font-weight: 500; }
+#panel-ipcal .sample-card h3 { margin: 0 0 0.5rem; font-size: 1.0625rem; color: var(--text-heading); font-weight: 700; }
 #panel-ipcal table.data {
       border-collapse: collapse;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
+      font-size: 0.9375rem;
       width: 100%;
     }
 #panel-ipcal table.data th, #panel-ipcal table.data td {
@@ -269,9 +277,9 @@
       text-align: right;
     }
 #panel-ipcal table.data th {
-      background: var(--bg-card);
+      background: var(--sticky-bg);
       color: var(--accent);
-      font-weight: 500;
+      font-weight: 700;
     }
 #panel-ipcal table.data th:first-child, #panel-ipcal table.data td:first-child { text-align: left; }
 #panel-ipcal .scroll-x {
@@ -284,7 +292,7 @@
       margin-top: 0.5rem;
     }
 #panel-ipcal .scroll-x table { margin: 0; white-space: nowrap; }
-#panel-ipcal .scroll-x th, #panel-ipcal .scroll-x td { font-size: 0.75rem; padding: 0.2rem 0.4rem; }
+#panel-ipcal .scroll-x th, #panel-ipcal .scroll-x td { font-size: 0.875rem; padding: 0.2rem 0.4rem; }
 #panel-ipcal #resultTable thead th {
       position: sticky;
       top: 0;
@@ -295,46 +303,44 @@
 #panel-ipcal tr.rrt-group-start td {
       border-top: 2px solid var(--group-border);
     }
-#panel-ipcal .error { color: var(--danger); font-size: 0.9rem; margin: 0.5rem 0; white-space: pre-line; }
+#panel-ipcal .error { width: fit-content; background: var(--tag); color: var(--on-tag); font-size: 1rem; font-weight: 600; padding: 0.5rem 0.75rem; border-radius: 4px; margin: 0.5rem 0; white-space: pre-line; }
 #panel-ipcal .warn {
       white-space: pre-line;
-      color: var(--text);
-      background: var(--bg);
-      border: 1px solid var(--watch);
-      font-size: 0.85rem;
+      color: var(--on-tag);
+      background: var(--tag);
+      font-size: 1rem;
+      font-weight: 600;
       margin: 0.5rem 0;
       padding: 0.5rem 0.75rem;
       border-radius: 4px;
       line-height: 1.4;
     }
-#panel-ipcal .step { margin-bottom: 1.5rem; }
+#panel-ipcal .step { margin-bottom: 1rem; padding: 1.25rem; border-radius: 8px; background: var(--bg); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); }
 #panel-ipcal .control-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 1.5rem;
+      gap: 0.75rem 1.5rem;
       align-items: center;
       margin: 0.5rem 0;
     }
 #panel-ipcal .control-group {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 0.35rem;
     }
 #panel-ipcal .ref-input {
       width: 6rem;
-      font-family: var(--font-mono);
     }
 #panel-ipcal .ref-error {
-      color: var(--danger);
-      font-size: 0.8rem;
       margin-left: 0.25rem;
     }
+#panel-ipcal .ref-error:not(:empty) { padding: 0.2rem 0.5rem; border-radius: 3px; background: var(--tag); color: var(--on-tag); font-size: 0.9375rem; font-weight: 600; }
 #panel-ipcal .role-select {
       margin-left: 0.5rem;
-      font-size: 0.85rem;
     }
 #panel-ipcal .blank-card {
-      border: 1px solid var(--accent);
+      border: 1px solid var(--border-light);
       background: var(--bg-card-blank);
     }
 #panel-ipcal td.cell-blue { color: var(--row-blue); }
@@ -344,10 +350,10 @@
       padding: 0.5rem 0;
     }
 #panel-ipcal .sub-section h4 {
-      font-size: 0.95rem;
+      font-size: 1rem;
       margin: 0 0 0.5rem;
       color: var(--text-heading);
-      font-weight: 500;
+      font-weight: 700;
     }
 </style>
 <style id="chem-css">
@@ -362,13 +368,12 @@
       --chem-chip: var(--bg-input);
       --chem-chip-hover: var(--bg-secondary);
       --chem-surface: #ffffff;
-      --chem-surface-border: #DDE3E6;
     }
 #panel-chem * { box-sizing: border-box; }
 #panel-chem .chem-card {
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 8px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
     }
 #panel-chem .chem-bar {
       display: flex;
@@ -376,30 +381,30 @@
       gap: 10px;
       flex-wrap: wrap;
       padding: 10px 12px;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
     }
 #panel-chem .chem-spacer { flex: 1 1 auto; }
 #panel-chem .chem-rowlabel {
       font-family: var(--font-body);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0;
-      color: var(--text-muted);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
     }
 #panel-chem .chem-hint {
-      font-size: 12px;
+      font-size: 14px;
       color: var(--text-muted);
       margin-right: 6px;
     }
 #panel-chem .chem-btn {
       font-family: var(--font-body);
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 16px;
+      font-weight: 700;
+      min-height: 44px;
       border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      color: var(--text-secondary);
-      border-radius: 4px;
-      padding: 8px 14px;
+      background: linear-gradient(var(--steel-hi), var(--steel-lo));
+      color: #14171A;
+      border-radius: 5px;
+      padding: 0 16px;
       cursor: pointer;
       line-height: 1;
       display: inline-flex;
@@ -407,28 +412,25 @@
       gap: 7px;
       transition: all 0.2s;
     }
-#panel-chem .chem-btn:hover {
-      border-color: var(--accent);
-      color: var(--text-primary);
-    }
+#panel-chem .chem-btn:hover { filter: brightness(1.07); }
 #panel-chem .chem-btn.chem-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--on-accent);
-      font-weight: 600;
+      background: linear-gradient(var(--red-hi), var(--red) 6px);
+      border-color: var(--red-lo);
+      color: #fff;
     }
-#panel-chem .chem-btn.chem-primary:hover { filter: brightness(1.08); color: var(--on-accent); }
 #panel-chem .chem-btn .chem-ico { font-size: 14px; line-height: 1; }
 #panel-chem .chem-chip {
       font-family: var(--font-body);
-      font-size: 13px;
-      border: 1px solid var(--border);
+      font-size: 15px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
       background: var(--chem-chip);
-      color: var(--text-secondary);
+      color: var(--text-primary);
       border-radius: 4px;
-      padding: 6px 10px;
+      padding: 0 10px;
       cursor: pointer;
-      min-width: 34px;
+      min-width: 40px;
+      min-height: 40px;
       text-align: center;
       line-height: 1;
       transition: all 0.2s;
@@ -438,7 +440,7 @@
       border-color: var(--accent);
       color: var(--text-primary);
     }
-#panel-chem .chem-chip.chem-el { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+#panel-chem .chem-chip.chem-el { font-size: 16px; }
 #panel-chem #chem-elpick,
 #panel-chem #chem-templates {
       display: inline-flex;
@@ -446,18 +448,19 @@
       gap: 6px;
     }
 #panel-chem #chem-custom-label {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      padding: 6px 8px;
-      border: 1px solid var(--border);
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 600;
+      min-height: 40px;
+      padding: 0 8px;
+      border: 1px solid var(--border-strong);
       background: var(--bg-input);
       color: var(--text-primary);
       border-radius: 4px;
       width: 130px;
     }
-#panel-chem #chem-custom-label:focus { outline: none; border-color: var(--border-focus); }
 #panel-chem #chem-status {
-      font-size: 12px;
+      font-size: 15px;
       color: var(--text-muted);
       min-height: 18px;
       padding: 2px 4px;
@@ -465,8 +468,9 @@
     }
 #panel-chem #chem-status.ok { color: var(--success); }
 #panel-chem #chem-status.warn {
-      color: var(--warning);
-      background: var(--warning-bg);
+      color: var(--on-tag);
+      background: var(--tag);
+      font-weight: 600;
       border-radius: 4px;
       padding: 6px 10px;
     }
@@ -479,7 +483,6 @@
       height: 560px;
       overflow: hidden;
       background: var(--chem-surface);
-      border-color: var(--chem-surface-border);
     }
 #panel-chem .chem-export-area {
       position: absolute;
@@ -490,14 +493,16 @@
       overflow: hidden;
     }
 #panel-chem .chem-help {
-      margin-top: 4px;
-      font-size: 12px;
-      color: var(--text-muted);
+      margin-top: 14px;
+      font-size: 15px;
+      max-width: 95ch;
+      color: var(--on-liner-soft);
       line-height: 1.6;
     }
 #panel-chem .chem-help code {
       font-family: var(--font-mono);
-      background: var(--bg-input);
+      background: #3A3F43;
+      color: #fff;
       padding: 1px 5px;
       border-radius: 3px;
     }
@@ -506,25 +511,23 @@
 </head>
 <body>
 
+<div class="chest">
+<div class="grip"></div>
 <div class="header">
-  <div class="header-left">
-    <h1 id="app-title"></h1>
-    <div class="header-sub" id="app-sub"></div>
-  </div>
-  <div class="header-right">
-    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">☀</button>
-  </div>
+  <svg class="badge" viewBox="56 84 400 344" aria-hidden="true"><path d="M172 196v-52a28 28 0 0 1 28-28h112a28 28 0 0 1 28 28v52" fill="none" stroke="#fff" stroke-width="36"/><path d="M104 184h304a32 32 0 0 1 32 32v44H72v-44a32 32 0 0 1 32-32z" fill="#fff"/><rect x="72" y="278" width="368" height="58" fill="#fff"/><path d="M72 354h368v36a24 24 0 0 1-24 24H96a24 24 0 0 1-24-24z" fill="#fff"/><rect x="186" y="295" width="140" height="24" rx="12" fill="#C5141B"/><rect x="186" y="372" width="140" height="24" rx="12" fill="#C5141B"/><rect x="226" y="206" width="60" height="54" rx="10" fill="#C5141B"/></svg>
+  <h1 id="app-title"></h1>
+  <button class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">☀</button>
 </div>
 
 <div class="tab-bar">
-  <button class="tab-btn active" onclick="switchTab('charge')">Charge Amount</button>
-  <button class="tab-btn" onclick="switchTab('solution')">Solution Prep</button>
-  <button class="tab-btn" onclick="switchTab('ymb')">Yield & Mass Bal</button>
-  <button class="tab-btn" onclick="switchTab('units')">Unit Converter</button>
-  <button class="tab-btn" onclick="switchTab('agiscale')">Agitation Scale-up</button>
-  <button class="tab-btn" onclick="switchTab('equation')">Equation Builder</button>
-  <button class="tab-btn" onclick="switchTab('ipcal')">Impurity Profile</button>
-  <button class="tab-btn" onclick="switchTab('chem')">Structure Editor</button>
+  <button class="tab-btn active" onclick="switchTab('charge')"><span class="tape">Charge Amount</span></button>
+  <button class="tab-btn" onclick="switchTab('solution')"><span class="tape">Solution Prep</span></button>
+  <button class="tab-btn" onclick="switchTab('ymb')"><span class="tape">Yield &amp; Mass Bal</span></button>
+  <button class="tab-btn" onclick="switchTab('units')"><span class="tape">Unit Converter</span></button>
+  <button class="tab-btn" onclick="switchTab('agiscale')"><span class="tape">Agitation Scale-up</span></button>
+  <button class="tab-btn" onclick="switchTab('equation')"><span class="tape">Equation Builder</span></button>
+  <button class="tab-btn" onclick="switchTab('ipcal')"><span class="tape">Impurity Profile</span></button>
+  <button class="tab-btn" onclick="switchTab('chem')"><span class="tape">Structure Editor</span></button>
 </div>
 
 <div class="content">
@@ -540,15 +543,13 @@
         <div class="field"><label>Weight</label><input type="number" id="ch-basis-wt" step="any" oninput="calcCharge()"></div>
         <div class="field" style="max-width:80px;"><label>Mass unit</label><select id="ch-mass-unit" onchange="calcCharge()"><option value="g">g</option><option value="kg">kg</option></select></div>
         <div class="field"><label>Purity (%)</label><input type="number" id="ch-basis-pur" value="100" step="any" oninput="calcCharge()"></div>
-      </div>
-      <div class="field-row">
         <div class="field"><label>MW (g/mol)</label><input type="number" id="ch-basis-mw" step="any" placeholder="for mol ratios" oninput="calcCharge()"></div>
         <div class="field"><label>Density (g/mL)</label><input type="number" id="ch-basis-dens" step="any" placeholder="for vol ratios" oninput="calcCharge()"></div>
         <div class="field" style="max-width:80px;"><label>Vol unit</label><select id="ch-vol-unit" onchange="calcCharge()"><option value="mL">mL</option><option value="L">L</option></select></div>
       </div>
     </div>
     <div class="card"><div class="card-label">Reagents</div><div id="ch-reagents"></div><div class="btn-row"><button class="btn" onclick="addChReagent()">+ Add Reagent</button></div></div>
-    <div class="card"><div class="card-label">Results</div><div id="ch-results" class="result-box" aria-live="polite"><div style="color:var(--text-muted);font-size:12px;">Enter basis material and at least one reagent.</div></div></div>
+    <div class="card"><div class="card-label">Results</div><div id="ch-results" class="result-box" aria-live="polite"><div class="soft">Enter basis material and at least one reagent.</div></div></div>
     <div class="btn-row"><button class="btn btn-accent" onclick="exportCharge()">Export to Excel</button></div>
   </div>
 
@@ -591,7 +592,7 @@
     </div>
     <div id="sol-molarity" class="card" style="display:none;">
       <div class="card-label">Molarity Calculator</div>
-      <div class="panel-desc" style="margin-bottom:12px;"><code style="font-size:12px;">mass (g) = concentration (mol/L) &times; volume (L) &times; MW (g/mol)</code><br>Fill any 3 fields. Leave 1 blank to solve.</div>
+      <div class="panel-desc" style="margin-bottom:12px;"><code>mass (g) = concentration (mol/L) &times; volume (L) &times; MW (g/mol)</code><br>Fill any 3 fields. Leave 1 blank to solve.</div>
       <div class="field-row">
         <div class="field"><label>Mass (g)</label><input type="text" id="mc-mass" placeholder="Leave blank to solve"></div>
         <div class="field"><label>Concentration (mol/L)</label><input type="text" id="mc-conc" placeholder="Leave blank to solve"></div>
@@ -602,7 +603,7 @@
       </div>
       <div class="btn-row"><button class="btn" onclick="molCalcSolve()">Calculate</button><button class="btn" onclick="molCalcReset()">Clear</button></div>
     </div>
-    <div class="card"><div class="card-label">Result</div><div id="sol-results" class="result-box" aria-live="polite"><div style="color:var(--text-muted);font-size:12px;">Enter values above.</div></div></div>
+    <div class="card"><div class="card-label">Result</div><div id="sol-results" class="result-box" aria-live="polite"><div class="soft">Enter values above.</div></div></div>
     <div class="btn-row"><button class="btn btn-accent" onclick="exportSolution()">Export to Excel</button></div>
   </div>
 
@@ -619,7 +620,7 @@
       <button class="btn" onclick="addYmbStep()">+ Add Block</button>
       <button class="btn btn-accent" onclick="exportYmb()">Export to Excel</button>
     </div>
-    <div class="card" style="margin-top:16px;"><div class="card-label">Summary</div><div id="ymb-summary" class="result-box" aria-live="polite"><div style="color:var(--text-muted);font-size:12px;">Add at least one block.</div></div></div>
+    <div class="card" style="margin-top:16px;"><div class="card-label">Summary</div><div id="ymb-summary" class="result-box" aria-live="polite"><div class="soft">Add at least one block.</div></div></div>
   </div>
 
   <!-- UNIT CONVERTER -->
@@ -645,7 +646,7 @@
         </div>
       </div>
     </div>
-    <div class="card"><div class="card-label">Result</div><div id="unit-results" class="result-box" aria-live="polite"><div style="color:var(--text-muted);font-size:12px;">Select units and enter a value.</div></div></div>
+    <div class="card"><div class="card-label">Result</div><div id="unit-results" class="result-box" aria-live="polite"><div class="soft">Select units and enter a value.</div></div></div>
     <div class="btn-row"><button class="btn btn-accent" onclick="exportUnits()">Export to Excel</button></div>
   </div>
 
@@ -693,9 +694,9 @@
         </select></div>
       </div>
     </div>
-    <div class="card"><div class="card-label">Results</div><div id="agi-results"><div style="color:var(--text-muted);font-size:12px;">Enter values above.</div></div></div>
+    <div class="card"><div class="card-label">Results</div><div id="agi-results"><div class="soft">Enter values above.</div></div></div>
     <div class="btn-row"><button class="btn btn-accent" onclick="exportAgi()">Export to Excel</button></div>
-    <div id="agi-source" style="color:var(--text-muted);font-size:12px;margin-top:12px;"></div>
+    <div id="agi-source"></div>
   </div>
 
   <!-- EQUATION BUILDER -->
@@ -704,7 +705,7 @@
     <div class="panel-desc">Define variables and equations. Results chain forward: each equation's result becomes available in subsequent equations.</div>
     <div class="card"><div class="card-label">Variables</div><div id="eq-variables"></div><div class="btn-row"><button class="btn" onclick="addEqVariable()">+ Add Variable</button></div></div>
     <div class="card"><div class="card-label">Equations</div><div id="eq-equations"></div><div class="btn-row"><button class="btn" onclick="addEqEquation()">+ Add Equation</button><button class="btn" onclick="evalEquations()">Evaluate</button></div></div>
-    <div class="card"><div class="card-label">Results</div><div id="eq-results" class="result-box" aria-live="polite"><div style="color:var(--text-muted);font-size:12px;">Define variables and equations, then click Evaluate.</div></div></div>
+    <div class="card"><div class="card-label">Results</div><div id="eq-results" class="result-box" aria-live="polite"><div class="soft">Define variables and equations, then click Evaluate.</div></div></div>
     <div class="card" style="margin-top:0;"><div class="card-label">Available Functions</div><div class="fn-ref">sqrt(x) &nbsp; abs(x) &nbsp; log(x) <small>[base 10]</small> &nbsp; ln(x) <small>[natural]</small> &nbsp; exp(x) &nbsp; round(x, n) &nbsp; min(a,b) &nbsp; max(a,b) &nbsp; pow(x,n) &nbsp; pi &nbsp; e</div></div>
     <div class="btn-row"><button class="btn btn-accent" onclick="exportEquation()">Export to Excel</button></div>
   </div>
@@ -800,8 +801,8 @@
     </div>
   </div>
 
-      <p class="muted" style="margin-top:1.5rem;font-size:0.8rem;">
-      <a id="bugReport" href="#" style="color:var(--accent);font-weight:500;">Report an Impurity Profile bug</a>
+      <p class="muted" style="margin-top:1.5rem;">
+      <a id="bugReport" href="#">Report an Impurity Profile bug</a>
       <span> (attach your input file(s) and the exported output file so the issue can be reproduced)</span>
     </p>
   </div>
@@ -854,12 +855,12 @@
   <span id="footer-copy"></span>
   <a id="footer-bug" href="#">Report Bug</a>
 </div>
+</div><!-- end .chest -->
 
 <script>
-const APP_NAME="Reflux", APP_SUB="Process Chemistry Toolbox", APP_VER="v3.0.3";
+const APP_NAME="Reflux", APP_SUB="Process Chemistry Toolbox", APP_VER="v3.1.0";
 const CONTACT="jeuron@gmail.com";
-document.getElementById("app-title").innerHTML='Re<span>flux</span> \u2014 '+APP_SUB+' '+APP_VER;
-document.getElementById("app-sub").textContent="\u00a9 Gary Chan";
+document.getElementById("app-title").innerHTML=APP_NAME+' <small>'+APP_SUB+' '+APP_VER+'</small>';
 document.getElementById("footer-copy").textContent="\u00a9 Gary Chan";
 document.getElementById("footer-bug").href="mailto:"+CONTACT+"?subject="+encodeURIComponent("Reflux Bug Report")+"&body="+encodeURIComponent("\u26a0 IMPORTANT: Please attach screenshot(s) showing your inputs AND the incorrect result.\nBug reports without screenshots cannot be investigated.\n\nWhich tab:\n\nWhat you entered (values and settings):\n\nWhat you expected:\n\nWhat happened instead:\n\n"+APP_NAME+" version: "+APP_VER);
 
@@ -907,7 +908,7 @@ function fmt(n,dp=4){if(n===null||n===undefined||isNaN(n)||!isFinite(n))return"\
 // 4% high. dp significant figures there instead. Percentages (dp=1) keep decimals.
 if(dp>1&&Math.abs(n)<1)return parseFloat(n.toPrecision(dp)).toString();return parseFloat(n.toFixed(dp)).toString();}
 function ts(){const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes());}
-function msgHtml(m,warn){return'<div style="color:var(--'+(warn?'warning':'text-muted')+');font-size:12px;">'+m+'</div>';}
+function msgHtml(m,warn){return'<div class="'+(warn?'warn-tag':'soft')+'">'+m+'</div>';}
 const PURITY_MSG='Purity must be above 0 %.';
 // The Excel library comes from a CDN. Without this an export button on a network
 // that blocks it did nothing at all, and said nothing.
@@ -1068,7 +1069,7 @@ function renderChReagents(){
     if(needsMW)opt+='<div class="field"><label>Reagent MW (g/mol)</label><input type="number" step="any" value="'+(r.mw||'')+'" oninput="updCR('+r.id+',\'mw\',this.value)"></div>';
     if(needsDens)opt+='<div class="field"><label>Reagent Density (g/mL)</label><input type="number" step="any" value="'+(r.density||'')+'" oninput="updCR('+r.id+',\'density\',this.value)"></div>';
     if(!needsDens)opt+='<div class="field"><label>Reagent Density (g/mL, optional)</label><input type="number" step="any" value="'+(r.density||'')+'" oninput="updCR('+r.id+',\'density\',this.value)"></div>';
-    return'<div class="dynamic-row" style="flex-direction:column;align-items:stretch;"><div class="reagent-header"><span>Reagent '+(i+1)+'</span><button class="btn btn-danger" onclick="removeChReagent('+r.id+')">✕</button></div><div class="field-row" style="margin-bottom:4px;"><div class="field"><label>Name</label><input type="text" value="'+esc(r.name)+'" onchange="updCR('+r.id+',\'name\',this.value)"></div><div class="field"><label>Ratio Type</label><select onchange="updCR('+r.id+',\'ratioType\',this.value)"><option value="wt/wt"'+(r.ratioType==='wt/wt'?' selected':'')+'>wt/wt</option><option value="mol/mol"'+(r.ratioType==='mol/mol'?' selected':'')+'>mol/mol</option><option value="vol/wt"'+(r.ratioType==='vol/wt'?' selected':'')+'>vol/wt</option><option value="wt/vol"'+(r.ratioType==='wt/vol'?' selected':'')+'>wt/vol</option><option value="vol/vol"'+(r.ratioType==='vol/vol'?' selected':'')+'>vol/vol</option></select></div><div class="field"><label>Target ratio</label><input type="number" step="any" value="'+(r.ratio||'')+'" oninput="updCR('+r.id+',\'ratio\',this.value)"></div><div class="field"><label>Purity (%)</label><input type="number" step="any" value="'+r.purity+'" oninput="updCR('+r.id+',\'purity\',this.value)"></div></div><div class="field-row" style="margin-bottom:0;">'+opt+'</div></div>';
+    return'<div class="dynamic-row" style="flex-direction:column;align-items:stretch;"><div class="reagent-header"><span>Reagent '+(i+1)+'</span><button class="btn btn-danger" onclick="removeChReagent('+r.id+')">✕</button></div><div class="field-row" style="margin-bottom:4px;"><div class="field"><label>Name</label><input type="text" value="'+esc(r.name)+'" onchange="updCR('+r.id+',\'name\',this.value)"></div><div class="field"><label>Ratio Type</label><select onchange="updCR('+r.id+',\'ratioType\',this.value)"><option value="wt/wt"'+(r.ratioType==='wt/wt'?' selected':'')+'>wt/wt</option><option value="mol/mol"'+(r.ratioType==='mol/mol'?' selected':'')+'>mol/mol</option><option value="vol/wt"'+(r.ratioType==='vol/wt'?' selected':'')+'>vol/wt</option><option value="wt/vol"'+(r.ratioType==='wt/vol'?' selected':'')+'>wt/vol</option><option value="vol/vol"'+(r.ratioType==='vol/vol'?' selected':'')+'>vol/vol</option></select></div><div class="field"><label>Target ratio</label><input type="number" step="any" value="'+(r.ratio||'')+'" oninput="updCR('+r.id+',\'ratio\',this.value)"></div><div class="field"><label>Purity (%)</label><input type="number" step="any" value="'+r.purity+'" oninput="updCR('+r.id+',\'purity\',this.value)"></div>'+opt+'</div></div>';
   }).join('');
   linkLabels();
 }
@@ -1092,20 +1093,20 @@ function calcCharge(){
   const mu=sv('ch-mass-unit'),vu=sv('ch-vol-unit'),box=document.getElementById('ch-results'),R=chargeResults();
   if(R.err){box.innerHTML=msgHtml(R.err,R.warn);return;}
   const vDF=vu==='L'?0.001:1,mDF=mu==='kg'?0.001:1,{bWtG,bMol,bVolML}=R,bNetWt=R.bNetG*mDF;
-  let h='<div class="result-line"><span class="result-label">Basis net wt</span><span class="result-value">'+fmt(bNetWt)+' '+mu+'</span></div>';
+  let h='<div class="res res-basis"><div class="res-name">'+esc(sv('ch-basis-name')||'Basis')+'</div><div class="result-line"><span class="result-label">Basis net wt</span><span class="result-value">'+fmt(bNetWt)+' '+mu+'</span></div>';
   if(bMol!==null)h+='<div class="result-line"><span class="result-label">Basis moles</span><span class="result-value">'+fmt(bMol)+' mol</span></div>';
   if(bVolML!==null)h+='<div class="result-line"><span class="result-label">Basis net vol</span><span class="result-value">'+fmt(bVolML*vDF)+' '+vu+'</span></div>';
-  h+='<div class="sep"></div>';
+  h+='</div>';
   R.rows.forEach(res=>{
     const pur=res.pur,rDens=res.dens,name=esc(res.name);
-    if(res.blank){h+='<div style="margin-bottom:12px;color:var(--text-muted);font-size:12px;">'+name+': '+res.err+'</div>';return;}
-    if(res.err){h+='<div style="margin-bottom:12px;"><span class="result-label">'+name+'</span> <span class="result-value warning" style="font-size:12px;">'+res.err+'</span></div>';return;}
-    h+='<div style="margin-bottom:16px;"><div style="font-size:12px;color:var(--text-primary);font-weight:500;margin-bottom:4px;">'+name+' ('+res.type+')</div>';
+    if(res.blank){h+='<div class="res soft">'+name+': '+res.err+'</div>';return;}
+    if(res.err){h+='<div class="res"><div class="res-name">'+name+'</div><div class="warn-tag">'+res.err+'</div></div>';return;}
+    h+='<div class="res"><div class="res-name">'+name+' ('+res.type+')</div>';
     if(res.mol!==null)h+='<div class="result-line"><span class="result-label">Target moles</span><span class="result-value">'+fmt(res.mol)+' mol</span></div>';
     if(res.volML!==null){if(pur!==100)h+='<div class="result-line"><span class="result-label">Net target volume</span><span class="result-value">'+fmt(res.volML*vDF)+' '+vu+'</span></div>';
-    h+='<div class="result-line"><span class="result-label">Volume to charge'+(pur!==100?' ('+fmt(pur,1)+'% purity)':'')+'</span><span class="result-value" style="font-size:15px;">'+fmt(res.grossVolML*vDF)+' '+vu+'</span></div>';}
-    if(res.netG!==null){h+='<div class="result-line"><span class="result-label">Net target wt</span><span class="result-value">'+fmt(res.netG*mDF)+' '+mu+'</span></div>';
-    if(pur!==100)h+='<div class="result-line"><span class="result-label">Gross wt ('+fmt(pur,1)+'% purity)</span><span class="result-value" style="font-size:15px;">'+fmt(res.grossG*mDF)+' '+mu+'</span></div>';
+    h+='<div class="result-line"><span class="result-label">Volume to charge'+(pur!==100?' ('+fmt(pur,1)+'% purity)':'')+'</span><span class="result-value key">'+fmt(res.grossVolML*vDF)+' '+vu+'</span></div>';}
+    if(res.netG!==null){h+='<div class="result-line"><span class="result-label">Net target wt</span><span class="result-value'+(pur===100&&res.volML===null?' key':'')+'">'+fmt(res.netG*mDF)+' '+mu+'</span></div>';
+    if(pur!==100)h+='<div class="result-line"><span class="result-label">Gross wt ('+fmt(pur,1)+'% purity)</span><span class="result-value key">'+fmt(res.grossG*mDF)+' '+mu+'</span></div>';
     h+='<div class="result-line"><span class="result-label">Back-calc wt/wt (gross/basis)</span><span class="result-value">'+fmt(res.grossG/bWtG)+'</span></div>';
     if(!isNaN(rDens)&&rDens>0&&res.volML===null)h+='<div class="result-line"><span class="result-label">Volume equiv. (gross)</span><span class="result-value">'+fmt(res.grossG/rDens*vDF)+' '+vu+'</span></div>';}
     else if(res.volML!==null&&res.netG===null)h+='<div class="note-text">Enter reagent density to see mass equivalent</div>';
@@ -1133,7 +1134,7 @@ addChReagent();
 
 // ========== SOLUTION PREP (UI) ==========
 let solMode='solid';
-function setSolMode(m,btn){solMode=m;document.querySelectorAll('#panel-solution .mode-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.getElementById('sol-solid').style.display=m==='solid'?'block':'none';document.getElementById('sol-dilution').style.display=m==='dilution'?'block':'none';document.getElementById('sol-molarity').style.display=m==='molarity'?'block':'none';if(m!=='molarity')calcSolution();else{document.getElementById('sol-results').innerHTML='<div style="color:var(--text-muted);font-size:12px;">Fill 3 of 4 fields and click Calculate.</div>';}}
+function setSolMode(m,btn){solMode=m;document.querySelectorAll('#panel-solution .mode-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.getElementById('sol-solid').style.display=m==='solid'?'block':'none';document.getElementById('sol-dilution').style.display=m==='dilution'?'block':'none';document.getElementById('sol-molarity').style.display=m==='molarity'?'block':'none';if(m!=='molarity')calcSolution();else{document.getElementById('sol-results').innerHTML='<div class="soft">Fill 3 of 4 fields and click Calculate.</div>';}}
 
 // One calculation for the screen and the export, so the two cannot drift.
 function solutionResult(){
@@ -1158,11 +1159,11 @@ function calcSolution(){
   const res=solutionResult();
   if(res.err){box.innerHTML=msgHtml(res.err,res.warn);return;}
   if(solMode==='solid'){
-    box.innerHTML='<div class="result-line"><span class="result-label">Calculation</span><span class="result-value" style="font-size:12px;color:var(--text-secondary);">'+res.explanation+'</span></div><div class="result-line"><span class="result-label">Net mass</span><span class="result-value">'+fmt(res.netMassG)+' g</span></div><div class="result-line"><span class="result-label">Gross mass ('+fmt(res.pur,1)+'% purity)</span><span class="result-value" style="font-size:15px;">'+fmt(res.grossG)+' g</span></div>';
+    box.innerHTML='<div class="result-line"><span class="result-label">Calculation</span><span class="result-value soft">'+res.explanation+'</span></div><div class="result-line"><span class="result-label">Net mass</span><span class="result-value">'+fmt(res.netMassG)+' g</span></div><div class="result-line"><span class="result-label">Gross mass ('+fmt(res.pur,1)+'% purity)</span><span class="result-value key">'+fmt(res.grossG)+' g</span></div>';
     return;
   }
   const {sc,tc,tv,d1,d2,wt}=res;
-  let h='<div class="result-line"><span class="result-label">'+(wt?'C1V1d1 = C2V2d2':'C1V1 = C2V2')+'</span><span class="result-value" style="font-size:12px;color:var(--text-secondary);">'+(wt?fmt(sc)+' x V1 x '+fmt(d1)+' = '+fmt(tc)+' x '+fmt(tv)+' x '+fmt(d2):fmt(sc)+' x V1 = '+fmt(tc)+' x '+fmt(tv))+'</span></div><div class="result-line"><span class="result-label">Stock volume</span><span class="result-value" style="font-size:15px;">'+fmt(res.stockVol)+' mL</span></div>';
+  let h='<div class="result-line"><span class="result-label">'+(wt?'C1V1d1 = C2V2d2':'C1V1 = C2V2')+'</span><span class="result-value soft">'+(wt?fmt(sc)+' x V1 x '+fmt(d1)+' = '+fmt(tc)+' x '+fmt(tv)+' x '+fmt(d2):fmt(sc)+' x V1 = '+fmt(tc)+' x '+fmt(tv))+'</span></div><div class="result-line"><span class="result-label">Stock volume</span><span class="result-value key">'+fmt(res.stockVol)+' mL</span></div>';
   if(wt)h+='<div class="result-line"><span class="result-label">Stock mass</span><span class="result-value">'+fmt(res.stockG)+' g</span></div><div class="result-line"><span class="result-label">Diluent mass</span><span class="result-value">'+fmt(res.diluentG)+' g</span></div>';
   else h+='<div class="result-line"><span class="result-label">Diluent volume</span><span class="result-value">'+fmt(res.diluentVol)+' mL</span></div>';
   box.innerHTML=h;
@@ -1176,16 +1177,16 @@ function molCalcSolve(){
   ids.forEach(id=>{document.getElementById(id).classList.remove('mc-solved');});
   if(vals.some(x=>x!==null&&!Number.isFinite(x))){box.innerHTML=msgHtml('Use plain numbers with a point for decimals, for example 5.5.',true);return;}
   const res=calcMolarityPure(vals[0],vals[1],vals[2],vals[3]);
-  if(res.err){box.innerHTML='<div style="color:var(--warning);font-size:12px;">'+res.err+'</div>';return;}
+  if(res.err){box.innerHTML='<div class="warn-tag">'+res.err+'</div>';return;}
   if(res.consistent){box.innerHTML='<div class="result-line"><span class="result-label">Status</span><span class="result-value success">All four values are consistent.</span></div>';return;}
   if(res.inconsistent){box.innerHTML='<div class="result-line"><span class="result-label">Status</span><span class="result-value warning">Inconsistent. Expected mass = '+fmt(res.expected)+' g</span></div>';return;}
   const el=document.getElementById(ids[res.solvedIndex]);
   // Written back at full precision: the rounded figure failed the next
   // consistency check when Calculate was pressed twice.
   el.value=String(parseFloat(res.result.toPrecision(12)));el.classList.add('mc-solved');
-  box.innerHTML='<div class="result-line"><span class="result-label">'+res.label+'</span><span class="result-value" style="font-size:15px;">'+fmt(res.result)+' '+res.unit+'</span></div>';
+  box.innerHTML='<div class="result-line"><span class="result-label">'+res.label+'</span><span class="result-value key">'+fmt(res.result)+' '+res.unit+'</span></div>';
 }
-function molCalcReset(){['mc-mass','mc-conc','mc-vol','mc-mw'].forEach(id=>{const el=document.getElementById(id);el.value='';el.classList.remove('mc-solved');});document.getElementById('sol-results').innerHTML='<div style="color:var(--text-muted);font-size:12px;">Fill 3 of 4 fields and click Calculate.</div>';}
+function molCalcReset(){['mc-mass','mc-conc','mc-vol','mc-mw'].forEach(id=>{const el=document.getElementById(id);el.value='';el.classList.remove('mc-solved');});document.getElementById('sol-results').innerHTML='<div class="soft">Fill 3 of 4 fields and click Calculate.</div>';}
 // Enter key support for molarity
 ['mc-mass','mc-conc','mc-vol','mc-mw'].forEach(id=>{const el=document.getElementById(id);el.addEventListener('keyup',e=>{if(e.key==='Enter')molCalcSolve();});el.addEventListener('input',()=>{document.getElementById('sol-results').innerHTML=msgHtml('Fill 3 of 4 fields and click Calculate.');});});
 
@@ -1228,7 +1229,7 @@ function updOutput(stepId,outId,key,val){const s=ymbSteps.find(x=>x.id===stepId)
 function entryFields(mode,stepId,outId){const isIn=outId===null;const mu=sv('ymb-mass-unit'),vu=sv('ymb-vol-unit');const h=isIn?(k)=>'oninput="updYmb('+stepId+',\''+k+'\',this.value)"':(k)=>'oninput="updOutput('+stepId+','+outId+',\''+k+'\',this.value)"';const gv=isIn?(k)=>{const s=ymbSteps.find(x=>x.id===stepId);return s?(s[k]||''):'';}:(k)=>{const s=ymbSteps.find(x=>x.id===stepId);const o=s?s.outputs.find(x=>x.id===outId):null;return o?(o[k]||''):''};switch(mode){case'net':return'<div class="field"><label>Net Mass ('+mu+')</label><input type="number" step="any" value="'+(isIn?gv('inNet'):gv('net'))+'" '+(isIn?h('inNet'):h('net'))+'></div>';case'masscont':return'<div class="field"><label>Mass ('+mu+')</label><input type="number" step="any" value="'+(isIn?gv('inMass'):gv('mass'))+'" '+(isIn?h('inMass'):h('mass'))+'></div><div class="field"><label>Content (wt%)</label><input type="number" step="any" value="'+(isIn?gv('inCont'):gv('cont'))+'" '+(isIn?h('inCont'):h('cont'))+'></div>';case'voldenscont':return'<div class="field"><label>Volume ('+vu+')</label><input type="number" step="any" value="'+(isIn?gv('inVol'):gv('vol'))+'" '+(isIn?h('inVol'):h('vol'))+'></div><div class="field"><label>Density (g/mL)</label><input type="number" step="any" value="'+(isIn?gv('inDens'):gv('dens'))+'" '+(isIn?h('inDens'):h('dens'))+'></div><div class="field"><label>Content (wt%)</label><input type="number" step="any" value="'+(isIn?gv('inCont'):gv('cont'))+'" '+(isIn?h('inCont'):h('cont'))+'></div>';}return'';}
 function entryModeToggle(cur,stepId,outId){const isIn=outId===null;const modes=[['net','Net Mass'],['masscont','Mass \u00d7 Content'],['voldenscont','Vol \u00d7 Dens \u00d7 Content']];const fn=isIn?(m)=>'onclick="updYmb('+stepId+',\'inMode\',\''+m+'\')"':(m)=>'onclick="updOutput('+stepId+','+outId+',\'mode\',\''+m+'\')"';return'<div class="mode-toggle">'+modes.map(([k,l])=>'<button class="mode-btn'+(cur===k?' active':'')+'" '+fn(k)+'>'+l+'</button>').join('')+'</div>';}
 function renderYmb(){document.getElementById('ymb-steps').innerHTML=ymbSteps.map((s,i)=>{const bm=s.blockMode;const showMW=bm==='yield'||bm==='mixed';const showMulti=bm==='massbal'||bm==='mixed';const outHtml=activeOutputs(s).map((o,oi,outs)=>{const multi=outs.length>1;const namePH=bm==='massbal'?'e.g. Organic phase, Mother liquor, Wash':bm==='mixed'?'e.g. Organic phase, Mother liquor':'';return'<div class="output-block"><div class="output-header"><span>Output '+(oi+1)+'</span>'+(multi?'<button class="btn btn-danger" onclick="removeOutput('+s.id+','+o.id+')">✕</button>':'')+'</div><div class="field-row" style="margin-bottom:4px;"><div class="field"><label>Name</label><input type="text" value="'+esc(o.name)+'" placeholder="'+namePH+'" oninput="updOutput('+s.id+','+o.id+',\'name\',this.value)"></div></div>'+entryModeToggle(o.mode,s.id,o.id)+'<div class="field-row" style="margin-bottom:2px;">'+entryFields(o.mode,s.id,o.id)+'</div>'+(multi?'<label class="product-radio"><input type="radio" name="prod-'+s.id+'" '+(o.isProduct?'checked':'')+' onchange="updOutput('+s.id+','+o.id+',\'isProduct\',true)"> Product (for yield/recovery)</label>':'')+'</div>';}).join('');return'<div class="card step-card" data-id="'+s.id+'"><div class="step-header"><div class="field" style="flex:1;margin-right:8px;min-width:0;"><label>Block Name</label><input class="title-input" type="text" value="'+esc(s.title)+'" placeholder="e.g. Step 1 Reaction, LLE 1, Crystallization" oninput="updYmb('+s.id+',\'title\',this.value)" style="width:100%;"></div><button class="btn btn-danger" style="align-self:flex-end;" onclick="removeYmbStep('+s.id+')">✕</button></div><div class="block-mode-bar"><button class="block-mode-btn'+(bm==='yield'?' active':'')+'" onclick="setBlockMode('+s.id+',\'yield\')">Yield</button><button class="block-mode-btn'+(bm==='massbal'?' active':'')+'" onclick="setBlockMode('+s.id+',\'massbal\')">Mass Balance</button><button class="block-mode-btn'+(bm==='mixed'?' active':'')+'" onclick="setBlockMode('+s.id+',\'mixed\')">Mixed</button></div><div class="section-label">Input</div><div class="field-row" style="margin-bottom:4px;"><div class="field"><label>Name</label><input type="text" value="'+esc(s.inName)+'" oninput="updYmb('+s.id+',\'inName\',this.value)"></div>'+(showMW?'<div class="field"><label>Input MW (g/mol)</label><input type="number" step="any" value="'+s.inMW+'" oninput="updYmb('+s.id+',\'inMW\',this.value)"></div>':'')+'</div>'+entryModeToggle(s.inMode,s.id,null)+'<div class="field-row">'+entryFields(s.inMode,s.id,null)+'</div><div class="section-label" style="margin-top:16px;">Output</div>'+(showMW?'<div class="field-row" style="margin-bottom:8px;"><div class="field"><label>Output MW (g/mol)'+(bm==='yield'?'':' \u2014 if different from input')+'</label><input type="number" step="any" value="'+s.outMW+'" oninput="updYmb('+s.id+',\'outMW\',this.value)"></div></div>':'')+outHtml+(showMulti?'<div class="btn-row" style="margin-top:4px;"><button class="btn btn-sm" onclick="addOutput('+s.id+')">+ Add Output</button></div>':'')+'<div class="result-box ymb-result" style="margin-top:12px;"></div></div>';}).join('');linkLabels();calcYmb();}
-const resLine=(label,value,cls,size)=>'<div class="result-line"><span class="result-label">'+label+'</span><span class="result-value'+(cls?' '+cls:'')+'"'+(size?' style="font-size:'+size+'px;"':'')+'>'+value+'</span></div>';
+const resLine=(label,value,cls,key)=>'<div class="result-line"><span class="result-label">'+label+'</span><span class="result-value'+(cls?' '+cls:'')+(key?' key':'')+'">'+value+'</span></div>';
 // What one block comes to. step is the figure that goes into the cumulative yield,
 // or null with the reason in why. It is null, never a stand-in, when the product
 // has no amount yet: the mother liquor used to be counted as the yield.
@@ -1265,7 +1266,7 @@ function calcYmb(){
     const bm=b.s.blockMode,inLabel=esc(b.s.inName||'Input'),wt=x=>fmt(x*mDF)+' '+mu;
     let h=resLine(inLabel+' net',wt(b.inNet));
     if(b.inMoles!==null)h+=resLine(inLabel+' moles',fmt(b.inMoles)+' mol');
-    if(!b.any){rbox.innerHTML=h+'<div style="color:var(--text-muted);font-size:12px;margin-top:8px;">Enter output values.</div>';return;}
+    if(!b.any){rbox.innerHTML=h+'<div class="soft" style="margin-top:8px;">Enter output values.</div>';return;}
     if(bm==='yield'){
       const outLabel=esc(b.outs[0].name);
       h+=resLine(outLabel+' net',wt(b.productNet));
@@ -1277,7 +1278,7 @@ function calcYmb(){
       h+='<div class="sep"></div>';
       b.outs.forEach(o=>{if(o.net!==null)h+=resLine(esc(o.name)+' net',wt(o.net)+' ('+fmt(o.net/b.inNet*100,1)+'%)');});
       h+='<div class="sep"></div>'+resLine('Total output',wt(b.totalOut))+resLine('Mass balance',fmt(mb,1)+'%',cls)+resLine('Unaccounted',wt(b.inNet-b.totalOut),cls);
-      if(b.molar!==null)h+='<div class="sep"></div>'+resLine('Product moles',fmt(b.outMoles)+' mol')+resLine('Molar yield',fmt(b.molar,1)+'%','',15);
+      if(b.molar!==null)h+='<div class="sep"></div>'+resLine('Product moles',fmt(b.outMoles)+' mol')+resLine('Molar yield',fmt(b.molar,1)+'%','',true);
     }
     if(b.why)h+=msgHtml('Not in the cumulative figure: '+b.why+'.',true);
     rbox.innerHTML=h;
@@ -1287,7 +1288,7 @@ function calcYmb(){
   let h=S.blocks.map(b=>b.step!==null?resLine(esc(b.label)+' ('+b.kind+')',fmt(b.step,1)+'%'):resLine(esc(b.label),'not counted: '+b.why,'warning')).join('');
   if(S.cumulative!==null){
     const part=S.counted.length<S.blocks.length?' ('+S.counted.length+' of '+S.blocks.length+' blocks)':'';
-    h+='<div class="sep"></div>'+resLine('Cumulative'+part,fmt(S.cumulative,1)+'%',part?'warning':'',16);
+    h+='<div class="sep"></div>'+resLine('Cumulative'+part,fmt(S.cumulative,1)+'%',part?'warning':'',true);
     if(S.byWeight)h+=msgHtml('Includes a weight recovery, because no MW was entered. That is a yield only where the molecule does not change.');
   }
   sumBox.innerHTML=h;
@@ -1318,7 +1319,7 @@ function updateUnitOptions(){
   const isPres=cat==='pressure';
   document.getElementById('unit-standard-fields').style.display=isPres?'none':'block';
   document.getElementById('unit-pres-sync').style.display=isPres?'block':'none';
-  if(isPres){document.getElementById('unit-results').innerHTML='<div style="color:var(--text-muted);font-size:12px;">Type in any field to convert.</div>';return;}
+  if(isPres){document.getElementById('unit-results').innerHTML='<div class="soft">Type in any field to convert.</div>';return;}
   const def=unitDefs[cat],from=document.getElementById('unit-from'),to=document.getElementById('unit-to');
   from.innerHTML=to.innerHTML=def.units.map(u=>'<option value="'+u+'">'+u+'</option>').join('');
   if(def.units.length>1)to.selectedIndex=1;
@@ -1354,7 +1355,7 @@ function calcUnits(){
   if(sv('unit-cat')==='pressure')return;// handled by syncPressure
   const box=document.getElementById('unit-results'),r=convertUnits();
   if(r.err){box.innerHTML=msgHtml(r.err,r.warn);return;}
-  box.innerHTML='<div class="result-line"><span class="result-label">'+fmt(r.val)+' '+r.from+'</span><span class="result-value" style="font-size:16px;">'+fmt(r.result)+' '+r.to+'</span></div>';
+  box.innerHTML='<div class="result-line"><span class="result-label">'+fmt(r.val)+' '+r.from+'</span><span class="result-value key">'+fmt(r.result)+' '+r.to+'</span></div>';
 }
 function exportUnits(){
   if(!xlsxReady())return;
@@ -1455,7 +1456,7 @@ function renderEqEqs(){
   const baseVars=eqVars.filter(v=>v.name&&v.value!=='').map(v=>v.name);
   let runningScope=[...baseVars];
   document.getElementById('eq-equations').innerHTML=eqEqs.map((e,i)=>{
-    const scopeHtml=runningScope.length?'<div class="scope-bar"><div class="scope-bar-label">Available variables</div>'+runningScope.map(n=>'<span class="scope-pill">'+esc(n)+'</span>').join('')+'</div>':'<div class="scope-bar"><div class="scope-bar-label" style="color:var(--text-muted);">No variables defined yet</div></div>';
+    const scopeHtml=runningScope.length?'<div class="scope-bar"><div class="scope-bar-label">Available variables</div>'+runningScope.map(n=>'<span class="scope-pill">'+esc(n)+'</span>').join('')+'</div>':'<div class="scope-bar"><div class="scope-bar-label">No variables defined yet</div></div>';
     if(e.name)runningScope=[...runningScope,e.name];
     return'<div class="eq-step" data-id="'+e.id+'">'+scopeHtml+'<div class="field-row"><div class="field" style="max-width:160px;"><label>Result Name</label><input type="text" value="'+esc(e.name)+'" onchange="updEqEq('+e.id+',\'name\',this.value)" placeholder="e.g. yield"></div><div class="field"><label>Equation (Step '+(i+1)+')</label><input type="text" class="eq-input" value="'+esc(e.expr)+'" onchange="updEqEq('+e.id+',\'expr\',this.value)" placeholder="e.g. (mass * purity) / (area * volume * 100)"></div><button class="btn btn-danger" onclick="removeEqEq('+e.id+')" style="align-self:flex-end;">✕</button></div></div>';
   }).join('');
@@ -1526,7 +1527,7 @@ function evalEquations(){
       html+='<div class="result-line"><span class="result-label">'+esc(n)+' = '+esc(eq.expr)+'</span><span class="result-value">'+fmt(r)+'</span></div>';
     }catch(err){html+='<div class="result-line"><span class="result-label">'+esc(eq.name||'eq')+'</span><span class="result-value warning">'+esc(err.message)+'</span></div>';}
   }
-  if(!html)html='<div style="color:var(--text-muted);font-size:12px;">No equations to evaluate.</div>';
+  if(!html)html='<div class="soft">No equations to evaluate.</div>';
   box.innerHTML=html;
   renderEqEqs();// Update scope display with results
 }
@@ -2072,7 +2073,7 @@ try{const t=document.documentElement.getAttribute('data-theme');if(t==='light'){
 
         var nameInp = document.createElement('input');
         nameInp.type = 'text'; nameInp.value = f.sampleName; nameInp.title = 'Sample name (editable)';
-        nameInp.style.minWidth = '14rem'; nameInp.style.fontWeight = '500';
+        nameInp.style.minWidth = '14rem'; nameInp.style.fontWeight = '700';
         nameInp.addEventListener('change', function () {
           f.sampleName = nameInp.value.trim() || 'Unknown';
           renderRefInputs(); renderSubtractionUI();

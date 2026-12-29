@@ -26,6 +26,11 @@ build step, no server, no bundler, no npm dependencies at runtime.
   because the calculator panels use inline onclick handlers.
 - Theme is one `data-theme` attribute on the root element, persisted under
   `reflux-theme`. Light default. One toggle drives every panel.
+- The look is a mechanic's toolbox, on both pages. Red is the box and the main
+  button only, never a fault: warnings are black on yellow (`--tag`). Text straight
+  on the dark liner uses `--on-liner`, not the card colours. The colour tokens, the
+  icon links and the header mark are the same in both pages; reflux_checks.cjs
+  asserts it. Text contrast is at least 4.5:1; reflux_view.cjs measures it.
 - Adding a tab means four edits that must stay in step: the button in
   `.tab-bar`, the `id="panel-<key>"` div, the key in the `TABS` array, and a
   card on index.html linking to `reflux.html#<key>`. reflux_checks.cjs asserts
