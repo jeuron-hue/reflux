@@ -5,6 +5,27 @@ changes". Releases up to v3 used a single number; their text is moved here from
 the header comment of reflux.html, and their times are those of the commits
 that set each version.
 
+## v3.0.3, 29/12/26 0759 hrs
+
+Agitation Scale-up, rebuilt on measured data. The old power and flow number
+tables had no source.
+
+- Number changes: power, power per volume, and the speed at equal power per volume.
+  Power numbers now come from a University of Dayton thesis (Z. Ma, 2014), named on
+  the page and in the export. The old Rushton values were up to 54 % too high in
+  thicker liquids, and the pitched blade about 20 to 30 %.
+- Power is now right in thick liquids too: below Reynolds number 100 the old page
+  could only warn that it was too low.
+- Wide Hydrofoil is gone, because no measured data was found for it. Use User
+  Defined with the supplier's power number.
+- Flow number (Nq) is now yours to enter, for any impeller. Pumping rate, bulk
+  velocity and scale of agitation show only when you do.
+- D/T can be any value. The page says so when it is away from the one tested.
+- User Defined starts empty instead of with example numbers.
+- The Excel export has every row the screen has, with the notes and the source.
+- Tests: the static checks no longer share a temporary file, so runs side by side
+  cannot mix up their scripts.
+
 ## v3.0.2, 29/12/26 0706 hrs
 
 Fixes from a review of the code and the calculations. Results that change are

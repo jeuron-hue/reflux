@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!--
-  Reflux v3.0.2 - Process Chemistry Toolbox
+  Reflux v3.0.3 - Process Chemistry Toolbox
   (c) Gary Chan
 
   VENDORED ENGINE (Structure Editor tab)
@@ -652,7 +652,7 @@
   <!-- AGITATION SCALE-UP -->
   <div id="panel-agiscale" class="calc-panel">
     <div class="panel-title">Agitation Scale-up Calculator</div>
-    <div class="panel-desc">Geometric scale-up of agitated vessels. Adapted from CheCalc methodology.</div>
+    <div class="panel-desc">Geometric scale-up of agitated vessels. Method adapted from CheCalc; power numbers from measured data, named under the results.</div>
     <div class="card">
       <div class="card-label">Small Scale Reactor</div>
       <div class="field-row">
@@ -665,18 +665,17 @@
       <div class="card-label">Agitator Configuration</div>
       <div class="field-row">
         <div class="field"><label>Agitator Type</label><select id="agi-type" onchange="calcAgi()">
-          <option value="0">Narrow Hydrofoil</option><option value="1">Wide Hydrofoil</option>
-          <option value="2" selected>Pitched Blade</option><option value="3">Rushton 6-Blade</option>
-          <option value="4">180° Concave</option><option value="5">User Defined</option>
+          <option value="HE3">Narrow Hydrofoil (HE-3)</option>
+          <option value="P4" selected>Pitched 4-Blade (P-4)</option>
+          <option value="D6">Rushton 6-Blade (D-6)</option>
+          <option value="CD6">Concave 6-Blade (CD-6)</option>
+          <option value="user">User Defined</option>
         </select></div>
-        <div class="field"><label>D/T Ratio</label><select id="agi-dt" onchange="calcAgi()">
-          <option value="0">0.25</option><option value="1">0.30</option>
-          <option value="2" selected>0.40</option><option value="3">0.50</option>
-        </select></div>
+        <div class="field"><label>D/T Ratio</label><input type="number" id="agi-dt" value="0.4" min="0" max="1" step="any" oninput="calcAgi()"></div>
       </div>
-      <div id="agi-user-fields" class="field-row" style="display:none;">
-        <div class="field"><label>Flow Number (Nq)</label><input type="number" id="agi-Nq" value="0.53" step="any" oninput="calcAgi()"></div>
-        <div class="field"><label>Power Number (Np)</label><input type="number" id="agi-Np" value="0.29" step="any" oninput="calcAgi()"></div>
+      <div class="field-row">
+        <div class="field" id="agi-np-field" style="display:none;"><label>Power Number (Np)</label><input type="number" id="agi-Np" min="0" step="any" placeholder="from the supplier" oninput="calcAgi()"></div>
+        <div class="field"><label>Flow Number (Nq), optional</label><input type="number" id="agi-Nq" min="0" step="any" placeholder="from the supplier" oninput="calcAgi()"></div>
       </div>
     </div>
     <div class="card">
@@ -696,6 +695,7 @@
     </div>
     <div class="card"><div class="card-label">Results</div><div id="agi-results"><div style="color:var(--text-muted);font-size:12px;">Enter values above.</div></div></div>
     <div class="btn-row"><button class="btn btn-accent" onclick="exportAgi()">Export to Excel</button></div>
+    <div id="agi-source" style="color:var(--text-muted);font-size:12px;margin-top:12px;"></div>
   </div>
 
   <!-- EQUATION BUILDER -->
@@ -856,7 +856,7 @@
 </div>
 
 <script>
-const APP_NAME="Reflux", APP_SUB="Process Chemistry Toolbox", APP_VER="v3.0.2";
+const APP_NAME="Reflux", APP_SUB="Process Chemistry Toolbox", APP_VER="v3.0.3";
 const CONTACT="jeuron@gmail.com";
 document.getElementById("app-title").innerHTML='Re<span>flux</span> \u2014 '+APP_SUB+' '+APP_VER;
 document.getElementById("app-sub").textContent="\u00a9 Gary Chan";
@@ -996,69 +996,65 @@ function getNetG(mode,vals,toG,toML){
 }
 
 // ===== AGITATION SCALE-UP PURE FUNCTIONS =====
-const AGI_DT_VALS=[0.25,0.3,0.4,0.5];
-const AGI_RE_BREAKS=[100,200,300,500,800,1200,3000,10000];
-const AGI_PUMP_NUM=[
-  [[0.33,0.44,0.45,0.7,0.68],[0.34,0.54,0.55,0.72,0.7],[0.36,0.58,0.6,0.72,0.7],[0.38,0.64,0.66,0.72,0.7],[0.43,0.67,0.7,0.72,0.7],[0.45,0.71,0.74,0.72,0.7],[0.51,0.77,0.82,0.72,0.7],[0.57,0.8,0.88,0.72,0.7]],
-  [[0.31,0.41,0.42,0.7,0.68],[0.33,0.48,0.5,0.72,0.7],[0.35,0.51,0.54,0.72,0.7],[0.36,0.57,0.61,0.72,0.7],[0.42,0.6,0.65,0.72,0.7],[0.44,0.62,0.67,0.72,0.7],[0.47,0.69,0.75,0.72,0.7],[0.55,0.73,0.8,0.72,0.7]],
-  [[0.3,0.36,0.37,0.7,0.68],[0.32,0.43,0.45,0.72,0.7],[0.34,0.45,0.48,0.72,0.7],[0.36,0.51,0.54,0.72,0.7],[0.41,0.54,0.57,0.72,0.7],[0.43,0.57,0.6,0.72,0.7],[0.45,0.62,0.66,0.72,0.7],[0.53,0.63,0.68,0.72,0.7]],
-  [[0.3,0.35,0.36,0.7,0.68],[0.32,0.4,0.41,0.72,0.7],[0.34,0.43,0.44,0.72,0.7],[0.35,0.46,0.47,0.72,0.7],[0.39,0.48,0.5,0.72,0.7],[0.41,0.5,0.52,0.72,0.7],[0.44,0.55,0.57,0.72,0.7],[0.51,0.56,0.6,0.72,0.7]]
-];
-const AGI_POW_NUM=[
-  [[0.73,2.28,2.14,5.5,3.6],[0.53,1.78,1.75,5.5,3.2],[0.47,1.56,1.6,5.5,3.2],[0.41,1.3,1.46,5.5,3.2],[0.38,1.14,1.38,5.5,3.2],[0.36,1.09,1.37,5.5,3.2],[0.33,1.06,1.37,5.5,3.2],[0.33,1.06,1.37,5.5,3.2]],
-  [[0.71,2.24,2.14,5.5,3.6],[0.52,1.75,1.75,5.5,3.2],[0.45,1.53,1.6,5.5,3.2],[0.39,1.29,1.46,5.5,3.2],[0.37,1.12,1.38,5.5,3.2],[0.34,1.08,1.37,5.5,3.2],[0.32,1.05,1.37,5.5,3.2],[0.32,1.05,1.37,5.5,3.2]],
-  [[0.69,2.15,2.14,5.5,3.6],[0.49,1.69,1.75,5.5,3.2],[0.42,1.48,1.6,5.5,3.2],[0.37,1.24,1.46,5.5,3.2],[0.34,1.09,1.38,5.5,3.2],[0.32,1.05,1.37,5.5,3.2],[0.3,1.0,1.37,5.5,3.2],[0.29,1.0,1.37,5.5,3.2]],
-  [[0.68,2.11,2.14,5.5,3.6],[0.46,1.65,1.72,5.4,3.15],[0.4,1.45,1.6,5.5,3.2],[0.35,1.23,1.46,5.5,3.2],[0.32,1.08,1.38,5.5,3.2],[0.3,1.03,1.37,5.5,3.2],[0.28,0.98,1.37,5.5,3.2],[0.27,0.98,1.37,5.5,3.2]]
-];
+// Measured power numbers. Z. Ma, "Impeller Power Draw Across the Full Reynolds
+// Number Spectrum", MS thesis, University of Dayton, 2014: kl from Table 3-1
+// (weighted average), np from Table 3-10, one value per entry of AGI_RE, and dt
+// the one D/T each impeller was tested at. Table 3-10 prints 1.24 for P-4 at Re
+// 500; Table 3-8 prints 1.21, and the raw readings (1.22 at Re 490) agree with that.
+// Do not add an impeller, or change a value, without measured data to name here.
+const AGI_RE=[10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000];
+const AGI_IMP={
+  HE3:{dt:0.405,kl:27.2,np:[2.87,1.80,1.08,0.738,0.553,0.409,0.340,0.317,0.305,0.310,0.307,0.309,0.311,0.312]},
+  P4:{dt:0.404,kl:43.2,np:[4.78,3.22,2.10,1.63,1.38,1.21,1.09,1.05,1.07,1.12,1.13,1.14,1.16,1.17]},
+  D6:{dt:0.340,kl:60.7,np:[7.13,5.32,4.07,3.73,3.58,3.86,4.21,4.67,4.72,4.97,5.22,5.42,5.58,5.74]},
+  CD6:{dt:0.374,kl:61.9,np:[7.26,4.95,3.83,3.32,2.95,2.90,2.93,2.98,2.83,2.80,2.81,2.80,2.80,2.79]}
+};
+const AGI_LAMINAR=5; // Np = kl/Re up to here; the join to Re 10 is a straight line on log axes
+const AGI_SOURCE='Power numbers (Np): Z. Ma, Impeller Power Draw Across the Full Reynolds Number Spectrum, MS thesis, University of Dayton, 2014, Tables 3-1 and 3-10. Measured with one impeller in a baffled 0.60 m tank, liquid level equal to the tank diameter, Newtonian liquids, and one D/T for each impeller. Above Re 200,000 Np is held at its last value.';
 
-function agiInterp(table,dtID,agiID,Re){
-  if(Re<=AGI_RE_BREAKS[0])return table[dtID][0][agiID];
-  if(Re>=AGI_RE_BREAKS[7])return table[dtID][7][agiID];
-  let lo=0,hi=1;
-  for(let i=1;i<AGI_RE_BREAKS.length;i++){if(Re<=AGI_RE_BREAKS[i]){lo=i-1;hi=i;break;}}
-  const vLo=table[dtID][lo][agiID],vHi=table[dtID][hi][agiID];
-  return vLo+((vHi-vLo)*(Re-AGI_RE_BREAKS[lo]))/(AGI_RE_BREAKS[hi]-AGI_RE_BREAKS[lo]);
+function agiNp(imp,Re){
+  const {kl,np}=AGI_IMP[imp];
+  if(Re<=AGI_LAMINAR)return kl/Re;
+  const xs=[AGI_LAMINAR,...AGI_RE],ys=[kl/AGI_LAMINAR,...np];
+  const hi=xs.findIndex(x=>Re<=x);
+  if(hi<0)return ys[ys.length-1];
+  const f=Math.log(Re/xs[hi-1])/Math.log(xs[hi]/xs[hi-1]);
+  return ys[hi-1]*Math.pow(ys[hi]/ys[hi-1],f);
 }
 
-function calcAgiPure(T1,Z1,N1,agiID,dtID,critID,den,visc,sUp,userNq,userNp){
+// imp is a key of AGI_IMP, or 'user' with userNp. nq may be null: there is no
+// measured flow number to fall back on, so the flow figures are then null too.
+function calcAgiPure(T1,Z1,N1,imp,dt,critID,den,visc,sUp,nq,userNp){
   const R=Math.pow(sUp,1/3);
-  let n;
-  switch(critID){case 1:n=2;break;case 2:n=1;break;case 3:n=2/3;break;case 4:n=0.5;break;case 5:n=0;break;default:n=2/3;}
-  const nLabels={1:'2',2:'1',3:'2/3',4:'1/2',5:'0'};
-  const T2=T1*R,Z2=Z1*R;
-  const D1=AGI_DT_VALS[dtID]*T1,D2=D1*R;
-  const V1=Math.PI*T1*T1*Z1/4e9,V2=Math.PI*T2*T2*Z2/4e9;
-  const Teq1=1000*Math.pow(4*V1/Math.PI,1/3),Teq2=1000*Math.pow(4*V2/Math.PI,1/3);
-  const reAt=(D,N)=>(D/1000)**2*(N/60)*den/(visc*0.001),Re1=reAt(D1,N1);
-  let N2=N1*Math.pow(1/R,n),nLabel=nLabels[critID]||'2/3';
-  // The 2/3 exponent holds P/V only while Np is the same at both scales, which is
-  // true in turbulent flow and nowhere else. Np falls as Re rises, so solve for
-  // the speed that gives equal P/V with each scale's own Np. Np*N^3 always rises
-  // with N over this table, so halving the interval closes on the one answer.
-  if(critID===3&&agiID!==5){
-    const np=(D,N)=>agiInterp(AGI_POW_NUM,dtID,agiID,reAt(D,N)),goal=np(D1,N1)*N1**3*D1**2;
-    if(Math.abs(np(D2,N2)*N2**3*D2**2/goal-1)>1e-9){
-      let lo=0,hi=N2*4;
-      for(let i=0;i<100;i++){const mid=(lo+hi)/2;if(np(D2,mid)*mid**3*D2**2<goal)lo=mid;else hi=mid;}
-      N2=(lo+hi)/2;nLabel=(Math.log(N1/N2)/Math.log(R)).toFixed(3);
+  const n={1:2,2:1,3:2/3,4:0.5,5:0}[critID];
+  let nLabel={1:'2',2:'1',3:'2/3',4:'1/2',5:'0'}[critID];
+  const T2=T1*R,Z2=Z1*R,D1=dt*T1,D2=D1*R;
+  const reAt=(D,N)=>(D/1000)**2*(N/60)*den/(visc*0.001);
+  const np=(D,N)=>imp==='user'?userNp:agiNp(imp,reAt(D,N));
+  let N2=N1*Math.pow(1/R,n);
+  // The 2/3 exponent holds P/V only while Np is the same at both scales. A measured
+  // Np changes with Re, so solve for the speed that gives equal P/V with each
+  // scale's own Np. Np never falls faster than 1/Re, so Np*N^3 always rises with N
+  // and halving the interval closes on the one answer.
+  if(critID===3){
+    const pv=(D,N)=>np(D,N)*N**3*D**2,goal=pv(D1,N1);
+    if(Math.abs(pv(D2,N2)/goal-1)>1e-9){
+      let lo=0,hi=N2;
+      while(pv(D2,hi)<goal)hi*=2;
+      for(let i=0;i<100;i++){const mid=(lo+hi)/2;if(pv(D2,mid)<goal)lo=mid;else hi=mid;}
+      N2=(lo+hi)/2;nLabel=(Math.round(1000*Math.log(N1/N2)/Math.log(R))/1000+0).toFixed(3);
     }
   }
-  const Re2=reAt(D2,N2);
-  const ts1=Math.PI*(D1/1000)*N1/60,ts2=Math.PI*(D2/1000)*N2/60;
-  let Nq1,Nq2,Np1,Np2;
-  if(agiID!==5){Nq1=agiInterp(AGI_PUMP_NUM,dtID,agiID,Re1);Nq2=agiInterp(AGI_PUMP_NUM,dtID,agiID,Re2);Np1=agiInterp(AGI_POW_NUM,dtID,agiID,Re1);Np2=agiInterp(AGI_POW_NUM,dtID,agiID,Re2);}
-  else{Nq1=Nq2=userNq;Np1=Np2=userNp;}
-  const Q1=Nq1*(N1/60)*Math.pow(D1/1000,3),Q2=Nq2*(N2/60)*Math.pow(D2/1000,3);
-  const P1=Np1*Math.pow(N1/60,3)*den*Math.pow(D1/1000,5)/1000,P2=Np2*Math.pow(N2/60,3)*den*Math.pow(D2/1000,5)/1000;
-  const PV1=P1/V1,PV2=P2/V2;
-  const Fr1=Math.pow(N1/60,2)*(D1/1000)/9.81,Fr2=Math.pow(N2/60,2)*(D2/1000)/9.81;
-  const Vc1=4*Q1/(Math.PI*(Teq1/1000)**2),Vc2=4*Q2/(Math.PI*(Teq2/1000)**2);
-  const SoA1=(Vc1/0.3048*60)/6,SoA2=(Vc2/0.3048*60)/6;
-  return{R,nLabel,lowRe:agiID!==5&&Math.min(Re1,Re2)<AGI_RE_BREAKS[0],
-    small:{V:V1,T:T1,Z:Z1,D:D1,Teq:Teq1,N:N1,Re:Re1,tipSpeed:ts1,Nq:Nq1,Q:Q1,Np:Np1,P:P1,PV:PV1,Fr:Fr1,Vc:Vc1,SoA:SoA1},
-    large:{V:V2,T:T2,Z:Z2,D:D2,Teq:Teq2,N:N2,Re:Re2,tipSpeed:ts2,Nq:Nq2,Q:Q2,Np:Np2,P:P2,PV:PV2,Fr:Fr2,Vc:Vc2,SoA:SoA2}};
+  const at=(T,Z,D,N)=>{
+    const V=Math.PI*T*T*Z/4e9,Teq=1000*Math.pow(4*V/Math.PI,1/3),Np=np(D,N);
+    const P=Np*Math.pow(N/60,3)*den*Math.pow(D/1000,5)/1000;
+    const Q=nq===null?null:nq*(N/60)*Math.pow(D/1000,3);
+    const Vc=Q===null?null:4*Q/(Math.PI*(Teq/1000)**2);
+    return{V,T,Z,D,Teq,N,Re:reAt(D,N),tipSpeed:Math.PI*(D/1000)*N/60,Np,P,PV:P/V,Fr:Math.pow(N/60,2)*(D/1000)/9.81,
+      Nq:nq,Q,Vc,SoA:Vc===null?null:(Vc/0.3048*60)/6};
+  };
+  return{R,nLabel,small:at(T1,Z1,D1,N1),large:at(T2,Z2,D2,N2)};
 }
-
 
 // ========== CHARGE AMOUNT (UI) ==========
 let chReagents=[];
@@ -1375,63 +1371,70 @@ function exportUnits(){
 updateUnitOptions();
 
 // ========== AGITATION SCALE-UP (UI) ==========
-const AGI_LOW_RE='Reynolds number is below 100, the lowest in the Np and Nq tables. Np goes on rising there, so the power shown is too low, and the flow figures are not reliable either.';
-function calcAgi(){
-  const T1=v('agi-T1'),Z1=v('agi-Z1'),N1=v('agi-N1');
-  const agiID=parseInt(sv('agi-type')),dtID=parseInt(sv('agi-dt')),critID=parseInt(sv('agi-crit'));
-  const den=v('agi-den'),visc=v('agi-visc'),sUp=v('agi-sup');
-  const userNq=v('agi-Nq'),userNp=v('agi-Np');
-  document.getElementById('agi-user-fields').style.display=agiID===5?'flex':'none';
-  const box=document.getElementById('agi-results');
-  if([T1,Z1,N1,den,visc,sUp].some(x=>isNaN(x)||x<=0)){box.innerHTML='<div style="color:var(--text-muted);font-size:12px;">Enter valid values.</div>';return;}
-  if(agiID===5&&(isNaN(userNq)||userNq<=0||isNaN(userNp)||userNp<=0)){box.innerHTML='<div style="color:var(--warning);font-size:12px;">Enter Nq and Np for user-defined agitator.</div>';return;}
-  const r=calcAgiPure(T1,Z1,N1,agiID,dtID,critID,den,visc,sUp,userNq,userNp);
-  const s=r.small,l=r.large;
-  const af=(x,dp)=>{if(Math.abs(x)<0.1&&x!==0)return x.toExponential(2);return x.toFixed(dp);};
+// The one place the tab's result is worked out: calcAgi shows it, exportAgi saves it.
+function agiReport(){
+  const T1=v('agi-T1'),Z1=v('agi-Z1'),N1=v('agi-N1'),dt=v('agi-dt'),den=v('agi-den'),visc=v('agi-visc'),sUp=v('agi-sup');
+  const imp=sv('agi-type'),critID=parseInt(sv('agi-crit')),nqIn=v('agi-Nq'),userNp=v('agi-Np');
+  if([T1,Z1,N1,dt,den,visc,sUp].some(x=>!(x>0)))return{err:'Enter valid values.'};
+  if(dt>=1)return{err:'D/T must be below 1: the impeller has to fit inside the tank.',warn:true};
+  if(imp==='user'&&!(userNp>0))return{err:'Enter the power number (Np) of your impeller.',warn:true};
+  const nqTyped=sv('agi-Nq').trim()!==''||document.getElementById('agi-Nq').validity.badInput;
+  if(nqTyped&&!(nqIn>0))return{err:'The flow number (Nq) must be above 0. Clear the field if you do not have one.',warn:true};
+  const r=calcAgiPure(T1,Z1,N1,imp,dt,critID,den,visc,sUp,nqTyped?nqIn:null,userNp),s=r.small,l=r.large,notes=[];
+  if(imp!=='user'&&Math.abs(dt-AGI_IMP[imp].dt)>0.05)notes.push({warn:true,text:'Np for this impeller was measured at D/T '+AGI_IMP[imp].dt.toFixed(2)+' only. At D/T '+dt+' take the power as an estimate.'});
+  if(nqTyped)notes.push({text:'The same Nq is used at both scales. That holds in turbulent flow; in thicker liquids Nq falls with the Reynolds number.'});
+  else notes.push({text:'Enter the Nq of your impeller to see pumping rate, bulk velocity and scale of agitation.'});
+  if(imp==='user')notes.push({text:'The same Np is used at both scales.'});
+  // [name, unit, small, large, decimals on screen]
   const rows=[
-    ['Volume','m\u00b3',af(s.V,3),af(l.V,1)],
-    ['Reactor Diameter','mm',af(s.T,1),af(l.T,1)],
-    ['Liquid Level','mm',af(s.Z,1),af(l.Z,1)],
-    ['Impeller Diameter','mm',af(s.D,1),af(l.D,1)],
-    ['Equiv. Diameter','mm',af(s.Teq,1),af(l.Teq,1)],
-    ['Scaling Exponent','','\u2014',r.nLabel],
-    ['Shaft Speed','rpm',af(s.N,s.N<100?1:0),af(l.N,l.N<100?1:0)],
-    ['Reynolds No.','',af(s.Re,0),af(l.Re,0)],
-    ['Tip Speed','m/s',af(s.tipSpeed,2),af(l.tipSpeed,2)],
-    ['Nq (Flow No.)','',af(s.Nq,2),af(l.Nq,2)],
-    ['Pumping Rate','m\u00b3/s',af(s.Q,4),af(l.Q,4)],
-    ['Np (Power No.)','',af(s.Np,2),af(l.Np,2)],
-    ['Power','kW',af(s.P,3),af(l.P,3)],
-    ['Power/Volume','kW/m\u00b3',af(s.PV,2),af(l.PV,2)],
-    ['Froude No.','',af(s.Fr,3),af(l.Fr,3)],
-    ['Bulk Velocity','m/s',af(s.Vc,3),af(l.Vc,3)],
-    ['Scale of Agitation','',af(s.SoA,1),af(l.SoA,1)]
+    ['Volume','m\u00b3',s.V,l.V,3],
+    ['Reactor Diameter','mm',s.T,l.T,1],
+    ['Liquid Level','mm',s.Z,l.Z,1],
+    ['Impeller Diameter','mm',s.D,l.D,1],
+    ['Equiv. Diameter','mm',s.Teq,l.Teq,1],
+    ['Scaling Exponent','',null,r.nLabel],
+    ['Shaft Speed','rpm',s.N,l.N,1],
+    ['Reynolds No.','',s.Re,l.Re,s.Re<100||l.Re<100?1:0],
+    ['Tip Speed','m/s',s.tipSpeed,l.tipSpeed,2],
+    ['Np (Power No.)','',s.Np,l.Np,2],
+    ['Power','kW',s.P,l.P,3],
+    ['Power/Volume','kW/m\u00b3',s.PV,l.PV,2],
+    ['Froude No.','',s.Fr,l.Fr,3]
   ];
-  let h='<div class="result-line" style="margin-bottom:8px;"><span class="result-label">Scale-up ratio R</span><span class="result-value">'+af(r.R,2)+'</span></div>';
-  if(r.lowRe)h+='<div style="margin-bottom:8px;">'+msgHtml(AGI_LOW_RE,true)+'</div>';
+  if(s.Q!==null)rows.push(
+    ['Nq (Flow No.)','',s.Nq,l.Nq,2],
+    ['Pumping Rate','m\u00b3/s',s.Q,l.Q,4],
+    ['Bulk Velocity','m/s',s.Vc,l.Vc,3],
+    ['Scale of Agitation','',s.SoA,l.SoA,1]);
+  return{r,rows,notes};
+}
+function calcAgi(){
+  document.getElementById('agi-np-field').style.display=sv('agi-type')==='user'?'':'none';
+  document.getElementById('agi-source').textContent=sv('agi-type')==='user'?'':AGI_SOURCE;
+  const box=document.getElementById('agi-results'),a=agiReport();
+  if(a.err){box.innerHTML=msgHtml(a.err,a.warn);return;}
+  const cell=(x,dp)=>x===null?'\u2014':typeof x==='string'?x:Math.abs(x)<0.1&&x!==0?x.toExponential(2):x.toFixed(dp);
+  let h='<div class="result-line" style="margin-bottom:8px;"><span class="result-label">Scale-up ratio R</span><span class="result-value">'+cell(a.r.R,2)+'</span></div>';
+  a.notes.forEach(n=>{h+='<div style="margin-bottom:8px;">'+msgHtml(n.text,n.warn)+'</div>';});
   h+='<table class="agi-table"><thead><tr><th>Parameter</th><th>Unit</th><th>Small Scale</th><th>Large Scale</th></tr></thead><tbody>';
-  rows.forEach(row=>{h+='<tr><td>'+row[0]+'</td><td class="agi-unit">'+row[1]+'</td><td class="agi-val">'+row[2]+'</td><td class="agi-val">'+row[3]+'</td></tr>';});
-  h+='</tbody></table>';
-  box.innerHTML=h;
+  a.rows.forEach(([name,unit,s,l,dp])=>{h+='<tr><td>'+name+'</td><td class="agi-unit">'+unit+'</td><td class="agi-val">'+cell(s,dp)+'</td><td class="agi-val">'+cell(l,dp)+'</td></tr>';});
+  box.innerHTML=h+'</tbody></table>';
 }
 function exportAgi(){
   if(!xlsxReady())return;
-  const wb=XLSX.utils.book_new();
+  const a=agiReport();
+  if(a.err){alert('There is no result to export. '+a.err);return;}
+  const picked=id=>{const e=document.getElementById(id);return e.options[e.selectedIndex].text;};
   const data=[['Agitation Scale-up',new Date().toISOString()],[],
     ['Reactor Diameter (mm)',v('agi-T1')],['Liquid Level (mm)',v('agi-Z1')],['Shaft Speed (rpm)',v('agi-N1')],
-    ['Agitator Type',document.getElementById('agi-type').options[document.getElementById('agi-type').selectedIndex].text],
-    ['D/T Ratio',AGI_DT_VALS[parseInt(sv('agi-dt'))]],
+    ['Agitator Type',picked('agi-type')],['D/T Ratio',v('agi-dt')],
     ['Density (kg/m\u00b3)',v('agi-den')],['Viscosity (cP)',v('agi-visc')],
-    ['Scale-up Factor',v('agi-sup')],['Criterion',document.getElementById('agi-crit').options[document.getElementById('agi-crit').selectedIndex].text],
-    [],['Parameter','Unit','Small Scale','Large Scale']];
-  // Recalculate for export
-  const T1=v('agi-T1'),Z1=v('agi-Z1'),N1=v('agi-N1'),agiID=parseInt(sv('agi-type')),dtID=parseInt(sv('agi-dt')),critID=parseInt(sv('agi-crit'));
-  const need=[T1,Z1,N1,v('agi-den'),v('agi-visc'),v('agi-sup')];if(agiID===5)need.push(v('agi-Nq'),v('agi-Np'));
-  if(need.some(x=>!(x>0))){alert('Enter valid values first: there is no result to export.');return;}
-  const r=calcAgiPure(T1,Z1,N1,agiID,dtID,critID,v('agi-den'),v('agi-visc'),v('agi-sup'),v('agi-Nq'),v('agi-Np'));
-  const s=r.small,l=r.large;
-  [['Volume','m\u00b3',s.V,l.V],['Reactor Diameter','mm',s.T,l.T],['Liquid Level','mm',s.Z,l.Z],['Impeller Diameter','mm',s.D,l.D],['Shaft Speed','rpm',s.N,l.N],['Reynolds No.','',s.Re,l.Re],['Tip Speed','m/s',s.tipSpeed,l.tipSpeed],['Np (Power No.)','',s.Np,l.Np],['Power','kW',s.P,l.P],['Power/Volume','kW/m\u00b3',s.PV,l.PV]].forEach(row=>data.push(row));
-  if(r.lowRe)data.push([],['Note',AGI_LOW_RE]);
+    ['Scale-up Factor',v('agi-sup')],['Criterion',picked('agi-crit')],
+    [],['Parameter','Unit','Small Scale','Large Scale'],
+    ...a.rows.map(([name,unit,s,l])=>[name,unit,s===null?'':s,l]),
+    [],...a.notes.map(n=>['Note',n.text])];
+  if(sv('agi-type')!=='user')data.push(['Source',AGI_SOURCE]);
+  const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'AgiScaleup');
   downloadXlsx(wb,'AgiScaleup');
 }

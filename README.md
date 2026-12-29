@@ -22,7 +22,7 @@ opened from disk it works the same way, as long as it sits next to
 | Solution Prep | Prepare from solid, dilute from stock (wt% dilutions take both densities), or solve a molarity relation with any three of four terms. |
 | Yield & Mass Balance | Molar yield, mass balance across splits, or both. Per-block mode selection. |
 | Unit Converter | Common chemistry and engineering units. Pressure converter live-syncs kgf/cm2 gauge, mmHg absolute and hPa absolute. Concentration takes a solution density, used for wt%. |
-| Agitation Scale-up | Geometric scale-up of agitated vessels. Adapted from CheCalc methodology. |
+| Agitation Scale-up | Geometric scale-up of agitated vessels. Method adapted from CheCalc, power numbers from measured data. |
 | Equation Builder | User-defined variables and equations. Results chain forward, so each equation's result is available to later ones. Variable names may be any length, single letters included, and capitals count. |
 | Impurity Profile | Chromatography peak table parser and impurity profile calculator. Detail below. |
 | Structure Editor | Offline 2D chemical structure editor. Draw, then copy the structure into Word or PowerPoint as an image. Detail below. |
@@ -153,13 +153,20 @@ paste.
 - Agitation scale-up is geometric. It assumes similar vessel geometry between
   scales and will mislead if that does not hold.
 - Equal power per volume solves for the speed that gives it, with the power number
-  each scale really has. In turbulent flow that is the usual 2/3 exponent; in
-  thicker liquids the power number falls on scale-up and the exponent with it. A
-  user-defined power number is taken as constant.
-- The Np and Nq tables cover Reynolds numbers from 100 to 10,000 and hold their
-  end values outside that. Below 100 the real power number goes on rising, so the
-  page warns that the power shown is too low. The values themselves have not been
-  checked against a primary source.
+  each scale really has. In turbulent flow that is close to the usual 2/3
+  exponent; in thicker liquids it can be well away from it. A user-defined power
+  number is taken as constant.
+- Power numbers (Np) are measured values: Z. Ma, "Impeller Power Draw Across the
+  Full Reynolds Number Spectrum", MS thesis, University of Dayton, 2014 (OhioLINK
+  dayton1406766474), Tables 3-1 and 3-10. One impeller, baffled 0.60 m tank, liquid
+  level equal to the tank diameter, Newtonian liquids. Between tabulated Reynolds
+  numbers Np is read off a straight line on log axes; below Re 5 it is the laminar
+  constant over Re; above Re 200,000 it is held. Against the thesis's own readings
+  this is typically within 3 %, and 9 % at the worst point.
+- Each impeller was tested at one D/T: HE-3 0.405, P-4 0.404, D-6 0.340, CD-6 0.374.
+  The page warns when the D/T entered is more than 0.05 away.
+- There is no built-in flow number (Nq): no measured set was found. Pumping rate,
+  bulk velocity and scale of agitation appear only when the user enters an Nq.
 - A wt% dilution goes by mass: C1 V1 d1 = C2 V2 d2. It needs the density of the
   stock and of the target solution. g/L and mol/L dilutions use C1 V1 = C2 V2 and
   give the diluent as a volume difference, which ignores any contraction on mixing.

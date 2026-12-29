@@ -258,16 +258,61 @@ set('pres-kgf','-5');
 chk(/below absolute vacuum/.test(text('unit-results'))&&d.getElementById('pres-hpa').value==='','a pressure below vacuum is refused and the other fields cleared');
 
 // ---- agitation ------------------------------------------------------------
-const agi=(visc,agiID,crit)=>window.calcAgiPure(300,300,300,agiID,2,crit===undefined?3:crit,1000,visc,1000,0.5,1.5);
-let ag=agi(500,2);
+const agi=(visc,imp,crit,o={})=>window.calcAgiPure(300,300,300,imp,o.dt||0.4,crit===undefined?3:crit,1000,visc,o.up||1000,o.nq===undefined?null:o.nq,1.5);
+// Read off the thesis by hand, not off the page: Table 3-10, one per impeller.
+chk(near(window.agiNp('D6',200),3.58)&&near(window.agiNp('P4',1000),1.09)&&near(window.agiNp('CD6',10000),2.80)&&near(window.agiNp('HE3',100),0.738),'Np equals the measured table at a tabulated Reynolds number');
+chk(near(window.agiNp('P4',500),1.21),'Np for P-4 at Re 500 is the value the raw readings support, 1.21');
+// Single raw readings from the appendix, worked from torque: Np = 2 pi M/(rho N^2 D^5).
+const fromTorque=(imp,dInch,rpm,inLbf,sg,cP)=>{const D=dInch*0.0254,n=rpm/60,Np=2*Math.PI*inLbf*0.1129848/(sg*1000*n*n*D**5);return window.agiNp(imp,sg*1000*n*D*D/(cP/1000))/Np-1;};
+[['D6',7.99,199,26.7,1.32,386],['P4',9.50,190,18.85,1.34,505],['HE3',9.51,511.5,48.1,1.37,1434],['CD6',8.78,169.5,22.4,1.25,52.4]].forEach(x=>{
+  const e=100*fromTorque(...x);chk(Math.abs(e)<3,x[0]+': a raw torque reading at '+x[2]+' rpm is matched within 3 % ('+e.toFixed(1)+' %)');
+});
+chk(near(window.agiNp('P4',1),43.2)&&near(window.agiNp('HE3',2),13.6)&&near(window.agiNp('D6',0.5),121.4),'laminar Np is the measured constant over Re');
+['HE3','P4','D6','CD6'].forEach(k=>{let ok=true,prev=null;for(let x=-1;x<6;x+=0.01){const re=10**x,y=window.agiNp(k,re)*re;if(prev!==null&&!(y>=prev*(1-1e-12)&&y<prev*1.1))ok=false;prev=y;}chk(ok,k+': Np is continuous and never falls faster than 1/Re, so equal P/V has one answer');});
+chk(near(window.agiNp('D6',5e6),5.74),'above Re 200,000 Np is held at its last value');
+let ag=agi(500,'P4');
 chk(ag.small.Re<1000&&ag.small.Np!==ag.large.Np,'the viscous case really has a different Np at each scale');
 chk(near(ag.large.PV,ag.small.PV,1e-6),'equal power per volume gives equal power per volume at 500 cP ('+ag.small.PV.toFixed(3)+' and '+ag.large.PV.toFixed(3)+' kW/m3)');
-chk(near(agi(500,5).large.N,300*Math.pow(1/10,2/3)),'a user-defined Np keeps the plain 2/3 exponent');
-chk(near(agi(500,2,2).large.N,30),'the other criteria are untouched: equal tip speed at R = 10 is 300/10 rpm');
-chk(agi(2000,2).lowRe===true&&agi(1,2).lowRe===false,'Reynolds below the tables is flagged, and only then');
-set('agi-visc','2000');set('agi-N1','300');
-chk(/below 100/.test(text('agi-results')),'the low-Reynolds warning is shown');
-set('agi-visc','');books.length=0;alerts.length=0;window.exportAgi();
+// Re 200 to about 3,900: Np 3.58 to 4.70, so the speed is (3.58/4.70)^(1/3) = 0.913 of the 2/3 rule.
+ag=agi(360,'D6');
+chk(near(ag.small.Re,200)&&near(ag.large.N/(300*Math.pow(1/10,2/3)),0.913,2e-3),'a Rushton from Re 200 needs 8.7 % less speed than the 2/3 rule says');
+// Laminar at both scales: P/V goes with N^2 alone, so the speed does not change.
+ag=agi(1e9,'P4',3,{up:1e6});
+chk(near(ag.large.N,300,1e-6)&&ag.nLabel==='0.000'&&near(ag.large.PV,ag.small.PV,1e-6),'laminar at both scales, equal P/V keeps the same speed (got '+ag.large.N.toFixed(1)+' rpm, exponent '+ag.nLabel+')');
+chk(near(agi(500,'user').large.N,300*Math.pow(1/10,2/3))&&agi(500,'user').nLabel==='2/3','a user-defined Np keeps the plain 2/3 exponent');
+chk(near(agi(500,'P4',2).large.N,30),'the other criteria are untouched: equal tip speed at R = 10 is 300/10 rpm');
+chk(near(agi(1,'P4',3,{dt:0.33}).small.D,99),'the impeller diameter follows the D/T typed in');
+chk(agi(1,'P4').small.Q===null&&agi(1,'P4').large.SoA===null,'no flow number, no flow figures');
+chk(near(agi(1,'P4',3,{nq:0.5}).small.Q,0.00432)&&near(agi(1,'P4',3,{nq:0.5}).small.Vc,0.0611155,1e-5),'0.5 x 5 /s x 0.12^3 is 0.00432 m3/s, 0.0611 m/s over a 0.3 m tank');
+// on the page
+const agiPick=k=>{d.getElementById('agi-type').value=k;window.calcAgi();};
+chk([...d.querySelectorAll('#agi-type option')].map(o=>o.value).join()==='HE3,P4,D6,CD6,user','only impellers with measured data are offered, and User Defined');
+chk(d.getElementById('agi-Nq').value===''&&d.getElementById('agi-Np').value==='','no Nq or Np is filled in for the user');
+chk(/Enter the Nq/.test(text('agi-results'))&&!/Pumping Rate|Bulk Velocity|Scale of Agitation/.test(text('agi-results')),'without an Nq the flow rows are left out and the page says why');
+chk(/University of Dayton, 2014/.test(text('agi-source')),'the source of the power numbers is on the page');
+set('agi-Nq','0.5');
+chk(/Pumping Rate/.test(text('agi-results'))&&/same Nq is used/.test(text('agi-results')),'with an Nq the flow rows appear, with their limit');
+set('agi-Nq','0');
+chk(/Nq\) must be above 0/.test(text('agi-results')),'an Nq of 0 is refused');
+set('agi-Nq','');
+chk(!/measured at D\/T/.test(text('agi-results')),'no D/T warning for the pitched blade at 0.4');
+set('agi-dt','0.5');
+chk(/measured at D\/T 0\.40 only/.test(text('agi-results')),'a D/T away from the tested one is flagged');
+set('agi-dt','1.2');
+chk(/must be below 1/.test(text('agi-results')),'an impeller wider than the tank is refused');
+set('agi-dt','0.4');agiPick('D6');
+chk(/measured at D\/T 0\.34 only/.test(text('agi-results')),'the Rushton warning names its own tested D/T');
+agiPick('user');
+chk(/Enter the power number/.test(text('agi-results'))&&text('agi-source')===''&&d.getElementById('agi-np-field').style.display==='','User Defined asks for an Np and claims no source');
+set('agi-Np','1.27');
+chk(/1\.27/.test(text('agi-results'))&&/same Np is used/.test(text('agi-results')),'User Defined works with an Np alone');
+agiPick('P4');set('agi-visc','2000');set('agi-Nq','0.5');
+const shown=[...d.querySelectorAll('#agi-results tbody tr')].map(t=>t.cells[0].textContent);
+books.length=0;alerts.length=0;window.exportAgi();
+const agiRow=n=>books[0].find(x=>x[0]===n);
+chk(shown.length===17&&shown.every(agiRow),'the export has every row the screen has');
+chk(near(agiRow('Power/Volume')[2],agiRow('Power/Volume')[3],1e-6)&&/Dayton/.test(agiRow('Source')[1])&&!!agiRow('Note'),'the export carries the same figures, the notes and the source');
+set('agi-Nq','');set('agi-visc','');books.length=0;alerts.length=0;window.exportAgi();
 chk(books.length===0&&alerts.length===1,'agitation export refuses when there is no result');
 set('agi-visc','1');
 

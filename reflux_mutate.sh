@@ -102,7 +102,7 @@ run "structure-editor CSS unscoped" "#panel-chem .chem-bar {" ".chem-bar {" refl
 run "structure-editor var collides with shell" "--chem-chip: var(--bg-input);" "--bg: var(--bg-input);" reflux_checks.cjs
 run "former-employer word in the rendered page" "switchTab('chem')\">Structure Editor</button>" "switchTab('chem')\">$BANNED Structure Editor</button>" reflux_behave.cjs
 run "structure-editor IIFE signature broken" "<script id=\"chem-app\">\n(function(){" "<script id=\"chem-app\">\n(async function(){" reflux_checks.cjs
-run "header version drifts from the rendered version" "APP_VER=\"v3.0.2\"" "APP_VER=\"v3.0.1\"" reflux_checks.cjs
+run "header version drifts from the rendered version" "APP_VER=\"v3.0.3\"" "APP_VER=\"v3.0.2\"" reflux_checks.cjs
 run "structure-editor global renamed" "window.refluxChem = {" "window.otherChem = {" reflux_checks.cjs
 run "vendored engine payload altered" "<style id=\"chem-theme-css\">" "<style id=\"chem-theme-css\">/*x*/" reflux_checks.cjs
 run "dead colour-swatch rule reintroduced" "span.K-StyleSheet-Detector{" ".K-Res-Icon-Color-NotSet{color:red}span.K-StyleSheet-Detector{" reflux_checks.cjs
@@ -123,7 +123,7 @@ run "Hammer.js copyright notice missing beside the engine" "Copyright (c) 2016 J
 runfile "licence wording altered in licences/" "licences/Kekule.js-1.0.4.txt" "free of charge" "for a fee"
 echo "--- versions and tags ---"
 runfile "CHANGELOG.md missing" CHANGELOG.md "" ""
-runfile "newest changelog entry is not the current version" CHANGELOG.md "## v3.0.2," "## v3.0.3,"
+runfile "newest changelog entry is not the current version" CHANGELOG.md "## v3.0.3," "## v3.0.4,"
 runfile "changelog heading loses its time" CHANGELOG.md " hrs" ""
 runfile "tag workflow missing" .github/workflows/tag-releases.yml "" ""
 runfile "tag workflow told to move tags" .github/workflows/tag-releases.yml "git tag \"" "git tag -f \""
@@ -230,8 +230,6 @@ run "one MW alone gives a yield" "else if(bm!=='massbal'&&(inMW>0||outMW>0))b.wh
 run "yield mode throws the other outputs away" "s.blockMode=mode;renderYmb();}}" "s.blockMode=mode;if(mode==='yield')s.outputs=[newOutput(true)];renderYmb();}}" reflux_behave.cjs
 run "temperature below absolute zero accepted" "if(c<-273.15-1e-9)return{err:'That is below absolute zero.',warn:true};" "" reflux_behave.cjs
 run "pressure below vacuum accepted" "if(!r||r.hpa<0){" "if(!r){" reflux_behave.cjs
-run "equal power per volume assumes a constant Np" "if(critID===3&&agiID!==5){" "if(false){" reflux_behave.cjs
-run "low Reynolds number not flagged" "Math.min(Re1,Re2)<AGI_RE_BREAKS[0]" "false" reflux_behave.cjs
 run "log goes back to the natural log" "b===undefined?Math.log10(x)" "b===undefined?Math.log(x)" reflux_behave.cjs
 run "ln goes missing" ",ln:x=>Math.log(x)};" "};" reflux_behave.cjs
 run "capitals in variable names ignored" "const real=near.includes(id)?id:near[0];" "const real=near[near.length-1];" reflux_behave.cjs
@@ -239,12 +237,33 @@ run "an ambiguous name is guessed" "if(near.length>1&&!near.includes(id))throw" 
 run "a unit is accepted as a number" "if(typeof r!=='number'||!Number.isFinite(r))throw" "if(false)throw" reflux_behave.cjs
 run "bad variable names not explained" "eqVars.filter(v=>v.name&&!EQ_NAME.test(v.name))" "[]" reflux_behave.cjs
 run "equation result outlives its variable" "if(v)v[key]=val;eqStale();}" "if(v)v[key]=val;}" reflux_behave.cjs
+echo "--- v3.0.3: agitation ---"
+run "Rushton Np goes back to a flat 5.5" "np:[7.13,5.32,4.07,3.73,3.58,3.86," "np:[7.13,5.32,4.07,5.5,5.5,5.5," reflux_behave.cjs
+run "P-4 takes the misprinted value at Re 500" "1.63,1.38,1.21,1.09" "1.63,1.38,1.24,1.09" reflux_behave.cjs
+run "a laminar constant changes" "kl:43.2" "kl:65" reflux_behave.cjs
+run "laminar range lost" "if(Re<=AGI_LAMINAR)return kl/Re;" "if(Re<=AGI_LAMINAR)return kl/AGI_LAMINAR;" reflux_behave.cjs
+run "Np read off by one row" "ys[hi-1]*Math.pow(ys[hi]/ys[hi-1],f)" "ys[hi]" reflux_behave.cjs
+run "Np not held above the last value" "if(hi<0)return ys[ys.length-1];" "if(hi<0)return kl/Re;" reflux_behave.cjs
+run "equal power per volume assumes a constant Np" "  if(critID===3){" "  if(false){" reflux_behave.cjs
+run "equal power per volume search stops short" "while(pv(D2,hi)<goal)hi*=2;" "hi*=4;" reflux_behave.cjs
+run "D/T typed in is ignored" "D1=dt*T1" "D1=0.4*T1" reflux_behave.cjs
+run "a stand-in flow number is used" "nqTyped?nqIn:null" "nqTyped?nqIn:0.68" reflux_behave.cjs
+run "flow rows shown with no flow number" "if(s.Q!==null)rows.push(" "if(true)rows.push(" reflux_behave.cjs
+run "a flow number of 0 accepted" "if(nqTyped&&!(nqIn>0))" "if(false)" reflux_behave.cjs
+run "a flow number is filled in for the user" "id=\"agi-Nq\" min=\"0\"" "id=\"agi-Nq\" value=\"0.53\" min=\"0\"" reflux_behave.cjs
+run "an untested D/T is not flagged" "Math.abs(dt-AGI_IMP[imp].dt)>0.05" "false" reflux_behave.cjs
+run "an impeller wider than the tank accepted" "if(dt>=1)" "if(false)" reflux_behave.cjs
+run "User Defined runs with no Np" "if(imp==='user'&&!(userNp>0))" "if(false)" reflux_behave.cjs
+run "an impeller with no measured data comes back" "<option value=\"user\">User Defined</option>" "<option value=\"WH\">Wide Hydrofoil</option><option value=\"user\">User Defined</option>" reflux_behave.cjs
+run "source of the power numbers missing from the page" "sv('agi-type')==='user'?'':AGI_SOURCE;" "'';" reflux_behave.cjs
+run "source missing from the agitation export" "data.push(['Source',AGI_SOURCE])" "data.push([])" reflux_behave.cjs
+run "agitation export loses its figures" "...a.rows.map((" "...a.rows.slice(0,8).map((" reflux_behave.cjs
+run "agitation export runs with no result" "if(a.err){alert('There is no result to export. '+a.err);return;}" "" reflux_behave.cjs
 echo "--- v3.0.2: exports, labels, escaping ---"
 run "charge export loses its answers" "cell(x.grossG,mDF),cell(vol,vDF)" "'',''" reflux_behave.cjs
 run "solution export loses its answers" "data.push(['Net mass (g)',res.netMassG],['Gross mass (g)',res.grossG])" "data.push([])" reflux_behave.cjs
 run "unit export loses its answer" "['To',r.result,r.to]" "['To','',r.to]" reflux_behave.cjs
 run "yield export loses the cumulative figure" "if(S.cumulative!==null)data.push(" "if(false)data.push(" reflux_behave.cjs
-run "agitation export runs with no result" "if(need.some(x=>!(x>0)))" "if(false)" reflux_behave.cjs
 run "missing Excel library not reported" "if(typeof XLSX!=='undefined')return true;" "return true;" reflux_behave.cjs
 run "missing math library not explained" "if(typeof math==='undefined')throw" "if(false)throw" reflux_behave.cjs
 run "yield input name unescaped" "inLabel=esc(b.s.inName||'Input')" "inLabel=(b.s.inName||'Input')" reflux_behave.cjs

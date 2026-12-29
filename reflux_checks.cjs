@@ -1,5 +1,5 @@
 // Static checker for reflux.html
-const fs=require('fs'),{execSync}=require('child_process'),os=require('os'),path=require('path'),crypto=require('crypto');
+const fs=require('fs'),{execFileSync}=require('child_process'),path=require('path'),crypto=require('crypto');
 const FILE=process.argv[2]||'reflux.html';
 const s=fs.readFileSync(FILE,'utf8');
 let fails=[]; const chk=(c,m)=>{console.log((c?'PASS  ':'FAIL  ')+m); if(!c)fails.push(m);};
@@ -87,8 +87,9 @@ chk(tagCount(/<script[ >]/g)===8,'script tag census: 3 CDN + 2 unnamed + 1 chem-
 // 3. authored scripts parse as real JS (node, not brace counting)
 [...scripts,chemApp].forEach((js,i)=>{
   if(js==null) return;
-  const f=path.join(os.tmpdir(),'chk'+i+'.js'); fs.writeFileSync(f,js);
-  let ok=true; try{execSync('node --check '+f,{stdio:'pipe'});}catch(e){ok=false;}
+  // Through stdin, not a temporary file: runs side by side used to share the file
+  // name, so one could check another's script and pass on it.
+  let ok=true; try{execFileSync(process.execPath,['--check','-'],{input:js,stdio:'pipe'});}catch(e){ok=false;}
   chk(ok,'authored script '+(i+1)+' parses');
 });
 chk(/^\s*\(function \(\)/.test(scripts[1])&&/\}\)\(\);\s*$/.test(scripts[1]),'profiler script isolated in an IIFE');
